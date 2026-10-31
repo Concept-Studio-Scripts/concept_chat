@@ -25,6 +25,7 @@ files {
 shared_scripts {
     'config.lua',
     'shared/util.lua',
+    'shared/log.lua',
     'locales/*.lua',
     'shared/text.lua',
 }

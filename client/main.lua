@@ -286,6 +286,75 @@ local function loadThemes()
     end
 end
 
+-- theme: concept_ui's look while it runs (Config.FollowUiTheme), our own config otherwise.
+-- The values are the same in both, see docs/THEMES.md.
+
+local function following()
+    return Config.FollowUiTheme ~= false and GetResourceState('concept_ui') == 'started'
+end
+
+local function applyTheme(t)
+    if type(t) ~= 'table' then
+        t = { preset = Config.Theme, accent = Config.Accent, scale = Config.Scale or 1.0 }
+    end
+    send('theme', {
+        theme = t.preset,
+        accent = t.accent,
+        scale = t.scale,
+        background = t.background,
+        background2 = t.background2,
+        radius = t.radius,
+    })
+end
+
+local function pullUiTheme()
+    if not following() then return applyTheme(nil) end
+    -- an older concept_ui has no GetSharedTheme: use our own config then
+    local ok, t = pcall(function() return exports.concept_ui:GetSharedTheme() end)
+    if not ok then CC.Log.debug('could not read the theme from concept_ui: %s', t) end
+    applyTheme(ok and t or nil)
+end
+
+AddEventHandler('concept_ui:themeChanged', function(t)
+    if Config.FollowUiTheme ~= false then applyTheme(t) end
+end)
+
+AddEventHandler('onClientResourceStop', function(res)
+    if res == 'concept_ui' then applyTheme(nil) end
+end)
+
+-- demo (/cchatdemo, or concept_ui's /cuidemo). Only shows lines to this player, nothing is sent.
+
+local demoRunning = false
+
+RegisterNetEvent('concept_chat:demo', function()
+    if not active or demoRunning then return end
+    demoRunning = true
+    addMessage({ args = { 'Colours', '^1red ^2green ^3yellow ^4blue ^5cyan ^6purple ^7white ^8dark red ^9grey^7, back to normal' } })
+    Wait(400)
+    addMessage({ color = { 255, 190, 30 }, args = { 'Dispatch', 'A colour from the color field, as old scripts send it.' } })
+    Wait(400)
+    send('template', { id = 'cc_demo', html = '<b>{0}</b> paid you <b>{1}</b>' })
+    addMessage({ templateId = 'cc_demo', args = { 'Fleeca Bank', '$1,250' } })
+    addMessage({ template = '{who} sent a template with named values.', params = { who = 'A script' } })
+    Wait(400)
+    send('addMode', { mode = { name = 'cc_demo', displayName = 'Demo', color = { 255, 190, 30 } } })
+    addMessage({ mode = 'cc_demo', args = { 'Mode', 'This line carries a chat mode tag.' } })
+    send('removeMode', { name = 'cc_demo' })
+    Wait(400)
+    send('suggestions', { list = { { name = '/cchatdemo', help = 'Plays this demo again', params = { { name = 'none', help = 'no arguments' } } } } })
+    addMessage({ args = { 'Suggestions', 'Open the chat and type /cch to see one.' } })
+    TriggerServerEvent('concept_chat:demoNames')
+    SetTimeout(3000, function() demoRunning = false end)
+end)
+
+RegisterNetEvent('concept_chat:demoNames', function(list)
+    if type(list) ~= 'table' then return end
+    for _, row in ipairs(list) do
+        addMessage({ args = { 'Names: ' .. tostring(row[1]), tostring(row[2]) } })
+    end
+end)
+
 RegisterNUICallback('ready', function(_, cb)
     cb({})
     if nuiReady then return end
@@ -297,19 +366,17 @@ end)
 CreateThread(function()
     Wait(1000)
     if otherChatRunning() then
-        print('^3[concept_chat] another resource called "chat" is running, so concept_chat stays off.^0')
+        CC.Log.warn('another resource called "chat" is running, so concept_chat stays off.')
         return
     end
     active = true
     send('config', {
-        theme = Config.Theme,
-        accent = Config.Accent,
-        scale = Config.Scale or 1.0,
         position = position(),
         fadeMs = (Config.FadeSeconds or 9) * 1000,
         maxMessages = Config.MaxMessages or 100,
         text = CC.Text,
     })
+    pullUiTheme()
     send('enabled', { enabled = true })
     applyMode()
     loadThemes()

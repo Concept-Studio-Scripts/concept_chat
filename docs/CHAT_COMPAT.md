@@ -58,3 +58,10 @@ txAdmin shows announcements, direct messages and warnings in its own window, not
 - [ ] Pause menu hides the chat; it comes back after.
 - [ ] `/chatmode` cycles fade, always and hidden and remembers the choice after a reconnect.
 - [ ] A resource with `chat_theme` metadata: its stylesheet loads and its `msgTemplates` work as `templateId`.
+- [ ] With concept_ui running, its theme shows in the chat and an `/editui` change follows live; `stop concept_ui` goes back to `Config.Theme`.
+
+## Demo and console
+
+- [ ] `/cchatdemo` as admin shows colours, the color field, both templates, the mode tag, the suggestion and the name lines; as a normal player it says no access.
+- [ ] concept_ui's `/cuidemo` plays the same demo in its chat step.
+- [ ] The startup line shows the right name, framework and theme source; with `Config.Debug = false` no other lines.

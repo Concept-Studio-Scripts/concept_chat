@@ -7,6 +7,7 @@ CC.Locales['hu'] = {
     command = 'PARANCS',
     unknownCommand = 'Ismeretlen parancs',
     anonymous = 'Névtelen',
+    noAccess = 'Ehhez nincs jogod.',
     modes = {
         fade = 'Chat: az üzenetek elhalványulnak',
         always = 'Chat: mindig látszik',

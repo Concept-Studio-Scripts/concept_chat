@@ -192,11 +192,11 @@ local function routeMessage(src, message, mode, fromConsole)
 
     for _, hook in ipairs(hooks) do
         local ok, err = pcall(hook.fn, src, outMessage, hookRef)
-        if not ok then print(('^1[concept_chat] chat hook of %s failed: %s^0'):format(hook.resource or '?', err)) end
+        if not ok then CC.Log.error('chat hook of %s failed: %s', hook.resource or '?', err) end
     end
     if m and m.cb then
         local ok, err = pcall(m.cb, src, outMessage, hookRef)
-        if not ok then print(('^1[concept_chat] chat mode %s failed: %s^0'):format(m.name, err)) end
+        if not ok then CC.Log.error('chat mode %s failed: %s', m.name, err) end
     end
     if canceled then return end
 
@@ -382,9 +382,81 @@ exports('registerMessageHook', registerMessageHook)
 exports('registerMode', registerMode)
 exports('unregisterMode', unregisterMode)
 
+-- demo: /cchatdemo (Config.Demo), and the names part of it
+
+local demo = Config.Demo or {}
+if demo.command ~= false then
+    RegisterCommand(demo.command or 'cchatdemo', function(src)
+        if src == 0 then return print('[concept_chat] the demo runs in game.') end
+        local perm = demo.permission
+        if perm == nil then perm = 'concept_chat.demo' end
+        if not Config.Debug and perm and not IsPlayerAceAllowed(src, perm) then
+            TriggerClientEvent('chat:addMessage', src, { args = { '^1' .. (CC.Text.noAccess or 'You may not use this.') } })
+            return
+        end
+        TriggerClientEvent('concept_chat:demo', src)
+    end, false)
+end
+
+-- the player's own name in every format (asked by the client demo; nothing here is secret to them)
+local demoAsked = {}
+RegisterNetEvent('concept_chat:demoNames', function()
+    local src = source
+    local now = GetGameTimer()
+    if demoAsked[src] and now - demoAsked[src] < 5000 then return end
+    demoAsked[src] = now
+    local steam = GetPlayerIdentifierByType and GetPlayerIdentifierByType(src, 'steam')
+    local parts = {
+        id = src,
+        player = GetPlayerName(src),
+        rp = cachedCharacterName(src),
+        steam = steam and steam:gsub('^steam:', '') or nil,
+    }
+    local list = {}
+    for _, n in ipairs({ 'character', 'player', 'both', 'id', 'anonymous' }) do
+        list[#list + 1] = { n, CC.ChatName(parts, { names = n, fallback = Config.Fallback, anonymous = CC.Text.anonymous }) }
+    end
+    list[#list + 1] = { '[{id}] {name}', CC.ChatName(parts, { names = Config.Names, fallback = Config.Fallback, format = '[{id}] {name}', anonymous = CC.Text.anonymous }) }
+    list[#list + 1] = { 'your config', chatName(src) }
+    TriggerClientEvent('concept_chat:demoNames', src, list)
+end)
+AddEventHandler('playerDropped', function() demoAsked[source] = nil end)
+
+-- startup line, like concept_ui's:
+--   [concept_chat] 1.0.0 | running as: chat | framework: qbx_core | names: character | theme: from concept_ui
+
+local function started(name) return GetResourceState(name) == 'started' end
+
+local function framework()
+    local found = {}
+    if started('concept_bridge') then found[#found + 1] = 'concept_bridge' end
+    for _, f in ipairs({ 'ox_core', 'qbx_core', 'qb-core', 'es_extended' }) do
+        if started(f) then found[#found + 1] = f break end
+    end
+    return #found > 0 and table.concat(found, ' + ') or nil
+end
+
 CreateThread(function()
     checkOtherChat()
     if otherChat then
-        print('^3[concept_chat] another resource called "chat" is running, so concept_chat stays off. Remove it from server.cfg, or rename this folder to chat and remove the old one.^0')
+        CC.Log.warn('another resource called "chat" is running, so concept_chat stays off. Remove it from server.cfg, or rename this folder to chat and remove the old one.')
+        return
+    end
+    Wait(2000)
+    local fw = framework()
+    local ui = Config.FollowUiTheme ~= false and started('concept_ui')
+    CC.Log.always('%s | running as: %s | framework: %s | names: %s | theme: %s',
+        GetResourceMetadata(RES, 'version', 0) or '?', RES, fw or 'none', tostring(Config.Names or 'character'),
+        ui and 'from concept_ui' or tostring(Config.Theme or 'default'))
+
+    local wantsRp = Config.Names == nil or Config.Names == 'character' or Config.Names == 'both'
+    if wantsRp and not fw then
+        CC.Log.warn('Config.Names wants character names but no framework is running, so players show with their FiveM name.')
+    end
+    if RES ~= 'chat' then
+        CC.Log.debug('running as "%s": dependency \'chat\' works, exports.chat:* only when the folder is called chat.', RES)
+    end
+    if not started('concept_ui') then
+        CC.Log.debug('concept_ui not running, using Config.Theme.')
     end
 end)

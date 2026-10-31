@@ -230,14 +230,27 @@
 
   function applyConfig(m) {
     const doc = document.documentElement;
-    doc.dataset.theme = C.theme(m.theme);
-    const accent = C.rgb(m.accent);
-    if (accent) doc.style.setProperty("--cc-accent", accent);
-    if (m.scale > 0) doc.style.setProperty("--cc-scale", String(Math.min(2, Math.max(0.6, m.scale))));
     root.dataset.pos = C.position(m.position);
     if (m.fadeMs > 0) cfg.fadeMs = m.fadeMs;
     if (m.maxMessages > 0) cfg.maxMessages = Math.min(500, m.maxMessages);
     if (m.text) Object.assign(cfg.text, m.text);
+  }
+
+  // the shared theme (docs/THEMES.md): our own config, or concept_ui's look while it runs
+  function applyTheme(m) {
+    const doc = document.documentElement;
+    doc.dataset.theme = C.theme(m.theme);
+    const accent = C.rgb(m.accent);
+    if (accent) doc.style.setProperty("--cc-accent", accent);
+    else doc.style.removeProperty("--cc-accent");
+    if (m.scale > 0) doc.style.setProperty("--cc-scale", String(Math.min(2, Math.max(0.6, m.scale))));
+    const colour = /^rgba?\(\s*[\d.]+\s*,\s*[\d.]+\s*,\s*[\d.]+\s*(,\s*[\d.]+\s*)?\)$/;
+    for (const [name, v] of [["--cc-bg", m.background], ["--cc-bg-2", m.background2]]) {
+      if (typeof v === "string" && colour.test(v)) doc.style.setProperty(name, v);
+      else doc.style.removeProperty(name);
+    }
+    if (Number.isFinite(m.radius)) doc.style.setProperty("--cc-radius", `calc(${Math.max(0, Math.min(20, m.radius))}px * var(--cc-scale))`);
+    else doc.style.removeProperty("--cc-radius");
   }
 
   // chat_theme from other resources: their stylesheet goes in as a <link>, their templates get registered
@@ -259,6 +272,9 @@
     switch (m.op) {
       case "config":
         applyConfig(m);
+        break;
+      case "theme":
+        applyTheme(m);
         break;
       case "position":
         root.dataset.pos = C.position(m.position);

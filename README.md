@@ -6,6 +6,20 @@ This is an independent implementation. It shares no code with the default chat r
 
 Standalone. Works with or without concept_ui and concept_hud, and with any framework.
 
+## Quick start
+
+1. Take `ensure chat` out of `server.cfg` (or stop the default chat).
+2. Put this folder in `resources` and rename it to `chat`.
+3. Add:
+
+   ```cfg
+   ensure chat
+   add_ace group.admin concept_chat.demo allow
+   ```
+
+4. Join and type `/cchatdemo`.
+5. With concept_ui on the server the chat takes its theme by itself. Start concept_ui before or after, it does not matter.
+
 ## Install
 
 1. Remove or stop the default `chat` from `server.cfg`.
@@ -41,13 +55,36 @@ Messages support colour codes `^0` to `^9`, `^*` bold, `^_` underline, `^~` stri
 
 `/me`, `/do`, `/ooc` and `/looc` are in `Config.Commands` and off by default, so a server's own versions keep working.
 
+## Theme
+
+The chat uses the same theme names and values as concept_ui. While concept_ui runs, the chat follows its look, also changes made with `/editui`. Without it, or with `Config.FollowUiTheme = false`, `Config.Theme`, `Config.Accent` and `Config.Scale` apply. The full list is in [docs/THEMES.md](docs/THEMES.md).
+
 ## Players
 
 T opens the chat (rebind under Settings, Key Bindings, FiveM). Tab completes a command or switches mode, Up and Down bring back earlier messages. `/chatmode` switches between fade, always and hidden.
 
 ## Config
 
-Everything is in `config.lua`: position, the position while concept_hud runs, theme (`default`, `midnight`, `light`), main colour, size, key, fade time, message limit, cooldown, names, commands and locale (en, hu, de, fr, es, it, pl, pt).
+`config.lua` starts with what most servers change: language, names, theme and `Config.Debug`. Below: position, key, fade, message limit and cooldown, name fallback and format, the optional commands, the demo command, chat_theme loading, txAdmin announcements and single-word text changes.
+
+## Console and debug
+
+At start the server console gets one line:
+
+```
+[concept_chat] 1.0.0 | running as: chat | framework: qbx_core | names: character | theme: from concept_ui
+```
+
+A warning shows when something will not work the way the config asks, for example character names with no framework running. Errors in another script's message hook or mode print in red with the script's name. `Config.Debug = true` adds a few notes; with it off nothing else is printed.
+
+## Troubleshooting
+
+- The console says another resource called chat is running: the default chat is still started. Remove `ensure chat` for it, or delete its folder, and name this one `chat`.
+- A script fails with "No such export addMessage in resource chat": this folder is still called `concept_chat`. Rename it to `chat`.
+- Names show the FiveM name instead of the character: the character is not loaded yet, or no supported framework runs. Check the startup line.
+- `/me` shows twice: another script already has it. Leave `Config.Commands.me.enabled = false`.
+- The chat ignores `Config.Theme`: concept_ui is running and the chat follows it. Set `Config.FollowUiTheme = false`.
+- `/cchatdemo` says no access: add `add_ace group.admin concept_chat.demo allow`, or set `Config.Demo.permission = false`.
 
 ## Tests
 

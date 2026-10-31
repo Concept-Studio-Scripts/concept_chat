@@ -41,10 +41,15 @@ function SetTimeout() end
 function CreateThread(fn) fn() end
 function exports(name, fn) exported[name] = fn end
 function print() end
+function Wait() end
+RegisterCommand = RegisterCommand or function() end
+GetResourceMetadata = GetResourceMetadata or function() return '1.0.0' end
+GetResourceState = GetResourceState or function() return 'missing' end
 
 function GetCurrentResourceName() return 'chat' end
 Config = { CooldownMs = 600, AuthorColor = { 0, 85, 196 }, Names = 'player', NameFormat = '{name}', Commands = {} }
 dofile('shared/util.lua')
+dofile('shared/log.lua')
 CC.Text = { anonymous = 'Anonymous', unknownCommand = 'Unknown command' }
 dofile('server/main.lua')
 
