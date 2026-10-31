@@ -1,0 +1,63 @@
+// node --test test/core.test.mjs
+import { test } from "node:test";
+import assert from "node:assert/strict";
+import { createRequire } from "node:module";
+import { readFileSync } from "node:fs";
+
+const C = createRequire(import.meta.url)("../html/core.js");
+const read = (p) => readFileSync(new URL("../" + p, import.meta.url), "utf8");
+
+test("positions and themes fall back", () => {
+  assert.equal(C.position("middle-left"), "middle-left");
+  assert.equal(C.position("nope"), "top-left");
+  assert.equal(C.theme("midnight"), "midnight");
+  assert.equal(C.theme(undefined), "default");
+});
+
+test("rgb takes hex and arrays", () => {
+  assert.equal(C.rgb("#0055c4"), "0, 85, 196");
+  assert.equal(C.rgb([0, 85, 196]), "0, 85, 196");
+  assert.equal(C.rgb("blue"), null);
+});
+
+test("colour codes become spans, text is escaped", () => {
+  assert.equal(C.colorHtml("^1red^r plain"), '<span class="c1">red</span> plain');
+  assert.equal(C.colorHtml("<img src=x onerror=alert(1)>"), "&lt;img src=x onerror=alert(1)&gt;");
+  assert.equal(C.colorHtml("^*bold"), '<span class="b">bold</span>');
+  assert.equal(C.colorHtml("50^ off"), "50^ off");
+  assert.equal(C.colorHtml("^_under^r ^~gone^r ^=both"), '<span class="u">under</span> <span class="s">gone</span> <span class="u s">both</span>');
+});
+
+test("templates: args, params, @id and @default", () => {
+  const templates = { default: "<i>{0}</i>: {1}", box: '<div class="box">{0}</div>' };
+  assert.equal(C.formatTemplate("<b>{0}</b>: {1}", ["Bob", "<script>"]), "<b>Bob</b>: &lt;script&gt;");
+  assert.equal(C.formatTemplate("{who} paid {0}", ["$5"], { who: "<Bob>" }), "&lt;Bob&gt; paid $5");
+  assert.equal(C.resolveTemplate({ template: "@box" }, templates), '<div class="box">{0}</div>');
+  assert.equal(C.resolveTemplate({ template: '<b class="x">@default</b>' }, templates), '<b class="x"><i>{0}</i>: {1}</b>');
+  assert.equal(C.resolveTemplate({ templateId: "default" }, templates), null);
+});
+
+test("command suggestions", () => {
+  const list = [{ name: "/givecash", params: [{ name: "id" }, { name: "amount" }] }, { name: "/give", params: [] }, { name: "/me", params: [] }];
+  assert.deepEqual(C.matchSuggestions("/gi", list).list.map((s) => s.name), ["/give", "/givecash"]);
+  assert.deepEqual(C.matchSuggestions("hello", list).list, []);
+  assert.equal(C.matchSuggestions("/givecash 12 ", list).param, 1);
+});
+
+test("manifest stands in for the default chat", () => {
+  const m = read("fxmanifest.lua");
+  assert.match(m, /provide 'chat'/);
+  assert.match(m, /concept_chat 'yes'/);
+  assert.doesNotMatch(m, /tests\//);
+});
+
+test("every op the client sends is handled by the page", () => {
+  const ops = new Set([...read("client/main.lua").matchAll(/send\('([A-Za-z]+)'/g)].map((m) => m[1]));
+  ops.add("open").add("close");
+  const page = read("html/chat.js");
+  for (const op of ops) assert.ok(page.includes(`case "${op}"`), "op " + op);
+});
+
+test("the page uses no blur", () => {
+  assert.doesNotMatch(read("html/chat.css"), /blur\(/);
+});

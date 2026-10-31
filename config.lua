@@ -1,0 +1,54 @@
+Config = {}
+
+-- Where the chat sits: top-left | middle-left | bottom-left
+Config.Position = 'top-left'
+-- While concept_hud runs the chat moves here, out of the HUD's way. false = keep Position.
+Config.HudPosition = 'middle-left'
+
+-- default | midnight | light, and the main colour (name tags, the input outline)
+Config.Theme = 'default'
+Config.Accent = '#0055c4'
+Config.Scale = 1.0
+
+Config.Key = 't'                       -- players can rebind it in Settings > Key Bindings > FiveM
+
+-- fade:   new messages show for FadeSeconds, then fade (they all come back while typing)
+-- always: messages stay on screen
+-- hidden: messages show only while the chat is open
+Config.Mode = 'fade'
+-- Players switch mode with this command (saved per player). false turns it off.
+Config.ModeCommand = 'chatmode'
+Config.FadeSeconds = 9
+Config.MaxMessages = 100
+Config.CooldownMs = 600                -- per player, between two messages (checked on the server)
+Config.AuthorColor = { 0, 85, 196 }    -- name tag colour on player messages
+
+-- The name on a player's messages, always built on the server:
+--   'character' the RP name (ox_core, QBCore, Qbox or ESX, through concept_bridge when it runs)
+--   'player'    the FiveM name          'both'       "John Doe (Kristof)"
+--   'id'        "#12"                   'anonymous'  one word for everybody (from the language file)
+Config.Names = 'character'
+-- When that name is missing (no character loaded yet) these are tried in order: rp, player, id.
+Config.Fallback = { 'rp', 'player' }
+-- How the name is shown. {name} is the one above; also {id}, {rp}, {player}, {steam}. Example: '[{id}] {name}'
+Config.NameFormat = '{name}'
+
+-- /me, /do, /ooc and /looc. Off by default so your own scripts for these keep working.
+-- distance in metres, 0 = everyone on the server
+Config.Commands = {
+    me   = { enabled = false, distance = 20.0, color = { 194, 140, 255 } },
+    ['do'] = { enabled = false, distance = 20.0, color = { 120, 190, 255 } },
+    ooc  = { enabled = false, distance = 0, color = { 150, 156, 168 } },
+    looc = { enabled = false, distance = 20.0, color = { 150, 156, 168 } },
+}
+
+-- Load chat_theme stylesheets and templates that other resources declare (the default chat's theme format).
+Config.ChatThemes = true
+
+-- txAdmin shows its announcements in its own window. true = put them in the chat as well.
+Config.TxAdminAnnouncements = false
+
+-- Language: en | hu | de | fr | es | it | pl | pt (files in locales/)
+Config.Locale = 'en'
+-- Change single words without editing the language file, e.g. { say = 'TALK' }
+Config.Text = {}

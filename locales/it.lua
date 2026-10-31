@@ -1,0 +1,15 @@
+-- Italian. Pick the language with Config.Locale.
+CC = CC or {}
+CC.Locales = CC.Locales or {}
+CC.Locales['it'] = {
+    placeholder = 'Scrivi qualcosa o / per i comandi',
+    say = 'DI',
+    command = 'CMD',
+    unknownCommand = 'Comando sconosciuto',
+    anonymous = 'Anonimo',
+    modes = {
+        fade = 'Chat: i messaggi svaniscono',
+        always = 'Chat: sempre visibile',
+        hidden = 'Chat: solo mentre scrivi',
+    },
+}

@@ -1,0 +1,15 @@
+-- English. Pick the language with Config.Locale.
+CC = CC or {}
+CC.Locales = CC.Locales or {}
+CC.Locales['en'] = {
+    placeholder = 'Say something or type / for commands',
+    say = 'SAY',
+    command = 'CMD',
+    unknownCommand = 'Unknown command',
+    anonymous = 'Anonymous',
+    modes = {
+        fade = 'Chat: messages fade',
+        always = 'Chat: always visible',
+        hidden = 'Chat: only while typing',
+    },
+}

@@ -1,0 +1,287 @@
+/* Barlow (body, 400-600) and Barlow Condensed (headings, 600), SIL OFL 1.1. latin + latin-ext so ő/ű work. */
+@font-face { font-family: "CC Body"; font-weight: 500; src: url("fonts/barlow-latin-400-normal.woff2") format("woff2"); unicode-range: U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC, U+2000-206F, U+20AC, U+2122, U+2191, U+2193, U+2212, U+2215, U+FEFF, U+FFFD; }
+@font-face { font-family: "CC Body"; font-weight: 500; src: url("fonts/barlow-latin-ext-400-normal.woff2") format("woff2"); unicode-range: U+0100-02AF, U+0304, U+0308, U+0329, U+1E00-1E9F, U+1EF2-1EFF, U+2020, U+20A0-20AB, U+20AD-20C0, U+2113, U+2C60-2C7F, U+A720-A7FF; }
+@font-face { font-family: "CC Body"; font-weight: 600; src: url("fonts/barlow-latin-500-normal.woff2") format("woff2"); unicode-range: U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC, U+2000-206F, U+20AC, U+2122, U+2191, U+2193, U+2212, U+2215, U+FEFF, U+FFFD; }
+@font-face { font-family: "CC Body"; font-weight: 600; src: url("fonts/barlow-latin-ext-500-normal.woff2") format("woff2"); unicode-range: U+0100-02AF, U+0304, U+0308, U+0329, U+1E00-1E9F, U+1EF2-1EFF, U+2020, U+20A0-20AB, U+20AD-20C0, U+2113, U+2C60-2C7F, U+A720-A7FF; }
+@font-face { font-family: "CC Body"; font-weight: 700; src: url("fonts/barlow-latin-600-normal.woff2") format("woff2"); unicode-range: U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC, U+2000-206F, U+20AC, U+2122, U+2191, U+2193, U+2212, U+2215, U+FEFF, U+FFFD; }
+@font-face { font-family: "CC Body"; font-weight: 700; src: url("fonts/barlow-latin-ext-600-normal.woff2") format("woff2"); unicode-range: U+0100-02AF, U+0304, U+0308, U+0329, U+1E00-1E9F, U+1EF2-1EFF, U+2020, U+20A0-20AB, U+20AD-20C0, U+2113, U+2C60-2C7F, U+A720-A7FF; }
+@font-face { font-family: "CC Head"; src: url("fonts/barlow-condensed-latin-600-italic.woff2") format("woff2"); unicode-range: U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC, U+2000-206F, U+20AC, U+2122, U+2191, U+2193, U+2212, U+2215, U+FEFF, U+FFFD; }
+@font-face { font-family: "CC Head"; src: url("fonts/barlow-condensed-latin-ext-600-italic.woff2") format("woff2"); unicode-range: U+0100-02AF, U+0304, U+0308, U+0329, U+1E00-1E9F, U+1EF2-1EFF, U+2020, U+20A0-20AB, U+20AD-20C0, U+2113, U+2C60-2C7F, U+A720-A7FF; }
+/* Syne, the Concept Studio display face (SIL OFL 1.1, variable 400-800): titles and labels */
+@font-face { font-family: "CC Brand"; font-weight: 400 800; src: url("fonts/syne-latin.woff2") format("woff2"); unicode-range: U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC, U+2000-206F, U+20AC, U+2122, U+2191, U+2193, U+2212, U+2215, U+FEFF, U+FFFD; }
+@font-face { font-family: "CC Brand"; font-weight: 400 800; src: url("fonts/syne-latin-ext.woff2") format("woff2"); unicode-range: U+0100-02AF, U+0304, U+0308, U+0329, U+1E00-1E9F, U+1EF2-1EFF, U+2020, U+20A0-20AB, U+20AD-20C0, U+2113, U+2C60-2C7F, U+A720-A7FF; }
+@font-face { font-family: "CC Label"; src: url("fonts/barlow-condensed-latin-600-normal.woff2") format("woff2"); unicode-range: U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC, U+2000-206F, U+20AC, U+2122, U+2191, U+2193, U+2212, U+2215, U+FEFF, U+FFFD; }
+@font-face { font-family: "CC Label"; src: url("fonts/barlow-condensed-latin-ext-600-normal.woff2") format("woff2"); unicode-range: U+0100-02AF, U+0304, U+0308, U+0329, U+1E00-1E9F, U+1EF2-1EFF, U+2020, U+20A0-20AB, U+20AD-20C0, U+2113, U+2C60-2C7F, U+A720-A7FF; }
+
+
+:root {
+  --cc-scale: 1;
+  --cc-bg: rgba(16, 18, 22, 0.95);
+  --cc-bg-2: rgba(29, 33, 40, 0.97);
+  --cc-line: rgba(255, 255, 255, 0.07);
+  --cc-text: #eceef1;
+  --cc-dim: rgba(236, 238, 241, 0.66);
+  --cc-strong: #fff;
+  --cc-ink: 255, 255, 255;
+  --cc-shadow: 0 calc(4px * var(--cc-scale)) 0 rgba(0, 0, 0, 0.35), 0 calc(10px * var(--cc-scale)) calc(22px * var(--cc-scale)) rgba(0, 0, 0, 0.28);
+  --cc-text-shadow: 0 2px 0 rgba(0, 0, 0, 0.5), 0 0 6px rgba(0, 0, 0, 0.75), 0 0 2px rgba(0, 0, 0, 0.6);
+  --cc-radius: calc(6px * var(--cc-scale));
+  --cc-accent: 0, 85, 196;
+  --cc-warning: 255, 190, 30;
+  --cc-edge: calc(28px * var(--cc-scale));
+}
+
+* { box-sizing: border-box; margin: 0; padding: 0; }
+html, body {
+  width: 100%;
+  height: 100%;
+  overflow: hidden;
+  background: transparent;
+  font-family: "CC Body", "Segoe UI", sans-serif;
+  font-weight: 500;
+  color: var(--cc-text);
+  -webkit-font-smoothing: antialiased;
+}
+
+#cc-chat.hide { visibility: hidden; }
+
+/* chat */
+
+#cc-chat {
+  --c: var(--cc-accent);
+  position: fixed;
+  top: calc(var(--cc-edge) + 1vh);
+  left: calc(var(--cc-edge) + 0.5vw);
+  width: min(calc(540px * var(--cc-scale)), 38vw);
+  display: none;
+  flex-direction: column;
+  z-index: 20;
+}
+#cc-chat[data-pos="middle-left"] { top: 30vh; }
+#cc-chat[data-pos="bottom-left"] { top: auto; bottom: 34vh; }
+#cc-chat.on { display: flex; }
+
+.cc-log {
+  display: flex;
+  flex-direction: column;
+  gap: calc(4px * var(--cc-scale));
+  max-height: min(calc(11 * 33px * var(--cc-scale)), 32vh);
+  padding-bottom: 4px; /* room for the hard shadows */
+  overflow-y: hidden;
+  scrollbar-width: none;
+  mask-image: linear-gradient(180deg, transparent 0, #000 calc(18px * var(--cc-scale)));
+}
+#cc-chat.open .cc-log { overflow-y: auto; }
+.cc-log::-webkit-scrollbar { display: none; }
+
+.cc-row {
+  --a: var(--c);
+  flex: none;
+  display: flex;
+  align-items: center;
+  gap: calc(9px * var(--cc-scale));
+  align-self: flex-start;
+  max-width: 100%;
+  min-height: calc(30px * var(--cc-scale));
+  padding: calc(3px * var(--cc-scale)) calc(12px * var(--cc-scale)) calc(3px * var(--cc-scale)) calc(3px * var(--cc-scale));
+  border-radius: calc(5px * var(--cc-scale));
+  background: rgba(17, 19, 27, 0.86);
+  box-shadow: 0 calc(3px * var(--cc-scale)) 0 rgba(0, 0, 0, 0.3);
+  font-size: calc(15px * var(--cc-scale));
+  font-weight: 600;
+  line-height: 1.35;
+  overflow-wrap: anywhere;
+  transition: opacity 0.6s ease, transform 0.6s ease;
+}
+.cc-row.system {
+  padding-left: calc(12px * var(--cc-scale));
+  box-shadow: inset calc(4px * var(--cc-scale)) 0 0 rgb(var(--a)), 0 calc(3px * var(--cc-scale)) 0 rgba(0, 0, 0, 0.3);
+}
+.cc-row.tpl { flex-wrap: wrap; padding: calc(3px * var(--cc-scale)) calc(12px * var(--cc-scale)) calc(3px * var(--cc-scale)) calc(3px * var(--cc-scale)); }
+/* old messages fade away while the chat is closed */
+.cc-row.old { opacity: 0; transform: translateX(-6px); }
+#cc-chat.open .cc-row.old,
+#cc-chat[data-mode="always"] .cc-row.old { opacity: 1; transform: none; transition-duration: 0.18s; }
+/* mode "hidden": messages only while typing */
+#cc-chat[data-mode="hidden"]:not(.open) .cc-log { visibility: hidden; }
+
+/* solid slanted name tag */
+.cc-author {
+  flex: none;
+  align-self: stretch;
+  display: flex;
+  align-items: center;
+  padding: 0 calc(14px * var(--cc-scale)) 0 calc(9px * var(--cc-scale));
+  border-radius: calc(3px * var(--cc-scale));
+  background: rgb(var(--a));
+  color: #fff;
+  font-family: "CC Head", sans-serif;
+  font-size: calc(17px * var(--cc-scale));
+  text-transform: uppercase;
+  text-shadow: 0 1px 0 rgba(0, 0, 0, 0.35);
+  white-space: nowrap;
+  clip-path: polygon(0 0, 100% 0, calc(100% - 7px * var(--cc-scale)) 100%, 0 100%);
+}
+.cc-text { color: var(--cc-text); }
+
+/* ^0-^9 colour codes */
+#cc-chat .c0, #cc-chat .c7 { color: var(--cc-strong); }
+#cc-chat .u { text-decoration: underline; }
+#cc-chat .s { text-decoration: line-through; }
+#cc-chat .u.s { text-decoration: underline line-through; }
+.cc-row, .cc-text { overflow-wrap: anywhere; }
+/* a template's parts line up like a plain row (a hook that wraps @default keeps the author tag) */
+.cc-tplbody { display: contents; }
+.cc-tag {
+  align-self: center;
+  margin-right: calc(6px * var(--cc-scale));
+  padding: 0 calc(6px * var(--cc-scale));
+  border-radius: calc(3px * var(--cc-scale));
+  background: rgba(var(--a, var(--cc-accent)), 0.85);
+  color: #fff;
+  font-family: "CC Label", sans-serif;
+  font-size: calc(13px * var(--cc-scale));
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+}
+.cc-mode[style*="--c"] { background: rgb(var(--c)); }
+.cc-print { font-family: ui-monospace, Consolas, monospace; font-size: 0.9em; white-space: pre-wrap; }
+/* templates from older chat themes (the class names many server scripts use) */
+#cc-chat .chat-message { display: block; padding: 2px 0; }
+#cc-chat .chat-message b, #cc-chat .chat-message strong { font-weight: 700; }
+#cc-chat .c1 { color: #ff4d5e; }
+#cc-chat .c2 { color: #2ecc71; }
+#cc-chat .c3 { color: #ffbe1e; }
+#cc-chat .c4 { color: #3498ff; }
+#cc-chat .c5 { color: #4dd6f0; }
+#cc-chat .c6 { color: #b06cf2; }
+#cc-chat .c8 { color: #c2414f; }
+#cc-chat .c9 { color: #ff6fae; }
+#cc-chat .b { font-weight: 700; }
+/* colour codes inside a name tag stay white on the solid tag */
+#cc-chat .cc-author span { color: inherit; }
+
+.cc-input {
+  display: none;
+  align-items: center;
+  gap: calc(10px * var(--cc-scale));
+  height: calc(44px * var(--cc-scale));
+  margin-top: calc(8px * var(--cc-scale));
+  padding: 0 calc(12px * var(--cc-scale)) 0 calc(5px * var(--cc-scale));
+  border-radius: var(--cc-radius);
+  background: var(--cc-bg);
+  box-shadow: inset 0 0 0 calc(2px * var(--cc-scale)) rgb(var(--c)), var(--cc-shadow);
+}
+#cc-chat.open .cc-input { display: flex; }
+.cc-mode {
+  flex: none;
+  min-width: calc(54px * var(--cc-scale));
+  padding: 0 calc(12px * var(--cc-scale)) 0 calc(8px * var(--cc-scale));
+  border-radius: calc(3px * var(--cc-scale));
+  background: rgb(var(--c));
+  color: #fff;
+  font-family: "CC Head", sans-serif;
+  font-size: calc(18px * var(--cc-scale));
+  line-height: calc(34px * var(--cc-scale));
+  text-align: center;
+  text-shadow: 0 1px 0 rgba(0, 0, 0, 0.35);
+  clip-path: polygon(0 0, 100% 0, calc(100% - 7px * var(--cc-scale)) 100%, 0 100%);
+  transition: background 0.12s;
+}
+.cc-input.cmd .cc-mode { background: rgb(var(--cc-warning)); color: #241a00; text-shadow: none; }
+.cc-input input {
+  flex: 1;
+  min-width: 0;
+  height: 100%;
+  border: 0;
+  outline: none;
+  background: transparent;
+  color: var(--cc-text);
+  font: 600 calc(16px * var(--cc-scale)) "CC Body", sans-serif;
+  caret-color: rgb(var(--c));
+}
+.cc-input input::placeholder { color: rgba(var(--cc-ink), 0.38); }
+.cc-count {
+  flex: none;
+  font-family: "CC Head", sans-serif;
+  font-size: calc(15px * var(--cc-scale));
+  color: var(--cc-dim);
+}
+
+.cc-sugg {
+  display: none;
+  flex-direction: column;
+  margin-top: calc(6px * var(--cc-scale));
+  border-radius: var(--cc-radius);
+  background: var(--cc-bg);
+  box-shadow: var(--cc-shadow);
+  overflow: hidden;
+}
+#cc-chat.open .cc-sugg.has { display: flex; }
+.cc-s {
+  padding: calc(7px * var(--cc-scale)) calc(12px * var(--cc-scale));
+  cursor: pointer;
+}
+.cc-s + .cc-s { border-top: 1px solid var(--cc-line); }
+.cc-s.on {
+  background: var(--cc-bg-2);
+  box-shadow: inset calc(4px * var(--cc-scale)) 0 0 rgb(var(--c));
+}
+.cc-s-top {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: calc(6px * var(--cc-scale));
+}
+.cc-s-top b {
+  font-family: "CC Brand", sans-serif;
+  font-weight: 700;
+  font-size: calc(13px * var(--cc-scale));
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+}
+.cc-p {
+  padding: 0 calc(7px * var(--cc-scale));
+  border-radius: calc(3px * var(--cc-scale));
+  background: rgba(var(--cc-ink), 0.1);
+  color: var(--cc-dim);
+  font-family: "CC Label", sans-serif;
+  font-size: calc(13px * var(--cc-scale));
+  line-height: calc(20px * var(--cc-scale));
+  text-transform: uppercase;
+}
+.cc-p.now { background: rgb(var(--c)); color: #fff; }
+.cc-s-help {
+  margin-top: 2px;
+  font-size: calc(13.5px * var(--cc-scale));
+  color: var(--cc-dim);
+}
+
+/* midnight: black panels, thin outlines in the main colour, square corners */
+:root[data-theme="midnight"] {
+  --cc-bg: rgba(0, 0, 0, 0.92);
+  --cc-bg-2: rgba(18, 18, 18, 0.95);
+  --cc-radius: 0px;
+  --cc-shadow: none;
+}
+:root[data-theme="midnight"] .cc-input,
+:root[data-theme="midnight"] .cc-sugg {
+  box-shadow: inset 0 0 0 1px rgba(var(--cc-accent), 0.55);
+}
+
+/* light: white panels and round corners; the chat lines on the game stay light */
+:root[data-theme="light"] {
+  --cc-bg: rgba(255, 255, 255, 0.97);
+  --cc-bg-2: rgba(242, 243, 245, 0.98);
+  --cc-radius: calc(12px * var(--cc-scale));
+  --cc-line: rgba(17, 19, 27, 0.08);
+  --cc-shadow: 0 calc(8px * var(--cc-scale)) calc(24px * var(--cc-scale)) rgba(10, 14, 25, 0.22);
+}
+:root[data-theme="light"] .cc-input,
+:root[data-theme="light"] .cc-sugg {
+  --cc-text: #1b1e25;
+  --cc-dim: rgba(27, 30, 37, 0.62);
+  --cc-strong: #11131b;
+  --cc-ink: 17, 19, 27;
+  color: var(--cc-text);
+}
