@@ -59,6 +59,7 @@ txAdmin shows announcements, direct messages and warnings in its own window, not
 - [ ] `/chatmode` cycles fade, always and hidden and remembers the choice after a reconnect.
 - [ ] A resource with `chat_theme` metadata: its stylesheet loads and its `msgTemplates` work as `templateId`.
 - [ ] With concept_ui running, its theme shows in the chat and an `/editui` change follows live; `stop concept_ui` goes back to `Config.Theme`.
+- [ ] Unicode: send `Árvíztűrő tükörfúrógép`, Cyrillic, Arabic, emoji and a 300 letter word, with a long character name. Nothing leaves the box, no `�` at the cut, 256 emoji fit, Arabic reads right to left, a Japanese IME does not send early. Check at 1080p, 1440p and ultrawide, with `Config.Locale = 'de'`.
 
 ## Demo and console
 

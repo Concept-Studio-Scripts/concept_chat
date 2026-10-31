@@ -8,6 +8,9 @@ First release. The chat that used to live in concept_ui, now its own resource.
 - `/cchatdemo` (colours, templates, modes, suggestions, names), ACE in `Config.Demo`. concept_ui's `/cuidemo` plays it too.
 - A startup line in the server console, a small logger, warnings for setups that cannot work, and `Config.Debug`.
 - Quick start and Troubleshooting in the README.
+- Names (64) and messages (256) are cut on characters, not bytes, so accents and emoji never end in `�`. The input box counts the same way as the server.
+- Enter waits while a Chinese, Japanese or Korean input method is composing. Arabic and Hebrew lines pick their own direction. Long names and mode tags no longer push the row wide.
+- `noAccess` and the key binding name are in every language; the Lua test checks that all locale files have the same keys.
 - Same events and exports as the default chat, `provide 'chat'`, message hooks and modes.
 - Character, player, both, id or anonymous names with a fallback order, a name format and a per-player cache.
 - Default, midnight and light themes, its own position while concept_hud runs.

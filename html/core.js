@@ -31,6 +31,25 @@
 
   // chat
 
+  /** Length in characters (code points), the same way the Lua side counts. */
+  function charLen(s) {
+    let n = 0;
+    for (const _ of String(s ?? "")) n++;
+    return n;
+  }
+
+  /** First max characters, never splitting a surrogate pair. */
+  function cutChars(s, max) {
+    s = String(s ?? "");
+    if (s.length <= max) return s;
+    let out = "", n = 0;
+    for (const ch of s) {
+      if (n++ >= max) break;
+      out += ch;
+    }
+    return out;
+  }
+
   function escapeHtml(s) {
     return String(s ?? "")
       .replace(/&/g, "&amp;")
@@ -124,5 +143,5 @@
     return { list: list.slice(0, max), param: -1 };
   }
 
-  return { POSITIONS, THEMES, position, theme, rgb, escapeHtml, colorSegments, colorHtml, formatTemplate, resolveTemplate, matchSuggestions };
+  return { MAX_INPUT: 256, charLen, cutChars, POSITIONS, THEMES, position, theme, rgb, escapeHtml, colorSegments, colorHtml, formatTemplate, resolveTemplate, matchSuggestions };
 });

@@ -8,6 +8,7 @@ CC.Locales['hu'] = {
     unknownCommand = 'Ismeretlen parancs',
     anonymous = 'Névtelen',
     noAccess = 'Ehhez nincs jogod.',
+    openKey = 'Chat megnyitása',
     modes = {
         fade = 'Chat: az üzenetek elhalványulnak',
         always = 'Chat: mindig látszik',

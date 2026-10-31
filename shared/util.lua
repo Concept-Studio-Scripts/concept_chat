@@ -5,6 +5,68 @@ CC = CC or {}
 CC.MODES = { fade = true, always = true, hidden = true }
 CC.POSITIONS = { ['top-left'] = true, ['middle-left'] = true, ['bottom-left'] = true }
 
+-- Cut a string to at most max characters (not bytes), never inside a UTF-8 sequence.
+-- Broken bytes become U+FFFD, so the result is always valid UTF-8. Pure Lua, no utf8 lib needed.
+local REPL = '\239\191\189'
+
+local function seqLen(s, i, n)
+    local c = s:byte(i)
+    local len, lo, hi = 1, 0x80, 0xBF
+    if c < 0x80 then return 1
+    elseif c >= 0xC2 and c <= 0xDF then len = 2
+    elseif c >= 0xE0 and c <= 0xEF then
+        len = 3
+        if c == 0xE0 then lo = 0xA0 elseif c == 0xED then hi = 0x9F end
+    elseif c >= 0xF0 and c <= 0xF4 then
+        len = 4
+        if c == 0xF0 then lo = 0x90 elseif c == 0xF4 then hi = 0x8F end
+    else return nil end
+    if i + len - 1 > n then return nil end
+    local b = s:byte(i + 1)
+    if b < lo or b > hi then return nil end
+    for k = i + 2, i + len - 1 do
+        b = s:byte(k)
+        if b < 0x80 or b > 0xBF then return nil end
+    end
+    return len
+end
+
+---@param s any
+---@param max integer characters
+---@param ellipsis? boolean add "…" when something was cut
+---@return string
+function CC.Cut(s, max, ellipsis)
+    s = tostring(s)
+    local n = #s
+    -- bytes past 4 per character can never be kept, so skip them up front
+    if n > max * 4 + 4 then s = s:sub(1, max * 4 + 4); n = #s end
+    local out, count, i = {}, 0, 1
+    local limit = (ellipsis and max > 1) and max - 1 or max
+    local keepEnd
+    while i <= n do
+        if count == limit and not keepEnd then keepEnd = #out end
+        if count == max then break end
+        local len = seqLen(s, i, n)
+        out[#out + 1] = len and s:sub(i, i + len - 1) or REPL
+        i = i + (len or 1)
+        count = count + 1
+    end
+    if i > n then return table.concat(out) end
+    if ellipsis and max > 1 then return table.concat(out, '', 1, keepEnd or #out) .. '\226\128\166' end
+    return table.concat(out)
+end
+
+--- Number of characters in a string (broken bytes count as one each).
+function CC.Len(s)
+    s = tostring(s)
+    local n, i, count = #s, 1, 0
+    while i <= n do
+        i = i + (seqLen(s, i, n) or 1)
+        count = count + 1
+    end
+    return count
+end
+
 local NAME_MODES = { character = true, player = true, both = true, id = true, anonymous = true }
 
 --- The name a chat message shows.
@@ -36,7 +98,7 @@ function CC.ChatName(parts, opts)
         return v ~= nil and tostring(v) or ''
     end)
     -- no line breaks in names, and keep them short
-    return (out:gsub('[%c]', ' '):sub(1, 64))
+    return CC.Cut((out:gsub('[%c]', ' ')), 64)
 end
 
 local function merge(base, top)
@@ -57,9 +119,9 @@ function CC.ResolveText(locales, lang, overrides)
     return merge(merge(locales.en, locales[lang]), overrides)
 end
 
---- Trim, drop control characters, cap at 256. nil when nothing is left.
+--- Trim, drop control characters, cap at 256 characters. nil when nothing is left.
 function CC.CleanText(text)
     if type(text) ~= 'string' then return nil end
-    text = text:gsub('[%c]', ' '):gsub('^%s+', ''):gsub('%s+$', ''):sub(1, 256)
+    text = CC.Cut((text:gsub('[%c]', ' '):gsub('^%s+', ''):gsub('%s+$', '')), 256)
     return text ~= '' and text or nil
 end

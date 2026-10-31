@@ -4,7 +4,7 @@ Config = {}
 
 -- the basics
 
--- Language: en | hu | de | fr | es | it | pl | pt (files in locales/)
+-- Language: en | hu | de | fr | es | it | pl | pt (files in locales/). en and hu are checked, the rest are not yet reviewed by native speakers.
 Config.Locale = 'en'
 
 -- The name on a player's messages, always built on the server:

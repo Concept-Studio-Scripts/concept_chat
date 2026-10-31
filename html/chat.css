@@ -120,6 +120,8 @@ html, body {
   text-transform: uppercase;
   text-shadow: 0 1px 0 rgba(0, 0, 0, 0.35);
   white-space: nowrap;
+  max-width: 45%;
+  overflow: hidden;
   clip-path: polygon(0 0, 100% 0, calc(100% - 7px * var(--cc-scale)) 100%, 0 100%);
 }
 .cc-text { color: var(--cc-text); }
@@ -176,6 +178,10 @@ html, body {
 .cc-mode {
   flex: none;
   min-width: calc(54px * var(--cc-scale));
+  max-width: 40%;
+  overflow: hidden;
+  white-space: nowrap;
+  text-overflow: ellipsis;
   padding: 0 calc(12px * var(--cc-scale)) 0 calc(8px * var(--cc-scale));
   border-radius: calc(3px * var(--cc-scale));
   background: rgb(var(--c));
@@ -285,3 +291,6 @@ html, body {
   --cc-ink: 17, 19, 27;
   color: var(--cc-text);
 }
+
+/* Arabic or Hebrew lines pick their own direction, LTR stays as it was */
+.cc-row, .cc-author, .cc-text, .cc-tag, .cc-s, .cc-input input { unicode-bidi: plaintext; }

@@ -38,5 +38,39 @@ eq(txt.say, 'SAY', 'unknown locale is English')
 eq(CC.CleanText('  a\nb  '), 'a b', 'clean text')
 eq(CC.CleanText('   '), nil, 'empty text')
 
+-- every locale has exactly the keys English has
+local function keys(t, prefix, out)
+    for k, v in pairs(t) do
+        local key = prefix .. k
+        if type(v) == 'table' then keys(v, key .. '.', out) else out[key] = true end
+    end
+    return out
+end
+local codes = { 'en', 'hu', 'de', 'es', 'fr', 'it', 'pl', 'pt' }
+for _, code in ipairs(codes) do dofile('locales/' .. code .. '.lua') end
+local en = keys(CC.Locales.en, '', {})
+for _, code in ipairs(codes) do
+    local have = keys(CC.Locales[code], '', {})
+    for k in pairs(en) do eq(have[k], true, code .. ' has ' .. k) end
+    for k in pairs(have) do eq(en[k], true, code .. ' has no extra key ' .. k) end
+end
+
+-- unicode: names and messages are cut on characters and stay valid UTF-8
+local MIXED = 'Árvíztűrő tükörfúrógép ő ű ñ ß ł ş Привет Γειά مرحبا שלום 你好世界 สวัสดี '
+    .. '👍 👨‍👩‍👧 e\204\129 <b>x</b> & "q" ' .. ('a'):rep(300)
+local function valid(s) if utf8 then return utf8.len(s) ~= nil end return true end
+local nm = CC.ChatName({ id = 1, player = MIXED }, { names = 'player', format = '[{id}] {name}' })
+eq(valid(nm), true, 'mixed name is valid utf8')
+eq(CC.Len(nm), 64, 'name is 64 characters')
+local msg = CC.CleanText(MIXED .. MIXED)
+eq(valid(msg), true, 'mixed message is valid utf8')
+eq(CC.Len(msg), 256, 'message is 256 characters')
+eq(CC.CleanText(('ő'):rep(300)), ('ő'):rep(256), 'accents count as one')
+for max = 1, 120 do
+    local c = CC.Cut(MIXED, max)
+    eq(valid(c) and CC.Len(c) <= max and MIXED:sub(1, #c) == c, true, 'cut at ' .. max)
+end
+eq(CC.Cut('a\255b', 5), 'a\239\191\189b', 'broken byte replaced')
+
 if failed > 0 then print(failed .. ' failed') os.exit(1) end
 print('name_spec ok')

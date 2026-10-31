@@ -20,7 +20,7 @@
   root.id = "cc-chat";
   root.innerHTML =
     '<div class="cc-log"></div>' +
-    '<div class="cc-input"><span class="cc-mode"></span><input type="text" maxlength="256" spellcheck="false" autocomplete="off"/>' +
+    '<div class="cc-input"><span class="cc-mode"></span><input type="text" dir="auto" spellcheck="false" autocomplete="off"/>' +
     '<span class="cc-count"></span></div><div class="cc-sugg"></div>';
   document.body.appendChild(root);
   const log = root.querySelector(".cc-log");
@@ -144,7 +144,7 @@
     if (rgb) mode.style.setProperty("--c", rgb);
     else mode.style.removeProperty("--c");
     bar.classList.toggle("cmd", isCmd);
-    const left = 256 - input.value.length;
+    const left = C.MAX_INPUT - C.charLen(input.value);
     count.textContent = left <= 40 ? String(left) : "";
     renderSuggestions();
   }
@@ -186,12 +186,15 @@
   }
 
   input.addEventListener("input", () => {
+    // the limit is in characters like the server, so an emoji counts as one
+    if (C.charLen(input.value) > C.MAX_INPUT) input.value = C.cutChars(input.value, C.MAX_INPUT);
     pick = 0;
     histPos = -1;
     update();
   });
 
   input.addEventListener("keydown", (e) => {
+    if (e.isComposing || e.keyCode === 229) return;
     const list = sugg.classList.contains("has") ? C.matchSuggestions(input.value, [...suggestions.values()]).list : [];
     if (e.key === "Enter") {
       e.preventDefault();

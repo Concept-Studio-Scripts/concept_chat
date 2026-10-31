@@ -131,8 +131,8 @@ end
 local function registerMode(data, owner)
     if type(data) ~= 'table' or type(data.name) ~= 'string' then return end
     local m = {
-        name = data.name:sub(1, 32),
-        displayName = tostring(data.displayName or data.name):sub(1, 32),
+        name = CC.Cut(data.name, 32),
+        displayName = CC.Cut(data.displayName or data.name, 32),
         color = type(data.color) == 'string' and data.color or nil,
         seObject = type(data.seObject) == 'string' and data.seObject or nil,
         cb = data.cb,
@@ -249,7 +249,7 @@ AddEventHandler('__cfx_internal:commandFallback', function(command)
     TriggerEvent('chatMessage', src, chatName(src), '/' .. command)
     if not WasEventCanceled() then
         TriggerClientEvent('chat:addMessage', src, {
-            args = { ('%s: /%s'):format(CC.Text.unknownCommand or 'Unknown command', tostring(command):sub(1, 64)) },
+            args = { ('%s: /%s'):format(CC.Text.unknownCommand or 'Unknown command', CC.Cut(command, 64)) },
             color = { 255, 90, 106 },
         })
     end
@@ -366,7 +366,7 @@ if Config.TxAdminAnnouncements then
         if otherChatRunning() or type(data) ~= 'table' then return end
         TriggerClientEvent('chat:addMessage', -1, {
             color = { 255, 190, 30 },
-            args = { tostring(data.author or 'txAdmin'):sub(1, 64), tostring(data.message or ''):sub(1, 512) },
+            args = { CC.Cut(data.author or 'txAdmin', 64), CC.Cut(data.message or '', 512) },
         })
     end)
 end

@@ -61,3 +61,23 @@ test("every op the client sends is handled by the page", () => {
 test("the page uses no blur", () => {
   assert.doesNotMatch(read("html/chat.css"), /blur\(/);
 });
+
+const MIXED = "Árvíztűrő tükörfúrógép ő ű ñ ß ł ş Привет Γειά مرحبا שלום 你好世界 สวัสดี 👍 👨‍👩‍👧 e\u0301 " + "a".repeat(300);
+
+test("unicode text survives escaping and colour codes", () => {
+  assert.equal(C.escapeHtml(MIXED), MIXED);
+  assert.equal(C.escapeHtml(`<b>x</b> & "q"`), "&lt;b&gt;x&lt;/b&gt; &amp; &quot;q&quot;");
+  assert.ok(C.colorHtml("^1" + MIXED).includes(MIXED));
+});
+
+test("input limit counts characters like the server", () => {
+  assert.equal(C.charLen("👍ő"), 2);
+  const cut = C.cutChars("👍".repeat(300), C.MAX_INPUT);
+  assert.equal(C.charLen(cut), 256);
+  assert.ok(!/[\uD800-\uDBFF]$/.test(cut));
+  assert.equal(C.cutChars("abc", 5), "abc");
+});
+
+test("Enter is ignored while an IME is composing", () => {
+  assert.ok(read("html/chat.js").includes("e.isComposing || e.keyCode === 229"));
+});

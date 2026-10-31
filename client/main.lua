@@ -34,7 +34,7 @@ local function addMessage(msg)
     if type(msg) ~= 'table' then return end
     local args = {}
     if type(msg.args) == 'table' then
-        for i = 1, math.min(#msg.args, 10) do args[i] = tostring(msg.args[i]):sub(1, 512) end
+        for i = 1, math.min(#msg.args, 10) do args[i] = CC.Cut(msg.args[i], 512) end
     end
     local params
     if type(msg.params) == 'table' then
@@ -43,13 +43,13 @@ local function addMessage(msg)
         for k, v in pairs(msg.params) do
             n = n + 1
             if n > 20 then break end
-            if type(k) == 'string' or type(k) == 'number' then params[tostring(k)] = tostring(v):sub(1, 512) end
+            if type(k) == 'string' or type(k) == 'number' then params[tostring(k)] = CC.Cut(v, 512) end
         end
     end
     send('message', { msg = {
         args = args,
         color = type(msg.color) == 'table' and msg.color or nil,
-        template = type(msg.template) == 'string' and msg.template:sub(1, 2000) or nil,
+        template = type(msg.template) == 'string' and CC.Cut(msg.template, 2000) or nil,
         templateId = type(msg.templateId) == 'string' and msg.templateId or nil,
         params = params,
         mode = type(msg.mode) == 'string' and msg.mode:sub(1, 32) or nil,
@@ -173,7 +173,7 @@ RegisterCommand('concept_chat', function()
     if IsPauseMenuActive() or next(hiddenBy) or IsNuiFocused() then return end
     setOpen(true)
 end, false)
-RegisterKeyMapping('concept_chat', 'Open chat', 'keyboard', Config.Key or 't')
+RegisterKeyMapping('concept_chat', CC.Text.openKey or 'Open chat', 'keyboard', Config.Key or 't')
 
 
 RegisterNUICallback('chatSubmit', function(data, cb)
@@ -181,7 +181,7 @@ RegisterNUICallback('chatSubmit', function(data, cb)
     setOpen(false)
     local text = type(data.text) == 'string' and data.text:gsub('[%c]', ' '):gsub('^%s+', ''):gsub('%s+$', '') or ''
     if text == '' then return end
-    text = text:sub(1, 256)
+    text = CC.Cut(text, 256)
     if text:sub(1, 1) == '/' then
         ExecuteCommand(text:sub(2))
         return

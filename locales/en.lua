@@ -8,6 +8,7 @@ CC.Locales['en'] = {
     unknownCommand = 'Unknown command',
     anonymous = 'Anonymous',
     noAccess = 'You may not use this.',
+    openKey = 'Open chat',
     modes = {
         fade = 'Chat: messages fade',
         always = 'Chat: always visible',
