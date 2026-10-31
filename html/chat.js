@@ -175,12 +175,15 @@
     }
   }
 
+  function remember(text) {
+    if (!text) return;
+    if (history[0] !== text) history.unshift(text);
+    history.length = Math.min(history.length, 50);
+  }
+
   function submit() {
     const text = input.value.trim();
-    if (text) {
-      if (history[0] !== text) history.unshift(text);
-      history.length = Math.min(history.length, 50);
-    }
+    remember(text);
     setOpen(false);
     post("chatSubmit", { text, mode: (modes[modeIndex] || modes[0]).name });
   }
@@ -269,6 +272,29 @@
     }
   }
 
+  // /cchattest reads what the page shows; "remember" puts a line in the history like Enter would
+  function selftest(m) {
+    if (m.what === "remember") remember(String(m.text || ""));
+    const rows = log.querySelectorAll(".cc-row");
+    const last = rows[rows.length - 1];
+    const tag = last && last.querySelector(".cc-tag");
+    post("selftestProbe", {
+      n: m.n,
+      rows: rows.length,
+      lastText: last ? last.textContent : "",
+      lastHasElement: !!(last && last.querySelector("img, script, iframe")),
+      lastTag: tag ? tag.textContent : "",
+      suggestions: [...suggestions.keys()],
+      modes: modes.map((x) => x.name),
+      templates: Object.keys(templates),
+      history: history.slice(0, 3),
+      open,
+      hidden: root.classList.contains("hide"),
+      mode: root.dataset.mode || "",
+      theme: document.documentElement.dataset.theme || "",
+    });
+  }
+
   window.addEventListener("message", (e) => {
     const m = e.data;
     if (!m || typeof m !== "object") return;
@@ -335,6 +361,9 @@
         break;
       case "enabled":
         root.classList.toggle("on", !!m.enabled);
+        break;
+      case "selftest":
+        selftest(m);
         break;
     }
   });

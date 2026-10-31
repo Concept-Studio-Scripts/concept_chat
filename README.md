@@ -18,6 +18,7 @@ Standalone. Works with or without concept_ui and concept_hud, and with any frame
    ```
 
 4. Join and type `/cchatdemo`.
+   To test everything, type `/cchattest` (or `/cstest` with concept_ui) and send back `selftest_results.md` from this folder.
 5. With concept_ui on the server the chat takes its theme by itself. Start concept_ui before or after, it does not matter.
 
 ## Install

@@ -394,3 +394,16 @@ CreateThread(function()
         Wait(500)
     end
 end)
+
+-- for client/selftest.lua only
+CC.Client = {
+    send = send,
+    addMessage = addMessage,
+    setOpen = setOpen,
+    isOpen = function() return open end,
+    isActive = function() return active end,
+    getMode = function() return mode end,
+    setMode = setMode,
+    applyTheme = applyTheme,
+    pullUiTheme = pullUiTheme,
+}

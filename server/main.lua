@@ -154,9 +154,9 @@ AddEventHandler('onResourceStop', function(res)
     end
 end)
 
---- One message from a player (or the console) to everyone it is meant for. Same steps as the default chat:
---- mode permission, hooks, the mode's callback, the `chatMessage` event, then out.
-local function routeMessage(src, message, mode, fromConsole)
+--- The message after the mode check, the hooks and the mode's callback. Returns outMessage, target, canceled,
+--- the mode and the author; outMessage is nil when the player may not use the mode.
+local function buildMessage(src, message, mode)
     local author = chatName(src)
     local outMessage = {
         color = Config.AuthorColor or { 255, 255, 255 },
@@ -167,7 +167,7 @@ local function routeMessage(src, message, mode, fromConsole)
     if author ~= '' then outMessage.args = { author, message } end
 
     local m = mode and modes[mode]
-    if m and not allowed(src, m.seObject) then return end
+    if m and not allowed(src, m.seObject) then return nil end
 
     local canceled = false
     local target = -1
@@ -198,7 +198,14 @@ local function routeMessage(src, message, mode, fromConsole)
         local ok, err = pcall(m.cb, src, outMessage, hookRef)
         if not ok then CC.Log.error('chat mode %s failed: %s', m.name, err) end
     end
-    if canceled then return end
+    return outMessage, target, canceled, m, author
+end
+
+--- One message from a player (or the console) to everyone it is meant for. Same steps as the default chat:
+--- mode permission, hooks, the mode's callback, the `chatMessage` event, then out.
+local function routeMessage(src, message, mode, fromConsole)
+    local outMessage, target, canceled, m, author = buildMessage(src, message, mode)
+    if not outMessage or canceled then return end
 
     local args = outMessage.args or {}
     TriggerEvent('chatMessage', src, #args > 1 and args[1] or '', args[#args] or '')
@@ -381,6 +388,23 @@ end)
 exports('registerMessageHook', registerMessageHook)
 exports('registerMode', registerMode)
 exports('unregisterMode', unregisterMode)
+
+-- for server/selftest.lua only; nothing here is reachable from a client
+CC.Server = {
+    buildMessage = buildMessage,
+    chatName = chatName,
+    cachedName = cachedCharacterName,
+    forget = forget,
+    isCached = function(src) return rpCache[tonumber(src)] ~= nil end,
+    near = near,
+    registerMessageHook = registerMessageHook,
+    removeHook = function(fn)
+        for i = #hooks, 1, -1 do if hooks[i].fn == fn then table.remove(hooks, i) end end
+    end,
+    hookCount = function() return #hooks end,
+    commands = COMMANDS,
+    otherChatRunning = otherChatRunning,
+}
 
 -- demo: /cchatdemo (Config.Demo), and the names part of it
 
