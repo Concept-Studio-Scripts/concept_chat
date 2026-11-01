@@ -2,12 +2,12 @@
 CC = CC or {}
 CC.Locales = CC.Locales or {}
 CC.Locales['pl'] = {
-    placeholder = 'Napisz coś lub / aby użyć komend',
-    say = 'MÓW',
+    placeholder = 'Napisz wiadomość lub wpisz / dla komend',
+    say = 'CZAT',
     command = 'KOMENDA',
     unknownCommand = 'Nieznana komenda',
     anonymous = 'Anonim',
-    noAccess = 'Nie możesz tego używać.',
+    noAccess = 'Nie masz do tego uprawnień.',
     openKey = 'Otwórz czat',
     modes = {
         fade = 'Czat: wiadomości znikają',

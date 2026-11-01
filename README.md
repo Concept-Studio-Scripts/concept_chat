@@ -68,6 +68,8 @@ T opens the chat (rebind under Settings, Key Bindings, FiveM). Tab completes a c
 
 `config.lua` starts with what most servers change: language, names, theme and `Config.Debug`. Below: position, key, fade, message limit and cooldown, name fallback and format, the optional commands, the demo command, chat_theme loading, txAdmin announcements and single-word text changes.
 
+Languages: `en`, `hu`, `de`, `fr`, `es`, `it`, `pl`, `pt` (set `Config.Locale`). `pt` is Brazilian Portuguese, worded to read naturally in Portugal too where possible.
+
 ## Console and debug
 
 At start the server console gets one line:

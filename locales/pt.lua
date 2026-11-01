@@ -2,16 +2,16 @@
 CC = CC or {}
 CC.Locales = CC.Locales or {}
 CC.Locales['pt'] = {
-    placeholder = 'Escreva algo ou / para comandos',
-    say = 'DIZER',
-    command = 'CMD',
+    placeholder = 'Escreva uma mensagem ou / para comandos',
+    say = 'CHAT',
+    command = 'COMANDO',
     unknownCommand = 'Comando desconhecido',
     anonymous = 'Anônimo',
-    noAccess = 'Você não pode usar isto.',
+    noAccess = 'Sem permissão para isso.',
     openKey = 'Abrir chat',
     modes = {
-        fade = 'Chat: as mensagens somem',
+        fade = 'Chat: as mensagens desaparecem',
         always = 'Chat: sempre visível',
-        hidden = 'Chat: só enquanto digita',
+        hidden = 'Chat: só ao escrever',
     },
 }
