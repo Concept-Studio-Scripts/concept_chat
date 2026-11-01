@@ -93,4 +93,4 @@ A warning shows when something will not work the way the config asks, for exampl
 
 ## License
 
-MIT. Fonts are SIL OFL 1.1, see `THIRD_PARTY_LICENSES.md`.
+Free to use. MIT. Fonts are SIL OFL 1.1, see `THIRD_PARTY_LICENSES.md`.

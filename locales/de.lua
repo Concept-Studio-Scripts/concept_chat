@@ -10,7 +10,7 @@ CC.Locales['de'] = {
     noAccess = 'Das darfst du nicht verwenden.',
     openKey = 'Chat öffnen',
     modes = {
-        fade = 'Chat: Nachrichten blenden aus',
+        fade = 'Chat: Nachrichten verblassen',
         always = 'Chat: immer sichtbar',
         hidden = 'Chat: nur beim Schreiben',
     },
