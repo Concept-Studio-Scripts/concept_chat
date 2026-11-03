@@ -96,20 +96,60 @@
       }
     }
 
+    incoming.push(row);
+    if (!flushQueued) {
+      flushQueued = true;
+      // once per frame (or 50 ms when the page draws no frames): a burst of messages costs one layout
+      flushRaf = requestAnimationFrame(flush);
+      flushTimer = setTimeout(flush, 50);
+    }
+  }
+
+  // New rows wait here and go in together: the log is measured once, scrolled once, and only the
+  // rows that will be on screen slide in. Reading the log's size after every row made a burst of
+  // 50 messages lay the page out 50 times.
+  const incoming = [];
+  let flushQueued = false;
+  let flushRaf = 0;
+  let flushTimer = 0;
+  const FADE_ROWS = 12; // the most rows that slide in at once (the log shows about eleven)
+
+  function flush() {
+    cancelAnimationFrame(flushRaf);
+    clearTimeout(flushTimer);
+    flushQueued = false;
+    if (!incoming.length) return;
+    const rows = incoming.splice(0, incoming.length);
     const stick = log.scrollTop + log.clientHeight >= log.scrollHeight - 8;
-    log.appendChild(row);
-    while (log.children.length > cfg.maxMessages) log.firstChild.remove();
+    // a flood only keeps the last maxMessages rows: the ones before never touch the page
+    const keep = rows.slice(-cfg.maxMessages);
+    const frag = document.createDocumentFragment();
+    for (const row of keep) frag.appendChild(row);
+    log.appendChild(frag);
+    let extra = log.children.length - cfg.maxMessages;
+    while (extra-- > 0) {
+      clearTimeout(log.firstChild._fade);
+      log.firstChild.remove();
+    }
     if (stick || !open) log.scrollTop = log.scrollHeight;
-    row.animate([{ opacity: 0, transform: "translateX(-16px)" }, { opacity: 1, transform: "none" }], {
-      duration: 320,
-      easing: SPRING,
-    });
-    row._fade = setTimeout(() => row.classList.add("old"), cfg.fadeMs);
+    const now = keep.slice(-FADE_ROWS);
+    for (const row of now) {
+      row.animate([{ opacity: 0, transform: "translateX(-16px)" }, { opacity: 1, transform: "none" }], {
+        duration: 320,
+        easing: SPRING,
+      });
+    }
+    for (const row of keep) row._fade = setTimeout(() => row.classList.add("old"), cfg.fadeMs);
   }
 
   // suggestions
 
+  // the suggestions as an array, rebuilt only when one is added or removed (not on every key typed)
+  let suggCache = null;
+  const suggestionList = () => suggCache || (suggCache = [...suggestions.values()]);
+
   function addSuggestion(s) {
+    suggCache = null;
     if (!s || typeof s.name !== "string") return;
     const name = s.name.startsWith("/") ? s.name : "/" + s.name;
     const old = suggestions.get(name);
@@ -122,7 +162,7 @@
   }
 
   function renderSuggestions() {
-    const { list, param, options } = C.matchSuggestions(input.value, [...suggestions.values()], 6, lists);
+    const { list, param, options } = C.matchSuggestions(input.value, suggestionList(), 6, lists);
     sugg.textContent = "";
     pick = Math.min(pick, Math.max(0, list.length - 1));
     optPick = Math.min(optPick, Math.max(0, options.length - 1));
@@ -256,7 +296,7 @@
 
   input.addEventListener("keydown", (e) => {
     if (e.isComposing || e.keyCode === 229) return;
-    const shown = sugg.classList.contains("has") ? C.matchSuggestions(input.value, [...suggestions.values()], 6, lists) : null;
+    const shown = sugg.classList.contains("has") ? C.matchSuggestions(input.value, suggestionList(), 6, lists) : null;
     const list = shown ? shown.list : [];
     const options = shown ? shown.options : [];
     if (e.key === "Enter") {
@@ -346,6 +386,7 @@
   // /cchattest reads what the page shows; "remember" puts a line in the history like Enter would
   function selftest(m) {
     if (m.what === "remember") remember(String(m.text || ""));
+    flush(); // (messages still waiting for the next frame count too)
     const rows = log.querySelectorAll(".cc-row");
     const last = rows[rows.length - 1];
     const tag = last && last.querySelector(".cc-tag");
@@ -398,6 +439,8 @@
         setOpen(false);
         break;
       case "clear":
+        incoming.length = 0; // (a message that came just before the clear goes too)
+        for (const row of log.children) clearTimeout(row._fade);
         log.textContent = "";
         break;
       case "suggestions":
@@ -411,6 +454,7 @@
         break;
       case "removeSuggestion":
         suggestions.delete(String(m.name).startsWith("/") ? m.name : "/" + m.name);
+        suggCache = null;
         if (open) update();
         break;
       case "template":

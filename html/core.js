@@ -203,12 +203,24 @@
    *  2. what the argument is (paramKind) and the lists the client sent: players, items, vehicles; weather is built in
    *  3. choices written in its help.
    *  Values with spaces are left out: the command would get them as two arguments. */
+  // the values of one argument, worked out once per argument and per list (not on every key typed)
+  const optionCache = new WeakMap();
+
   function paramOptions(p, lists) {
     if (!p || typeof p !== "object") return [];
+    const L = lists || {};
+    const kind = paramKind(p);
+    const src = kind === "weather" ? L.weather : kind ? L[kind + "s"] : null;
+    const hit = optionCache.get(p);
+    if (hit && hit.src === src) return hit.out;
+    const out = buildOptions(p, L, kind);
+    optionCache.set(p, { src, out });
+    return out;
+  }
+
+  function buildOptions(p, L, kind) {
     if (Array.isArray(p.options)) return toOptions(p.options, 50);
     if (typeof p.name === "string" && p.name.includes("|")) return toOptions(p.name.split("|"), 50);
-    const kind = paramKind(p);
-    const L = lists || {};
     if (kind === "weather") return L.weather === false ? [] : toOptions(WEATHER, 50);
     if (kind && Array.isArray(L[kind + "s"])) return toOptions(L[kind + "s"], 5000);
     return toOptions(helpOptions(p.help), 50);
