@@ -64,6 +64,17 @@ Config.Commands = {
     looc = { enabled = false, distance = 20.0, color = { 150, 156, 168 } },
 }
 
+-- Help for commands that do not describe themselves: a plain RegisterCommand shows only its name.
+-- params are the arguments in order. options: the values one takes; the chat lists them while you type,
+-- Tab or a click fills one in, Up / Down picks. Strings, or { value = 'x', label = 'what x does' }.
+-- Only commands that exist and the player may use show up. A script's own chat:addSuggestion wins.
+Config.Suggestions = {
+    -- ['/givecar'] = { help = 'Give a player a car', params = {
+    --     { name = 'id', help = 'Player id' },
+    --     { name = 'model', help = 'Car model', options = { 'adder', 'zentorno', 't20' } },
+    -- } },
+}
+
 -- /cchatdemo shows colours, templates, a mode, suggestions and your name in every format.
 -- permission: the ACE needed (add_ace group.admin concept_chat.demo allow), false = everyone.
 -- command = false removes it. With Config.Debug on, everyone may run it.

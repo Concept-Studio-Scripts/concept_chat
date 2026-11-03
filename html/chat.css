@@ -5,8 +5,8 @@
 @font-face { font-family: "CC Body"; font-weight: 600; src: url("fonts/barlow-latin-ext-500-normal.woff2") format("woff2"); unicode-range: U+0100-02AF, U+0304, U+0308, U+0329, U+1E00-1E9F, U+1EF2-1EFF, U+2020, U+20A0-20AB, U+20AD-20C0, U+2113, U+2C60-2C7F, U+A720-A7FF; }
 @font-face { font-family: "CC Body"; font-weight: 700; src: url("fonts/barlow-latin-600-normal.woff2") format("woff2"); unicode-range: U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC, U+2000-206F, U+20AC, U+2122, U+2191, U+2193, U+2212, U+2215, U+FEFF, U+FFFD; }
 @font-face { font-family: "CC Body"; font-weight: 700; src: url("fonts/barlow-latin-ext-600-normal.woff2") format("woff2"); unicode-range: U+0100-02AF, U+0304, U+0308, U+0329, U+1E00-1E9F, U+1EF2-1EFF, U+2020, U+20A0-20AB, U+20AD-20C0, U+2113, U+2C60-2C7F, U+A720-A7FF; }
-@font-face { font-family: "CC Head"; src: url("fonts/barlow-condensed-latin-600-italic.woff2") format("woff2"); unicode-range: U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC, U+2000-206F, U+20AC, U+2122, U+2191, U+2193, U+2212, U+2215, U+FEFF, U+FFFD; }
-@font-face { font-family: "CC Head"; src: url("fonts/barlow-condensed-latin-ext-600-italic.woff2") format("woff2"); unicode-range: U+0100-02AF, U+0304, U+0308, U+0329, U+1E00-1E9F, U+1EF2-1EFF, U+2020, U+20A0-20AB, U+20AD-20C0, U+2113, U+2C60-2C7F, U+A720-A7FF; }
+@font-face { font-family: "CC Head"; font-style: italic; src: url("fonts/barlow-condensed-latin-600-italic.woff2") format("woff2"); unicode-range: U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC, U+2000-206F, U+20AC, U+2122, U+2191, U+2193, U+2212, U+2215, U+FEFF, U+FFFD; }
+@font-face { font-family: "CC Head"; font-style: italic; src: url("fonts/barlow-condensed-latin-ext-600-italic.woff2") format("woff2"); unicode-range: U+0100-02AF, U+0304, U+0308, U+0329, U+1E00-1E9F, U+1EF2-1EFF, U+2020, U+20A0-20AB, U+20AD-20C0, U+2113, U+2C60-2C7F, U+A720-A7FF; }
 /* Syne, the Concept Studio display face (SIL OFL 1.1, variable 400-800): titles and labels */
 @font-face { font-family: "CC Brand"; font-weight: 400 800; src: url("fonts/syne-latin.woff2") format("woff2"); unicode-range: U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC, U+2000-206F, U+20AC, U+2122, U+2191, U+2193, U+2212, U+2215, U+FEFF, U+FFFD; }
 @font-face { font-family: "CC Brand"; font-weight: 400 800; src: url("fonts/syne-latin-ext.woff2") format("woff2"); unicode-range: U+0100-02AF, U+0304, U+0308, U+0329, U+1E00-1E9F, U+1EF2-1EFF, U+2020, U+20A0-20AB, U+20AD-20C0, U+2113, U+2C60-2C7F, U+A720-A7FF; }
@@ -111,18 +111,30 @@ html, body {
   align-self: stretch;
   display: flex;
   align-items: center;
-  padding: 0 calc(14px * var(--cc-scale)) 0 calc(9px * var(--cc-scale));
+  min-width: 0;
+  padding: 0 calc(16px * var(--cc-scale)) 0 calc(9px * var(--cc-scale));
   border-radius: calc(3px * var(--cc-scale));
   background: rgb(var(--a));
   color: #fff;
   font-family: "CC Head", sans-serif;
+  font-style: italic; /* other scripts (Cyrillic, Greek...) slant the same way */
   font-size: calc(17px * var(--cc-scale));
   text-transform: uppercase;
   text-shadow: 0 1px 0 rgba(0, 0, 0, 0.35);
   white-space: nowrap;
-  max-width: 45%;
+  /* a fixed cap: a percentage of a row that shrinks to its text cut short names too */
+  max-width: min(calc(240px * var(--cc-scale)), 16vw);
   overflow: hidden;
+  unicode-bidi: isolate; /* a right-to-left name stays in front of the message */
   clip-path: polygon(0 0, 100% 0, calc(100% - 7px * var(--cc-scale)) 100%, 0 100%);
+}
+/* the name itself: "…" when it does not fit, a little room for the last slanted letter */
+.cc-name {
+  display: block;
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  padding-right: 0.12em;
 }
 .cc-text { color: var(--cc-text); }
 
@@ -187,6 +199,7 @@ html, body {
   background: rgb(var(--c));
   color: #fff;
   font-family: "CC Head", sans-serif;
+  font-style: italic; /* other scripts (Cyrillic, Greek...) slant the same way */
   font-size: calc(18px * var(--cc-scale));
   line-height: calc(34px * var(--cc-scale));
   text-align: center;
@@ -210,6 +223,7 @@ html, body {
 .cc-count {
   flex: none;
   font-family: "CC Head", sans-serif;
+  font-style: italic; /* other scripts (Cyrillic, Greek...) slant the same way */
   font-size: calc(15px * var(--cc-scale));
   color: var(--cc-dim);
 }
@@ -262,6 +276,23 @@ html, body {
   font-size: calc(13.5px * var(--cc-scale));
   color: var(--cc-dim);
 }
+/* the values the argument being typed takes: Tab or a click fills one in, Up / Down picks */
+.cc-opts {
+  display: flex;
+  flex-wrap: wrap;
+  gap: calc(5px * var(--cc-scale));
+  margin-top: calc(6px * var(--cc-scale));
+}
+.cc-o {
+  padding: 0 calc(8px * var(--cc-scale));
+  border-radius: calc(3px * var(--cc-scale));
+  box-shadow: inset 0 0 0 1px var(--cc-line);
+  color: var(--cc-text);
+  font-size: calc(13.5px * var(--cc-scale));
+  line-height: calc(22px * var(--cc-scale));
+  cursor: pointer;
+}
+.cc-o.on { background: rgb(var(--c)); box-shadow: none; color: #fff; }
 
 /* midnight: black panels, thin outlines in the main colour, square corners */
 :root[data-theme="midnight"] {

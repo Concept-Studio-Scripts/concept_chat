@@ -28,6 +28,17 @@ eq(CC.ChatName(parts, { format = '{name} {nope}' }), 'John Doe ', 'unknown place
 eq(CC.ChatName({ id = 1, player = 'A\nB%' }, { names = 'player' }), 'A B%', 'no line breaks, % kept')
 eq(#CC.ChatName({ id = 1, player = string.rep('x', 100) }, { names = 'player' }), 64, 'names stay short')
 
+-- suggestions from Config.Suggestions
+local described = { ['/fhfake'] = { help = 'Counterfeit places', params = { { name = 'spot', options = { 'dealer', 'fence' } }, 'junk' } } }
+local sg = CC.SuggestionFor('fhfake', described)
+eq(sg.name, '/fhfake', 'suggestion name')
+eq(sg.help, 'Counterfeit places', 'suggestion help')
+eq(#sg.params, 1, 'bad params are dropped')
+eq(sg.params[1].options[2], 'fence', 'options pass through')
+eq(sg.auto, true, 'list entries are marked auto')
+eq(CC.SuggestionFor('other', described).help, nil, 'undescribed command has no help')
+eq(CC.SuggestionFor('fhfake', { fhfake = { help = 'no slash' } }).help, 'no slash', 'key without the slash')
+
 -- text: locale, fallback to English, overrides win
 local L = { en = { say = 'SAY', modes = { fade = 'Fade' } }, hu = { say = 'MOND' } }
 local txt = CC.ResolveText(L, 'hu', { modes = { fade = 'Halvanyul' } })

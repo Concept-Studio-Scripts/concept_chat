@@ -50,6 +50,12 @@
     return out;
   }
 
+  /** At most 3 accent marks on one letter: "zalgo" text piles hundreds up and covers the rows around it.
+   *  Three still fits Vietnamese and Thai, which stack two or three. */
+  function tameMarks(s) {
+    return String(s ?? "").replace(/(\p{M}{3})\p{M}+/gu, "$1");
+  }
+
   function escapeHtml(s) {
     return String(s ?? "")
       .replace(/&/g, "&amp;")
@@ -128,20 +134,46 @@
     return tpl.replace(/@default/g, templates.default);
   }
 
-  /** Command suggestions for what is typed. Returns { list, param } where param is the active parameter index. */
+  /** The values one argument takes: param.options (strings or { value, label }), or a name like "dealer|workshop|fence".
+   *  Values with spaces are left out: the command would get them as two arguments. */
+  function paramOptions(p) {
+    if (!p || typeof p !== "object") return [];
+    let raw = Array.isArray(p.options) ? p.options : null;
+    if (!raw && typeof p.name === "string" && p.name.includes("|")) raw = p.name.split("|");
+    if (!raw) return [];
+    const out = [];
+    for (const o of raw) {
+      const value = String(o && typeof o === "object" ? o.value ?? "" : o ?? "").trim();
+      if (!value || /\s/.test(value) || out.some((x) => x.value === value)) continue;
+      const label = o && typeof o === "object" && o.label != null ? String(o.label) : "";
+      out.push({ value, label });
+      if (out.length >= 30) break;
+    }
+    return out;
+  }
+
+  /** Command suggestions for what is typed. Returns { list, param, options, word }: param is the argument being typed,
+   *  options its values that start with what is typed so far (word). */
   function matchSuggestions(input, suggestions, max = 6) {
     const text = String(input || "");
-    if (!text.startsWith("/")) return { list: [], param: -1 };
-    const word = text.split(" ")[0].toLowerCase();
-    const typedArgs = text.split(" ").length - 1;
+    const none = { list: [], param: -1, options: [], word: "" };
+    if (!text.startsWith("/")) return none;
+    const parts = text.split(" ");
+    const word = parts[0].toLowerCase();
+    const typedArgs = parts.length - 1;
     if (typedArgs > 0) {
       const exact = suggestions.find((s) => s.name.toLowerCase() === word);
-      return exact ? { list: [exact], param: typedArgs - 1 } : { list: [], param: -1 };
+      if (!exact) return none;
+      const param = typedArgs - 1;
+      const cur = parts[parts.length - 1];
+      const low = cur.toLowerCase();
+      const options = paramOptions(exact.params[param]).filter((o) => o.value.toLowerCase().startsWith(low) && o.value !== cur);
+      return { list: [exact], param, options, word: cur };
     }
     const list = suggestions.filter((s) => s.name.toLowerCase().startsWith(word));
     list.sort((a, b) => a.name.length - b.name.length || a.name.localeCompare(b.name));
-    return { list: list.slice(0, max), param: -1 };
+    return { list: list.slice(0, max), param: -1, options: [], word: "" };
   }
 
-  return { MAX_INPUT: 256, charLen, cutChars, POSITIONS, THEMES, position, theme, rgb, escapeHtml, colorSegments, colorHtml, formatTemplate, resolveTemplate, matchSuggestions };
+  return { MAX_INPUT: 256, charLen, cutChars, POSITIONS, THEMES, position, theme, rgb, escapeHtml, colorSegments, colorHtml, formatTemplate, resolveTemplate, matchSuggestions, paramOptions, tameMarks };
 });

@@ -32,7 +32,7 @@
 
   const suggestions = new Map(); // name -> { name, help, params }
   // the default chat's built-in templates; "default" is the plain row, used when a hook wraps a message
-  const BUILTIN_DEFAULT = '<span class="cc-author">{0}</span><span class="cc-text">{1}</span>';
+  const BUILTIN_DEFAULT = '<span class="cc-author"><span class="cc-name">{0}</span></span><span class="cc-text">{1}</span>';
   const templates = { default: BUILTIN_DEFAULT, defaultAlt: '<span class="cc-text">{0}</span>', print: '<span class="cc-print">{0}</span>' };
   // chat modes (the default chat's registerMode); Tab switches, "_global" is everyone
   const modes = [{ name: "_global", displayName: "", color: null }];
@@ -41,13 +41,14 @@
   let histPos = -1;
   let open = false;
   let pick = 0;
+  let optPick = 0; // the highlighted value of the argument being typed
 
   // messages
 
   function addMessage(msg) {
     if (typeof msg === "string") msg = { args: [msg] };
     if (!msg || typeof msg !== "object") return;
-    const args = Array.isArray(msg.args) ? msg.args.map((a) => (a === null || a === undefined ? "" : String(a))) : [];
+    const args = Array.isArray(msg.args) ? msg.args.map((a) => (a === null || a === undefined ? "" : C.tameMarks(String(a)))) : [];
     const row = el("div", "cc-row");
 
     if (msg.mode && msg.mode !== "_global") {
@@ -70,7 +71,9 @@
       const hasAuthor = args.length > 1 && args[0] !== "";
       if (hasAuthor) {
         const author = el("span", "cc-author");
-        author.innerHTML = C.colorHtml(args[0]);
+        const name = el("span", "cc-name");
+        name.innerHTML = C.colorHtml(args[0]);
+        author.appendChild(name);
         const rgb = C.rgb(msg.color);
         if (rgb) author.style.setProperty("--a", rgb);
         row.appendChild(author);
@@ -105,33 +108,61 @@
     const params = Array.isArray(s.params) ? s.params.filter((p) => p && p.name).slice(0, 12) : [];
     // a bare refresh must not wipe help text another resource added
     if (old && !s.help && !params.length) return;
-    suggestions.set(name, { name, help: s.help ? String(s.help) : "", params });
+    // the command list (auto) never replaces what a script said about its own command
+    if (old && s.auto && !old.auto) return;
+    suggestions.set(name, { name, help: s.help ? String(s.help) : "", params, auto: !!s.auto });
   }
 
   function renderSuggestions() {
-    const { list, param } = C.matchSuggestions(input.value, [...suggestions.values()]);
+    const { list, param, options } = C.matchSuggestions(input.value, [...suggestions.values()]);
     sugg.textContent = "";
     pick = Math.min(pick, Math.max(0, list.length - 1));
+    optPick = Math.min(optPick, Math.max(0, options.length - 1));
     list.forEach((s, i) => {
       const row = el("div", "cc-s" + (i === pick ? " on" : ""));
       const top = el("div", "cc-s-top");
       top.appendChild(el("b", null, s.name));
-      s.params.forEach((p, j) => top.appendChild(el("span", "cc-p" + (j === param ? " now" : ""), p.name)));
+      // a param named "a|b|c" shows as one tag; its values come below
+      s.params.forEach((p, j) => top.appendChild(el("span", "cc-p" + (j === param ? " now" : ""), String(p.name).replace(/\|/g, " / "))));
       row.appendChild(top);
-      const help = param >= 0 && s.params[param]?.help ? s.params[param].help : s.help;
+      const chosen = options[optPick];
+      const help = chosen && chosen.label ? chosen.label : param >= 0 && s.params[param]?.help ? s.params[param].help : s.help;
       if (help) row.appendChild(el("div", "cc-s-help", help));
+      if (options.length) {
+        const opts = el("div", "cc-opts");
+        options.forEach((o, k) => {
+          const chip = el("span", "cc-o" + (k === optPick ? " on" : ""), o.value);
+          chip.addEventListener("mousedown", (e) => {
+            e.preventDefault();
+            e.stopPropagation();
+            completeOption(o);
+          });
+          opts.appendChild(chip);
+        });
+        row.appendChild(opts);
+      }
       row.addEventListener("mousedown", (e) => {
         e.preventDefault();
-        complete(s);
+        if (param < 0) complete(s);
       });
       sugg.appendChild(row);
     });
     sugg.classList.toggle("has", list.length > 0);
-    return list;
+    return { list, options };
   }
 
   function complete(s) {
     input.value = s.name + " ";
+    update();
+    input.focus();
+  }
+
+  // the word being typed becomes the picked value, then a space for the next argument
+  function completeOption(o) {
+    const parts = input.value.split(" ");
+    parts[parts.length - 1] = o.value;
+    input.value = parts.join(" ") + " ";
+    optPick = 0;
     update();
     input.focus();
   }
@@ -181,6 +212,17 @@
     history.length = Math.min(history.length, 50);
   }
 
+  // Alt-Tab (or a click on the log) takes the caret out of the box while the chat stays open:
+  // put it back, so typing just goes on.
+  function keepFocus() {
+    if (open && document.activeElement !== input) input.focus({ preventScroll: true });
+  }
+  window.addEventListener("focus", keepFocus);
+  document.addEventListener("visibilitychange", () => {
+    if (!document.hidden) keepFocus();
+  });
+  input.addEventListener("blur", () => setTimeout(keepFocus, 0));
+
   function submit() {
     const text = input.value.trim();
     remember(text);
@@ -192,13 +234,16 @@
     // the limit is in characters like the server, so an emoji counts as one
     if (C.charLen(input.value) > C.MAX_INPUT) input.value = C.cutChars(input.value, C.MAX_INPUT);
     pick = 0;
+    optPick = 0;
     histPos = -1;
     update();
   });
 
   input.addEventListener("keydown", (e) => {
     if (e.isComposing || e.keyCode === 229) return;
-    const list = sugg.classList.contains("has") ? C.matchSuggestions(input.value, [...suggestions.values()]).list : [];
+    const shown = sugg.classList.contains("has") ? C.matchSuggestions(input.value, [...suggestions.values()]) : null;
+    const list = shown ? shown.list : [];
+    const options = shown ? shown.options : [];
     if (e.key === "Enter") {
       e.preventDefault();
       submit();
@@ -208,7 +253,8 @@
       post("chatSubmit", { text: "" });
     } else if (e.key === "Tab") {
       e.preventDefault();
-      if (list[pick] && !input.value.includes(" ")) complete(list[pick]);
+      if (options.length) completeOption(options[optPick] || options[0]);
+      else if (list[pick] && !input.value.includes(" ")) complete(list[pick]);
       else if (!input.value.startsWith("/") && modes.length > 1) {
         // the next chat mode
         modeIndex = (modeIndex + (e.shiftKey ? modes.length - 1 : 1)) % modes.length;
@@ -217,6 +263,11 @@
     } else if (e.key === "ArrowUp" || e.key === "ArrowDown") {
       e.preventDefault();
       const dir = e.key === "ArrowUp" ? 1 : -1;
+      if (options.length > 1 && histPos < 0) {
+        optPick = (optPick - dir + options.length) % options.length;
+        renderSuggestions();
+        return;
+      }
       if (list.length > 1 && !input.value.includes(" ") && histPos < 0) {
         pick = (pick - dir + list.length) % list.length;
         renderSuggestions();
@@ -319,6 +370,9 @@
         break;
       case "open":
         setOpen(true);
+        break;
+      case "refocus":
+        keepFocus();
         break;
       case "close":
         setOpen(false);

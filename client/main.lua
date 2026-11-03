@@ -62,6 +62,17 @@ local function setOpen(v)
     open = v
     SetNuiFocus(v, false)
     send(v and 'open' or 'close')
+    if not v then return end
+    -- after Alt-Tab the game can come back without the page's keyboard focus: take it again while the chat is open
+    CreateThread(function()
+        while open do
+            Wait(250)
+            if open and not IsNuiFocused() then
+                SetNuiFocus(true, false)
+                send('refocus')
+            end
+        end
+    end)
 end
 
 -- events used by FiveM's default chat
@@ -202,7 +213,7 @@ local function refreshClientCommands()
         local n = c.name
         commandOwner[n] = c.resource
         if not n:find('^[%+%-_]') and n ~= 'concept_chat' and IsAceAllowed(('command.%s'):format(n)) then
-            list[#list + 1] = { name = '/' .. n }
+            list[#list + 1] = CC.SuggestionFor(n, Config.Suggestions)
         end
     end
     send('suggestions', { list = list })

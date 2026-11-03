@@ -44,6 +44,31 @@ test("command suggestions", () => {
   assert.equal(C.matchSuggestions("/givecash 12 ", list).param, 1);
 });
 
+test("argument values: options, a|b|c names, filtering", () => {
+  const list = [{ name: "/fhfake", params: [{ name: "spot", options: ["dealer", { value: "workshop", label: "The workshop" }, "fence", "two words", "dealer"] }] }, { name: "/mode", params: [{ name: "on|off" }] }];
+  assert.deepEqual(C.paramOptions(list[0].params[0]).map((o) => o.value), ["dealer", "workshop", "fence"]);
+  assert.equal(C.paramOptions(list[0].params[0])[1].label, "The workshop");
+  assert.deepEqual(C.matchSuggestions("/fhfake ", list).options.map((o) => o.value), ["dealer", "workshop", "fence"]);
+  assert.deepEqual(C.matchSuggestions("/fhfake FE", list).options.map((o) => o.value), ["fence"]);
+  assert.deepEqual(C.matchSuggestions("/fhfake fence", list).options, []);
+  assert.deepEqual(C.matchSuggestions("/mode o", list).options.map((o) => o.value), ["on", "off"]);
+  assert.deepEqual(C.matchSuggestions("/fhfake dealer x", list).options, []);
+  assert.deepEqual(C.paramOptions({ name: "id" }), []);
+});
+
+test("stacked accent marks are cut to three, normal accents stay", () => {
+  assert.equal(C.tameMarks("Z" + "́".repeat(40)), "Z" + "́".repeat(3));
+  assert.equal(C.tameMarks("Árvíztűrő Việt"), "Árvíztűrő Việt");
+  assert.equal(C.tameMarks("กี้"), "กี้");
+});
+
+test("the chat takes the caret back while it is open", () => {
+  const js = read("html/chat.js");
+  assert.ok(js.includes('window.addEventListener("focus", keepFocus)'));
+  assert.ok(js.includes('case "refocus"'));
+  assert.ok(read("client/main.lua").includes("send('refocus')"));
+});
+
 test("manifest stands in for the default chat", () => {
   const m = read("fxmanifest.lua");
   assert.match(m, /provide 'chat'/);

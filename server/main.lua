@@ -282,7 +282,7 @@ local function commandsFor(src)
         local n = c.name
         commandOwner[n] = c.resource
         if not n:find('^[%+%-_]') and IsPlayerAceAllowed(src, ('command.%s'):format(n)) then
-            list[#list + 1] = { name = '/' .. n, help = '' }
+            list[#list + 1] = CC.SuggestionFor(n, Config.Suggestions)
         end
     end
     return list

@@ -25,6 +25,7 @@ Standalone. Works with or without concept_ui and concept_hud, and with any frame
 
 1. Remove or stop the default `chat` from `server.cfg`.
 2. Put this folder in `resources` and name it `chat`, then `ensure chat`.
+3. If `server.cfg` has `set resources_useSystemChat true`, set it to `false`. With `true` the server loads the chat built into FiveM and skips the `chat` folder.
 
 You can also keep the folder name `concept_chat`. `provide 'chat'` then covers resources with `dependency 'chat'`, but `exports.chat:*` calls only work when the folder is called `chat`. If the default chat still runs next to it, concept_chat stays off and says so in the console.
 
@@ -45,6 +46,20 @@ exports.chat:registerMode({ name = 'staff', displayName = 'Staff', color = '#e04
 ```
 
 Messages support colour codes `^0` to `^9`, `^*` bold, `^_` underline, `^~` strikethrough, `^r` reset, `multiline`, `template`, `templateId` and `params`. Text in `args` is always escaped; only templates are HTML.
+
+## Command suggestions
+
+Typing `/` lists the commands the player may use. Arguments come from `chat:addSuggestion`, and an argument can also list the values it takes. The chat shows them below the command while that argument is typed and filters them by what is typed so far. Tab or a click fills one in, Up and Down pick one.
+
+```lua
+TriggerEvent('chat:addSuggestion', '/fhfake', 'Counterfeit places: list, or place one', {
+    { name = 'spot', help = 'Which place', options = { 'dealer', 'workshop', { value = 'fence', label = 'The fence' } } },
+})
+```
+
+`options` is ignored by the default chat, so a script can send it either way. An argument named `on|off` gets `on` and `off` as its values without `options`.
+
+A plain `RegisterCommand` sends nothing about its arguments. Describe those commands in `Config.Suggestions` in `config.lua`. A script's own suggestion wins over that table.
 
 `chat_theme` metadata from other resources is read too, so existing chat themes load their stylesheet and templates (`Config.ChatThemes`).
 
@@ -87,6 +102,7 @@ A warning shows when something will not work the way the config asks, for exampl
 - Names show the FiveM name instead of the character: the character is not loaded yet, or no supported framework runs. Check the startup line.
 - `/me` shows twice: another script already has it. Leave `Config.Commands.me.enabled = false`.
 - The chat ignores `Config.Theme`: concept_ui is running and the chat follows it. Set `Config.FollowUiTheme = false`.
+- The startup line never shows and scripts use the FiveM chat: `set resources_useSystemChat true` is in `server.cfg`. Set it to `false`.
 - `/cchatdemo` says no access: add `add_ace group.admin concept_chat.demo allow`, or set `Config.Demo.permission = false`.
 
 ## Tests

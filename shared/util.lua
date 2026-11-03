@@ -119,6 +119,31 @@ function CC.ResolveText(locales, lang, overrides)
     return merge(merge(locales.en, locales[lang]), overrides)
 end
 
+--- The suggestion for one registered command: its name, plus help and arguments from Config.Suggestions when the
+--- server owner described it there ('/name' or 'name' as the key). params keep name, help and options only.
+---@param name string the command without the slash
+---@param described table|nil Config.Suggestions
+function CC.SuggestionFor(name, described)
+    local s = { name = '/' .. name, auto = true }   -- (auto: from the command list, a script's own suggestion wins)
+    local d = type(described) == 'table' and (described['/' .. name] or described[name]) or nil
+    if type(d) ~= 'table' then return s end
+    if type(d.help) == 'string' then s.help = CC.Cut(d.help, 200) end
+    if type(d.params) == 'table' then
+        s.params = {}
+        for i = 1, math.min(#d.params, 12) do
+            local p = d.params[i]
+            if type(p) == 'table' and type(p.name) == 'string' then
+                s.params[#s.params + 1] = {
+                    name = CC.Cut(p.name, 64),
+                    help = type(p.help) == 'string' and CC.Cut(p.help, 200) or nil,
+                    options = type(p.options) == 'table' and p.options or nil,
+                }
+            end
+        end
+    end
+    return s
+end
+
 --- Trim, drop control characters, cap at 256 characters. nil when nothing is left.
 function CC.CleanText(text)
     if type(text) ~= 'string' then return nil end
