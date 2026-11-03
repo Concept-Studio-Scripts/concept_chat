@@ -62,7 +62,7 @@ TriggerEvent('chat:addSuggestion', '/fhfake', 'Counterfeit places: list, or plac
 Most commands never say which values they take, so the chat also works them out by itself (`Config.SuggestValues`):
 
 - an argument named `target`, `player` or `playerId`, an ox_lib `playerId` argument, or an `id` whose help says player: the online players, id and name
-- `item`: the items of ox_inventory or QBCore
+- `item`: the server's items, from concept_bridge when it runs, otherwise from ox_inventory or QBCore
 - `model`, `vehicle` or `car`: the game's vehicle models
 - `weather`: the weather types
 - choices written in the help, like `on | off` or `poly, box, sphere`
@@ -74,6 +74,15 @@ A plain `RegisterCommand` sends nothing about its arguments. Describe those comm
 ## Names
 
 `Config.Names` picks what shows as the author of a player message: `character` (ESX, QBCore, Qbox or ox_core name), `player`, `both`, `id` or `anonymous`. `Config.Fallback` is the order to try when the first is missing, and `Config.NameFormat` wraps it, for example `'[{id}] {name}'`. Names are cached per player and refreshed when a character loads.
+
+## Concept Bridge
+
+The chat does not need [Concept Bridge](https://github.com/Concept-Studio-Scripts/concept_bridge), but it uses it when it runs. Start it before the chat (`ensure concept_bridge` above `ensure chat`).
+
+- Character names come from the bridge's `Framework` module, so every framework the bridge supports works with `Config.Names = 'character'`.
+- The `item` suggestions come from the bridge's `Inventory` module, so they list the items of whatever inventory the bridge uses.
+
+Without the bridge the chat reads names straight from ESX, QBCore, Qbox or ox_core, and items from ox_inventory or QBCore. Nothing else changes.
 
 ## Optional commands
 
