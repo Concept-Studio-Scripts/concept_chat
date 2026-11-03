@@ -131,3 +131,15 @@ test("input limit counts characters like the server", () => {
 test("Enter is ignored while an IME is composing", () => {
   assert.ok(read("html/chat.js").includes("e.isComposing || e.keyCode === 229"));
 });
+
+test("every page script parses", () => {
+  for (const f of ["html/core.js", "html/chat.js"]) assert.doesNotThrow(() => new Function(read(f)), f);
+});
+
+test("text on a fill and on the panel follows the real colour", () => {
+  assert.equal(C.onColour("245, 197, 24"), "17, 19, 27");
+  assert.equal(C.onColour("0, 85, 196"), "255, 255, 255");
+  assert.equal(C.lightPanel("rgba(242, 242, 242, 0.95)"), true);
+  assert.equal(C.lightPanel("rgba(32, 36, 44, 0.97)"), false);
+  assert.equal(C.lightPanel("nope"), null);
+});

@@ -49,6 +49,7 @@ html, body {
 
 #cc-chat {
   --c: var(--cc-accent);
+  --c-on: var(--cc-on-accent, 255, 255, 255);
   position: fixed;
   top: calc(var(--cc-edge) + 1vh);
   left: calc(var(--cc-edge) + 0.5vw);
@@ -115,7 +116,7 @@ html, body {
   padding: 0 calc(16px * var(--cc-scale)) 0 calc(9px * var(--cc-scale));
   border-radius: calc(3px * var(--cc-scale));
   background: rgb(var(--a));
-  color: #fff;
+  color: rgb(var(--a-on, var(--cc-on-accent, 255, 255, 255)));
   font-family: "CC Head", sans-serif;
   font-style: italic; /* other scripts (Cyrillic, Greek...) slant the same way */
   font-size: calc(17px * var(--cc-scale));
@@ -152,7 +153,7 @@ html, body {
   padding: 0 calc(6px * var(--cc-scale));
   border-radius: calc(3px * var(--cc-scale));
   background: rgba(var(--a, var(--cc-accent)), 0.85);
-  color: #fff;
+  color: rgb(var(--a-on, var(--cc-on-accent, 255, 255, 255)));
   font-family: "CC Label", sans-serif;
   font-size: calc(13px * var(--cc-scale));
   letter-spacing: 0.06em;
@@ -197,7 +198,7 @@ html, body {
   padding: 0 calc(12px * var(--cc-scale)) 0 calc(8px * var(--cc-scale));
   border-radius: calc(3px * var(--cc-scale));
   background: rgb(var(--c));
-  color: #fff;
+  color: rgb(var(--c-on, 255, 255, 255));
   font-family: "CC Head", sans-serif;
   font-style: italic; /* other scripts (Cyrillic, Greek...) slant the same way */
   font-size: calc(18px * var(--cc-scale));
@@ -270,7 +271,7 @@ html, body {
   line-height: calc(20px * var(--cc-scale));
   text-transform: uppercase;
 }
-.cc-p.now { background: rgb(var(--c)); color: #fff; }
+.cc-p.now { background: rgb(var(--c)); color: rgb(var(--cc-on-accent, 255, 255, 255)); }
 .cc-s-help {
   margin-top: 2px;
   font-size: calc(13.5px * var(--cc-scale));
@@ -292,7 +293,7 @@ html, body {
   line-height: calc(22px * var(--cc-scale));
   cursor: pointer;
 }
-.cc-o.on { background: rgb(var(--c)); box-shadow: none; color: #fff; }
+.cc-o.on { background: rgb(var(--c)); box-shadow: none; color: rgb(var(--cc-on-accent, 255, 255, 255)); }
 .cc-o i { margin-left: 0.45em; font-style: normal; color: var(--cc-dim); }
 .cc-o.on i { color: rgba(255, 255, 255, 0.8); }
 
@@ -316,10 +317,11 @@ html, body {
   --cc-line: rgba(17, 19, 27, 0.08);
   --cc-shadow: 0 calc(8px * var(--cc-scale)) calc(24px * var(--cc-scale)) rgba(10, 14, 25, 0.22);
 }
-:root[data-theme="light"] .cc-input,
-:root[data-theme="light"] .cc-sugg {
+/* dark text on a light panel: the light theme, or a light colour picked in concept_ui's editor */
+:root[data-ink="dark"] .cc-input,
+:root[data-ink="dark"] .cc-sugg {
   --cc-text: #1b1e25;
-  --cc-dim: rgba(27, 30, 37, 0.62);
+  --cc-dim: rgba(27, 30, 37, 0.72);
   --cc-strong: #11131b;
   --cc-ink: 17, 19, 27;
   color: var(--cc-text);

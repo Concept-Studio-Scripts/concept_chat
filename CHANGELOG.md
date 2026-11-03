@@ -14,6 +14,7 @@ First release. The chat that used to live in concept_ui, now its own resource.
 - `noAccess` and the key binding name are in every language; the Lua test checks that all locale files have the same keys.
 - Command suggestions list the values an argument takes (`options` in `chat:addSuggestion`, or a name like `on|off`), filtered as you type; Tab, a click or Up / Down picks one. `Config.Suggestions` describes commands that do not describe themselves and fills the gaps of those that do. Without either the chat works the values out: online players for player arguments, inventory items, vehicle models, weather types, and choices written in an argument's help (`Config.SuggestValues`).
 - Name tags have a fixed width cap and end in "…" when too long; the last slanted letter is no longer cut; Cyrillic, Greek and other scripts slant like the Latin ones; a right-to-left name stays in front of its message. Stacks of accent marks ("zalgo") are cut to three.
+- The input box and suggestions follow the panel's real brightness (a light colour from concept_ui's editor gets dark text), and text on a light name, mode or main colour (yellow) turns dark.
 - After Alt-Tab the open chat takes its caret back, so typing goes on.
 - Same events and exports as the default chat, `provide 'chat'`, message hooks and modes.
 - Character, player, both, id or anonymous names with a fallback order, a name format and a per-player cache.

@@ -50,6 +50,24 @@
     return out;
   }
 
+  function luminance(c) {
+    const f = (v) => ((v /= 255) <= 0.03928 ? v / 12.92 : Math.pow((v + 0.055) / 1.055, 2.4));
+    return 0.2126 * f(c[0]) + 0.7152 * f(c[1]) + 0.0722 * f(c[2]);
+  }
+
+  /** Text on a fill of this colour ("r, g, b"): white, or near-black when the fill is light. Same rule as concept_ui. */
+  function onColour(colour) {
+    const c = String(colour || "").split(",").map(Number);
+    if (c.length < 3 || c.some((v) => !Number.isFinite(v))) return "255, 255, 255";
+    return luminance(c) > 0.179 ? "17, 19, 27" : "255, 255, 255";
+  }
+
+  /** Does dark text read better on this panel colour ("rgba(r, g, b, a)")? null when it is not a colour. */
+  function lightPanel(css) {
+    const m = String(css || "").match(/^rgba?\(\s*([\d.]+)\s*,\s*([\d.]+)\s*,\s*([\d.]+)/);
+    return m ? luminance([+m[1], +m[2], +m[3]]) > 0.179 : null;
+  }
+
   /** At most 3 accent marks on one letter: "zalgo" text piles hundreds up and covers the rows around it.
    *  Three still fits Vietnamese and Thai, which stack two or three. */
   function tameMarks(s) {
@@ -221,5 +239,5 @@
     return { list: list.slice(0, max), param: -1, options: [], word: "" };
   }
 
-  return { MAX_INPUT: 256, charLen, cutChars, POSITIONS, THEMES, position, theme, rgb, escapeHtml, colorSegments, colorHtml, formatTemplate, resolveTemplate, matchSuggestions, paramOptions, paramKind, helpOptions, tameMarks, WEATHER };
+  return { MAX_INPUT: 256, charLen, cutChars, POSITIONS, THEMES, position, theme, rgb, escapeHtml, colorSegments, colorHtml, formatTemplate, resolveTemplate, matchSuggestions, paramOptions, paramKind, helpOptions, tameMarks, WEATHER, onColour, lightPanel };
 });

@@ -57,7 +57,10 @@
       const m = modes.find((x) => x.name === msg.mode);
       if (m) {
         const tag = el("span", "cc-tag", m.displayName);
-        if (C.rgb(m.color)) tag.style.setProperty("--a", C.rgb(m.color));
+        if (C.rgb(m.color)) {
+          tag.style.setProperty("--a", C.rgb(m.color));
+          tag.style.setProperty("--a-on", C.onColour(C.rgb(m.color)));
+        }
         row.appendChild(tag);
       }
     }
@@ -77,7 +80,10 @@
         name.innerHTML = C.colorHtml(args[0]);
         author.appendChild(name);
         const rgb = C.rgb(msg.color);
-        if (rgb) author.style.setProperty("--a", rgb);
+        if (rgb) {
+          author.style.setProperty("--a", rgb);
+          author.style.setProperty("--a-on", C.onColour(rgb)); // a light name colour gets dark text
+        }
         row.appendChild(author);
       }
       const text = el("span", "cc-text");
@@ -176,8 +182,13 @@
     const m = modes[modeIndex] || modes[0];
     mode.textContent = isCmd ? cfg.text.command : m.name === "_global" ? cfg.text.say : m.displayName;
     const rgb = !isCmd && m.name !== "_global" && C.rgb(m.color);
-    if (rgb) mode.style.setProperty("--c", rgb);
-    else mode.style.removeProperty("--c");
+    if (rgb) {
+      mode.style.setProperty("--c", rgb);
+      mode.style.setProperty("--c-on", C.onColour(rgb));
+    } else {
+      mode.style.removeProperty("--c");
+      mode.style.removeProperty("--c-on");
+    }
     bar.classList.toggle("cmd", isCmd);
     const left = C.MAX_INPUT - C.charLen(input.value);
     count.textContent = left <= 40 ? String(left) : "";
@@ -312,6 +323,11 @@
     }
     if (Number.isFinite(m.radius)) doc.style.setProperty("--cc-radius", `calc(${Math.max(0, Math.min(20, m.radius))}px * var(--cc-scale))`);
     else doc.style.removeProperty("--cc-radius");
+    // the input box and suggestions: text follows the panel's real brightness (a light colour picked in
+    // concept_ui's /editui on the default theme gets dark text), and text on the main colour turns dark when it is light
+    const light = C.lightPanel(m.background);
+    doc.dataset.ink = (light === null ? doc.dataset.theme === "light" : light) ? "dark" : "light";
+    doc.style.setProperty("--cc-on-accent", C.onColour(accent || "0, 85, 196"));
   }
 
   // chat_theme from other resources: their stylesheet goes in as a <link>, their templates get registered
