@@ -57,24 +57,13 @@ local function addMessage(msg)
     } })
 end
 
--- Values the chat knows by itself (Config.SuggestValues): the inventory's items and the game's vehicle models,
--- read the first time the chat opens (and again after the inventory restarts). Players come from the server.
+-- Values the chat knows by itself (Config.SuggestValues): the items from concept_bridge and the game's vehicle models,
+-- read the first time the chat opens (and again after concept_bridge restarts). Players come from the server.
 local valuesSent = false
 
 local function itemValues()
-    local items
-    if GetResourceState('concept_bridge') == 'started' then
-        local ok, list = pcall(function() return exports.concept_bridge:Inventory().Items() end)
-        if ok then items = list end
-    end
-    if type(items) ~= 'table' and GetResourceState('ox_inventory') == 'started' then
-        local ok, list = pcall(function() return exports.ox_inventory:Items() end)
-        if ok then items = list end
-    elseif type(items) ~= 'table' and GetResourceState('qb-core') == 'started' then
-        local ok, core = pcall(function() return exports['qb-core']:GetCoreObject() end)
-        if ok and core and core.Shared then items = core.Shared.Items end
-    end
-    if type(items) ~= 'table' then return nil end
+    local ok, items = pcall(function() return exports.concept_bridge:Inventory().Items() end)
+    if not ok or type(items) ~= 'table' then return nil end
     local out = {}
     for name, it in pairs(items) do
         if type(name) == 'string' then
@@ -109,7 +98,7 @@ RegisterNetEvent('concept_chat:players', function(list)
 end)
 
 AddEventHandler('onClientResourceStart', function(res)
-    if res == 'concept_bridge' or res == 'ox_inventory' or res == 'qb-core' then valuesSent = false end
+    if res == 'concept_bridge' then valuesSent = false end
 end)
 
 local function setOpen(v)

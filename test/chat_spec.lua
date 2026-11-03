@@ -161,13 +161,25 @@ function GetConvar(_, d) return d end
 json = { encode = function() return '{}' end }
 aces[2]['concept_chat.demo'] = true
 Config.Selftest = { enabled = true }
+-- a stubbed concept_bridge: one framework with one character, one item
+bridge = {
+    Framework = function() return {
+        GetPlayerName = function(src) if src == 2 then return 'John', 'Doe' end end,
+        GetFrameworkName = function() return 'qbx_core' end,
+    } end,
+    Inventory = function() return { Items = function() return { water = { label = 'Water' } } end } end,
+}
+GetResourceState = function(name) return name == 'concept_bridge' and 'started' or 'missing' end
 -- exports as FiveM has them: exports(name, fn) to register, exports.res:name() to call
 for name, fn in pairs(exported) do
     AddEventHandler(('__cfx_export_chat_%s'):format(name), function(cb) cb(fn) end)
 end
 exports = setmetatable({}, {
     __call = function(_, name, fn) exported[name] = fn end,
-    __index = function() return setmetatable({}, { __index = function(_, k) return function(_, ...) return exported[k](...) end end }) end,
+    __index = function(_, res)
+        if res == 'concept_bridge' then return bridge end
+        return setmetatable({}, { __index = function(_, k) return function(_, ...) return exported[k](...) end end })
+    end,
 })
 dofile('shared/selftest.lua')
 dofile('server/selftest.lua')
@@ -183,6 +195,7 @@ source = 2
 sent = {}
 netHandlers['concept_chat:selftestServer']('wrong', 'run')
 eq(#sent, 0, 'a wrong token does nothing')
+now = now + 60000 -- past the cache for a missing name
 netHandlers['concept_chat:selftestServer'](token, 'run')
 local result
 for _, x in ipairs(sent) do
@@ -194,6 +207,9 @@ for _, r in ipairs(result and result.results or {}) do
     eq(CC.ST.VERDICT[r.status] ~= 'FAIL', true, 'server check ' .. r.label .. ' (' .. tostring(r.note) .. ')')
 end
 eq(result and result.modeTested, true, 'mode registered for ACE holders')
+local rpName
+for _, n in ipairs(result and result.names or {}) do if n[1] == 'character' then rpName = n[2] end end
+eq(rpName, 'John Doe', 'character name comes from concept_bridge')
 sent = {}
 netHandlers['concept_chat:selftestServer'](token, 'cleanup')
 eq(sent[1] and sent[1].event, 'chat:removeMode', 'cleanup removes the test mode')

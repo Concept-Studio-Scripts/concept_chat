@@ -20,41 +20,12 @@ local function otherChatRunning() return otherChat end
 local rpCache = {} -- src -> { name = string|false, at = ms }
 local RP_TTL = 5 * 60 * 1000
 
--- The character's name from the framework, or nil. concept_bridge first (it knows every framework),
--- then the frameworks themselves.
+-- The character's name through concept_bridge, or nil while the player has no character loaded.
 local function characterName(src)
-    local first, last
-    local function try(fn)
-        if first then return end
-        local ok, a, b = pcall(fn)
-        if ok and type(a) == 'string' and a ~= '' then first, last = a, type(b) == 'string' and b or nil end
-    end
-    if GetResourceState('concept_bridge') == 'started' then
-        try(function() return exports.concept_bridge:Framework().GetPlayerName(src) end)
-    end
-    if GetResourceState('qbx_core') == 'started' then
-        try(function()
-            local c = exports.qbx_core:GetPlayer(src).PlayerData.charinfo
-            return c.firstname, c.lastname
-        end)
-    elseif GetResourceState('qb-core') == 'started' then
-        try(function()
-            local c = exports['qb-core']:GetCoreObject().Functions.GetPlayer(src).PlayerData.charinfo
-            return c.firstname, c.lastname
-        end)
-    end
-    if GetResourceState('es_extended') == 'started' then
-        try(function() return exports.es_extended:getSharedObject().GetPlayerFromId(src).getName() end)
-    end
-    if GetResourceState('ox_core') == 'started' then
-        try(function()
-            local p = exports.ox_core:GetPlayer(src)
-            if type(p.get) == 'function' then return p.get('firstName'), p.get('lastName') end
-            return p.firstName, p.lastName
-        end)
-    end
-    if not first then return nil end
-    return last and last ~= '' and (first .. ' ' .. last) or first
+    local ok, first, last = pcall(function() return exports.concept_bridge:Framework().GetPlayerName(src) end)
+    if not ok or type(first) ~= 'string' or first == '' then return nil end
+    if type(last) == 'string' and last ~= '' then return first .. ' ' .. last end
+    return first
 end
 
 local function cachedCharacterName(src)
@@ -483,13 +454,10 @@ AddEventHandler('playerDropped', function() demoAsked[source] = nil end)
 
 local function started(name) return GetResourceState(name) == 'started' end
 
+-- the framework concept_bridge found, or nil
 local function framework()
-    local found = {}
-    if started('concept_bridge') then found[#found + 1] = 'concept_bridge' end
-    for _, f in ipairs({ 'ox_core', 'qbx_core', 'qb-core', 'es_extended' }) do
-        if started(f) then found[#found + 1] = f break end
-    end
-    return #found > 0 and table.concat(found, ' + ') or nil
+    local ok, name = pcall(function() return exports.concept_bridge:Framework().GetFrameworkName() end)
+    if ok and type(name) == 'string' and name ~= '' and name ~= 'none' and name ~= '_default' then return name end
 end
 
 CreateThread(function()
@@ -507,7 +475,7 @@ CreateThread(function()
 
     local wantsRp = Config.Names == nil or Config.Names == 'character' or Config.Names == 'both'
     if wantsRp and not fw then
-        CC.Log.warn('Config.Names wants character names but no framework is running, so players show with their FiveM name.')
+        CC.Log.warn('Config.Names wants character names but concept_bridge found no framework, so players show with their FiveM name.')
     end
     if RES ~= 'chat' then
         CC.Log.debug('running as "%s": dependency \'chat\' works, exports.chat:* only when the folder is called chat.', RES)

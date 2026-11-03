@@ -44,6 +44,13 @@ local function serverChecks(src)
     local rec = ST.new()
     local out = { names = {} }
 
+    -- concept_bridge, where names and items come from
+    local okFw, fw = pcall(function() return exports.concept_bridge:Framework() end)
+    local okInv, inv = pcall(function() return exports.concept_bridge:Inventory() end)
+    rec.check('bridge', 'concept_bridge runs with its Framework and Inventory modules',
+        GetResourceState('concept_bridge') == 'started' and okFw and type(fw) == 'table' and okInv and type(inv) == 'table',
+        'start concept_bridge before the chat')
+
     -- names in every format
     local steam = GetPlayerIdentifierByType and GetPlayerIdentifierByType(src, 'steam')
     local parts = { id = src, player = GetPlayerName(src), rp = S.cachedName(src), steam = steam and steam:gsub('^steam:', '') or nil }
