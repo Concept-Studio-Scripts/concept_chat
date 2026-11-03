@@ -82,8 +82,7 @@ local function itemValues()
 end
 
 local function vehicleValues()
-    local ok, models = pcall(GetAllVehicleModels)
-    if not ok or type(models) ~= 'table' then return nil end
+    local models = GetAllVehicleModels()
     local out = {}
     for i = 1, #models do out[i] = string.lower(models[i]) end
     table.sort(out)
