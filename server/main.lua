@@ -288,6 +288,37 @@ local function commandsFor(src)
     return list
 end
 
+-- the online players, as values for command arguments that want one (Config.SuggestValues.players):
+-- { value = id, label = character name, or the FiveM name before a character is loaded }
+local function wantPlayers() return (Config.SuggestValues or {}).players ~= false end
+
+local function playerValues()
+    local list = {}
+    for _, id in ipairs(GetPlayers()) do
+        local p = tonumber(id)
+        list[#list + 1] = { value = tostring(p), label = CC.Cut(cachedCharacterName(p) or GetPlayerName(p) or '', 64) }
+    end
+    table.sort(list, function(a, b) return tonumber(a.value) < tonumber(b.value) end)
+    return list
+end
+
+-- sent to everyone when it changes (a join, a drop, a character loaded); checked every 15 seconds
+local lastPlayers = ''
+local function pushPlayers()
+    if wantPlayers() and not otherChatRunning() then
+        local list = playerValues()
+        local parts = {}
+        for i, p in ipairs(list) do parts[i] = p.value .. '=' .. p.label end
+        local key = table.concat(parts, ';')
+        if key ~= lastPlayers then
+            lastPlayers = key
+            TriggerClientEvent('concept_chat:players', -1, list)
+        end
+    end
+    SetTimeout(15000, pushPlayers)
+end
+SetTimeout(15000, pushPlayers)
+
 -- the client asks once it runs: its modes and the commands it may use
 RegisterNetEvent('chat:init', function()
     local src = source
@@ -296,6 +327,7 @@ RegisterNetEvent('chat:init', function()
         if allowed(src, m.seObject) then TriggerClientEvent('chat:addMode', src, modeInfo(m)) end
     end
     TriggerClientEvent('chat:addSuggestions', src, commandsFor(src))
+    if wantPlayers() then TriggerClientEvent('concept_chat:players', src, playerValues()) end
 end)
 
 local refreshQueued = false

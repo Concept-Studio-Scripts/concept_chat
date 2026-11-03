@@ -59,6 +59,14 @@ TriggerEvent('chat:addSuggestion', '/fhfake', 'Counterfeit places: list, or plac
 
 `options` is ignored by the default chat, so a script can send it either way. An argument named `on|off` gets `on` and `off` as its values without `options`.
 
+Most commands never say which values they take, so the chat also works them out by itself (`Config.SuggestValues`):
+
+- an argument named `target`, `player` or `playerId`, an ox_lib `playerId` argument, or an `id` whose help says player: the online players, id and name
+- `item`: the items of ox_inventory or QBCore
+- `model`, `vehicle` or `car`: the game's vehicle models
+- `weather`: the weather types
+- choices written in the help, like `on | off` or `poly, box, sphere`
+
 A plain `RegisterCommand` sends nothing about its arguments. Describe those commands in `Config.Suggestions` in `config.lua`. When a script does describe its command, its own text wins and the table only fills the gaps, such as the values of an argument.
 
 `chat_theme` metadata from other resources is read too, so existing chat themes load their stylesheet and templates (`Config.ChatThemes`).

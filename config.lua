@@ -64,6 +64,14 @@ Config.Commands = {
     looc = { enabled = false, distance = 20.0, color = { 150, 156, 168 } },
 }
 
+-- Values the chat knows by itself, for arguments named like them (or typed so by ox_lib):
+--   players   target, player, playerId, or an id whose help says player: the online players, id and name
+--   items     item: the items of ox_inventory or QBCore
+--   vehicles  model, vehicle, car: the game's vehicle models
+--   weather   weather: the weather types
+-- Choices written in an argument's help ("on | off", "poly, box, sphere") become values too.
+Config.SuggestValues = { players = true, items = true, vehicles = true, weather = true }
+
 -- Help for commands that do not describe themselves: a plain RegisterCommand shows only its name.
 -- params are the arguments in order. options: the values one takes; the chat lists them while you type,
 -- Tab or a click fills one in, Up / Down picks. Strings, or { value = 'x', label = 'what x does' }.

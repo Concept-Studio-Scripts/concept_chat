@@ -293,6 +293,8 @@ html, body {
   cursor: pointer;
 }
 .cc-o.on { background: rgb(var(--c)); box-shadow: none; color: #fff; }
+.cc-o i { margin-left: 0.45em; font-style: normal; color: var(--cc-dim); }
+.cc-o.on i { color: rgba(255, 255, 255, 0.8); }
 
 /* midnight: black panels, thin outlines in the main colour, square corners */
 :root[data-theme="midnight"] {

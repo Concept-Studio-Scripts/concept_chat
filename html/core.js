@@ -134,27 +134,71 @@
     return tpl.replace(/@default/g, templates.default);
   }
 
-  /** The values one argument takes: param.options (strings or { value, label }), or a name like "dealer|workshop|fence".
-   *  Values with spaces are left out: the command would get them as two arguments. */
-  function paramOptions(p) {
-    if (!p || typeof p !== "object") return [];
-    let raw = Array.isArray(p.options) ? p.options : null;
-    if (!raw && typeof p.name === "string" && p.name.includes("|")) raw = p.name.split("|");
-    if (!raw) return [];
+  const WEATHER = ["EXTRASUNNY", "CLEAR", "CLOUDS", "OVERCAST", "RAIN", "CLEARING", "THUNDER", "SMOG", "FOGGY", "XMAS", "SNOW", "SNOWLIGHT", "BLIZZARD", "HALLOWEEN", "NEUTRAL"];
+
+  /** What kind of value an argument wants, from its name, its help or the "(type: x)" ox_lib adds to the help:
+   *  "player" | "item" | "vehicle" | "weather" | null. */
+  function paramKind(p) {
+    if (!p || typeof p !== "object") return null;
+    const name = String(p.name || "").toLowerCase().replace(/[\s_-]/g, "");
+    const help = String(p.help || "").toLowerCase();
+    const type = String(p.type || (help.match(/\(type:\s*(\w+)\)/) || [])[1] || "").toLowerCase();
+    if (type === "playerid" || /^(target|player|playerid|targetid|serverid|pid)$/.test(name)) return "player";
+    if (/^(id|who)$/.test(name) && /player|server id/.test(help)) return "player";
+    if (/^(item|itemname)$/.test(name)) return "item";
+    if (/^(model|vehicle|veh|car|vehiclemodel|spawncode|spawnname)$/.test(name) && !/\b(ped|prop|object|weapon)\b/.test(help)) return "vehicle";
+    if (/^weather(type)?$/.test(name)) return "weather";
+    return null;
+  }
+
+  /** Values written into the help: "on | off | next", "poly, box, sphere", "spawn (default) | clear".
+   *  Only one-word choices count; a comma list must be choices only, so a sentence never turns into values. */
+  function helpOptions(help) {
+    let h = String(help || "").replace(/\(type:[^)]*\)/gi, "").trim();
+    let pieces;
+    if (h.includes("|")) pieces = h.split("|");
+    else if (h.includes(",") && h.length <= 80) pieces = h.split(",");
+    else return [];
+    const words = pieces.map((x) => x.replace(/\([^)]*\)/g, "").replace(/^optional\b/i, "").trim());
+    const ok = words.filter((w) => /^[\w.:-]+$/.test(w));
+    if (ok.length < 2) return [];
+    if (!h.includes("|") && ok.length !== words.length) return [];
+    return ok;
+  }
+
+  function toOptions(raw, limit) {
     const out = [];
+    const seen = new Set();
     for (const o of raw) {
       const value = String(o && typeof o === "object" ? o.value ?? "" : o ?? "").trim();
-      if (!value || /\s/.test(value) || out.some((x) => x.value === value)) continue;
+      if (!value || /\s/.test(value) || seen.has(value)) continue;
+      seen.add(value);
       const label = o && typeof o === "object" && o.label != null ? String(o.label) : "";
       out.push({ value, label });
-      if (out.length >= 30) break;
+      if (out.length >= limit) break;
     }
     return out;
   }
 
+  /** The values one argument takes, best source first:
+   *  1. param.options (strings or { value, label }) or a name like "dealer|workshop|fence"
+   *  2. what the argument is (paramKind) and the lists the client sent: players, items, vehicles; weather is built in
+   *  3. choices written in its help.
+   *  Values with spaces are left out: the command would get them as two arguments. */
+  function paramOptions(p, lists) {
+    if (!p || typeof p !== "object") return [];
+    if (Array.isArray(p.options)) return toOptions(p.options, 50);
+    if (typeof p.name === "string" && p.name.includes("|")) return toOptions(p.name.split("|"), 50);
+    const kind = paramKind(p);
+    const L = lists || {};
+    if (kind === "weather") return L.weather === false ? [] : toOptions(WEATHER, 50);
+    if (kind && Array.isArray(L[kind + "s"])) return toOptions(L[kind + "s"], 5000);
+    return toOptions(helpOptions(p.help), 50);
+  }
+
   /** Command suggestions for what is typed. Returns { list, param, options, word }: param is the argument being typed,
-   *  options its values that start with what is typed so far (word). */
-  function matchSuggestions(input, suggestions, max = 6) {
+   *  options its values matching what is typed so far (word): the value starts with it, or the label contains it. */
+  function matchSuggestions(input, suggestions, max = 6, lists = null, maxOptions = 12) {
     const text = String(input || "");
     const none = { list: [], param: -1, options: [], word: "" };
     if (!text.startsWith("/")) return none;
@@ -167,13 +211,15 @@
       const param = typedArgs - 1;
       const cur = parts[parts.length - 1];
       const low = cur.toLowerCase();
-      const options = paramOptions(exact.params[param]).filter((o) => o.value.toLowerCase().startsWith(low) && o.value !== cur);
-      return { list: [exact], param, options, word: cur };
+      const all = paramOptions(exact.params[param], lists).filter((o) => o.value !== cur);
+      const starts = all.filter((o) => o.value.toLowerCase().startsWith(low));
+      const inLabel = low ? all.filter((o) => !o.value.toLowerCase().startsWith(low) && o.label.toLowerCase().includes(low)) : [];
+      return { list: [exact], param, options: starts.concat(inLabel).slice(0, maxOptions), word: cur };
     }
     const list = suggestions.filter((s) => s.name.toLowerCase().startsWith(word));
     list.sort((a, b) => a.name.length - b.name.length || a.name.localeCompare(b.name));
     return { list: list.slice(0, max), param: -1, options: [], word: "" };
   }
 
-  return { MAX_INPUT: 256, charLen, cutChars, POSITIONS, THEMES, position, theme, rgb, escapeHtml, colorSegments, colorHtml, formatTemplate, resolveTemplate, matchSuggestions, paramOptions, tameMarks };
+  return { MAX_INPUT: 256, charLen, cutChars, POSITIONS, THEMES, position, theme, rgb, escapeHtml, colorSegments, colorHtml, formatTemplate, resolveTemplate, matchSuggestions, paramOptions, paramKind, helpOptions, tameMarks, WEATHER };
 });

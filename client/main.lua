@@ -57,9 +57,62 @@ local function addMessage(msg)
     } })
 end
 
+-- Values the chat knows by itself (Config.SuggestValues): the inventory's items and the game's vehicle models,
+-- read the first time the chat opens (and again after the inventory restarts). Players come from the server.
+local valuesSent = false
+
+local function itemValues()
+    local items
+    if GetResourceState('ox_inventory') == 'started' then
+        local ok, list = pcall(function() return exports.ox_inventory:Items() end)
+        if ok then items = list end
+    elseif GetResourceState('qb-core') == 'started' then
+        local ok, core = pcall(function() return exports['qb-core']:GetCoreObject() end)
+        if ok and core and core.Shared then items = core.Shared.Items end
+    end
+    if type(items) ~= 'table' then return nil end
+    local out = {}
+    for name, it in pairs(items) do
+        if type(name) == 'string' then
+            out[#out + 1] = { value = name, label = type(it) == 'table' and type(it.label) == 'string' and CC.Cut(it.label, 48) or nil }
+        end
+    end
+    table.sort(out, function(a, b) return a.value < b.value end)
+    return out
+end
+
+local function vehicleValues()
+    local ok, models = pcall(GetAllVehicleModels)
+    if not ok or type(models) ~= 'table' then return nil end
+    local out = {}
+    for i = 1, #models do out[i] = string.lower(models[i]) end
+    table.sort(out)
+    return out
+end
+
+local function sendValues()
+    if valuesSent then return end
+    valuesSent = true
+    local want = Config.SuggestValues or {}
+    send('lists', {
+        items = want.items ~= false and itemValues() or nil,
+        vehicles = want.vehicles ~= false and vehicleValues() or nil,
+        weather = want.weather ~= false,
+    })
+end
+
+RegisterNetEvent('concept_chat:players', function(list)
+    if type(list) == 'table' and (Config.SuggestValues or {}).players ~= false then send('lists', { players = list }) end
+end)
+
+AddEventHandler('onClientResourceStart', function(res)
+    if res == 'ox_inventory' or res == 'qb-core' then valuesSent = false end
+end)
+
 local function setOpen(v)
     if v == open then return end
     open = v
+    if v then sendValues() end
     SetNuiFocus(v, false)
     send(v and 'open' or 'close')
     if not v then return end

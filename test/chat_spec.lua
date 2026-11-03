@@ -140,7 +140,10 @@ sent = {}
 source = 1
 netHandlers['chat:init']()
 eq(sent[1].event, 'chat:addMode', 'init sends modes')
-eq(sent[#sent].event, 'chat:addSuggestions', 'init sends suggestions')
+local initEvents = {}
+for _, m in ipairs(sent) do initEvents[m.event] = m end
+eq(initEvents['chat:addSuggestions'] ~= nil, true, 'init sends suggestions')
+eq(initEvents['concept_chat:players'] ~= nil, true, 'init sends the online players')
 
 -- exports.addMessage(target, message) and addMessage(message)
 sent = {}

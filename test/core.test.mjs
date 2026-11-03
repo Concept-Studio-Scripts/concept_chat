@@ -56,6 +56,31 @@ test("argument values: options, a|b|c names, filtering", () => {
   assert.deepEqual(C.paramOptions({ name: "id" }), []);
 });
 
+test("values the chat works out: players, items, vehicles, weather, help text", () => {
+  const lists = { players: [{ value: "3", label: "John Reed" }, { value: "12", label: "Anna Kovacs" }], items: [{ value: "water", label: "Water" }, { value: "bread", label: "Bread" }], vehicles: ["adder", "t20"] };
+  const list = [
+    { name: "/giveitem", params: [{ name: "target", help: "(type: playerId)" }, { name: "item", help: "(type: string)" }] },
+    { name: "/car", params: [{ name: "model", help: "Car model" }] },
+    { name: "/weather", params: [{ name: "weather" }] },
+    { name: "/zone", params: [{ name: "zoneType", help: "poly, box, sphere" }] },
+    { name: "/hud", params: [{ name: "action", help: "on | off | stress next" }] },
+    { name: "/time", params: [{ name: "hour", help: "Hour 0-23" }] },
+  ];
+  const vals = (t, l = lists) => C.matchSuggestions(t, list, 6, l).options.map((o) => o.value);
+  assert.deepEqual(vals("/giveitem "), ["3", "12"]);
+  assert.deepEqual(vals("/giveitem ann"), ["12"]);
+  assert.deepEqual(vals("/giveitem 3 w"), ["water"]);
+  assert.deepEqual(vals("/car t"), ["t20"]);
+  assert.ok(vals("/weather ext").includes("EXTRASUNNY"));
+  assert.deepEqual(vals("/weather ", { weather: false }), []);
+  assert.deepEqual(vals("/zone "), ["poly", "box", "sphere"]);
+  assert.deepEqual(vals("/hud "), ["on", "off"]);
+  assert.deepEqual(vals("/time "), []);
+  assert.deepEqual(vals("/giveitem ", {}), []);
+  assert.equal(C.paramKind({ name: "id", help: "Locker number" }), null);
+  assert.equal(C.helpOptions("Hello, this is a sentence, sure").length, 0);
+});
+
 test("stacked accent marks are cut to three, normal accents stay", () => {
   assert.equal(C.tameMarks("Z" + "́".repeat(40)), "Z" + "́".repeat(3));
   assert.equal(C.tameMarks("Árvíztűrő Việt"), "Árvíztűrő Việt");

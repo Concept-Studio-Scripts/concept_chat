@@ -42,6 +42,8 @@
   let open = false;
   let pick = 0;
   let optPick = 0; // the highlighted value of the argument being typed
+  // values the chat knows by itself (client/main.lua sends them): players, items, vehicles
+  const lists = { players: [], items: [], vehicles: [] };
 
   // messages
 
@@ -114,7 +116,7 @@
   }
 
   function renderSuggestions() {
-    const { list, param, options } = C.matchSuggestions(input.value, [...suggestions.values()]);
+    const { list, param, options } = C.matchSuggestions(input.value, [...suggestions.values()], 6, lists);
     sugg.textContent = "";
     pick = Math.min(pick, Math.max(0, list.length - 1));
     optPick = Math.min(optPick, Math.max(0, options.length - 1));
@@ -132,6 +134,8 @@
         const opts = el("div", "cc-opts");
         options.forEach((o, k) => {
           const chip = el("span", "cc-o" + (k === optPick ? " on" : ""), o.value);
+          // a player's name, an item's label: next to the value when it says more
+          if (o.label && o.label.toLowerCase() !== o.value.toLowerCase()) chip.appendChild(el("i", null, o.label));
           chip.addEventListener("mousedown", (e) => {
             e.preventDefault();
             e.stopPropagation();
@@ -241,7 +245,7 @@
 
   input.addEventListener("keydown", (e) => {
     if (e.isComposing || e.keyCode === 229) return;
-    const shown = sugg.classList.contains("has") ? C.matchSuggestions(input.value, [...suggestions.values()]) : null;
+    const shown = sugg.classList.contains("has") ? C.matchSuggestions(input.value, [...suggestions.values()], 6, lists) : null;
     const list = shown ? shown.list : [];
     const options = shown ? shown.options : [];
     if (e.key === "Enter") {
@@ -382,6 +386,11 @@
         break;
       case "suggestions":
         for (const s of m.list || []) addSuggestion(s);
+        if (open) update();
+        break;
+      case "lists":
+        for (const k of ["players", "items", "vehicles"]) if (Array.isArray(m[k])) lists[k] = m[k];
+        if (typeof m.weather === "boolean") lists.weather = m.weather;
         if (open) update();
         break;
       case "removeSuggestion":
