@@ -12,7 +12,7 @@ First release. The chat that used to live in concept_ui, now its own resource.
 - Names (64) and messages (256) are cut on characters, not bytes, so accents and emoji never end in `�`. The input box counts the same way as the server.
 - Enter waits while a Chinese, Japanese or Korean input method is composing. Arabic and Hebrew lines pick their own direction. Long names and mode tags no longer push the row wide.
 - `noAccess` and the key binding name are in every language; the Lua test checks that all locale files have the same keys.
-- Command suggestions list the values an argument takes (`options` in `chat:addSuggestion`, or a name like `on|off`), filtered as you type; Tab, a click or Up / Down picks one. `Config.Suggestions` describes commands that do not describe themselves.
+- Command suggestions list the values an argument takes (`options` in `chat:addSuggestion`, or a name like `on|off`), filtered as you type; Tab, a click or Up / Down picks one. `Config.Suggestions` describes commands that do not describe themselves and fills the gaps of those that do.
 - Name tags have a fixed width cap and end in "…" when too long; the last slanted letter is no longer cut; Cyrillic, Greek and other scripts slant like the Latin ones; a right-to-left name stays in front of its message. Stacks of accent marks ("zalgo") are cut to three.
 - After Alt-Tab the open chat takes its caret back, so typing goes on.
 - Same events and exports as the default chat, `provide 'chat'`, message hooks and modes.

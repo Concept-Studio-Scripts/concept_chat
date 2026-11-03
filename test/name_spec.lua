@@ -39,6 +39,13 @@ eq(sg.auto, true, 'list entries are marked auto')
 eq(CC.SuggestionFor('other', described).help, nil, 'undescribed command has no help')
 eq(CC.SuggestionFor('fhfake', { fhfake = { help = 'no slash' } }).help, 'no slash', 'key without the slash')
 
+local filled = CC.FillSuggestion({ name = '/fhfake', help = 'Own help', params = { { name = 'spot', help = 'own' } } }, described)
+eq(filled.help, 'Own help', 'the script keeps its help')
+eq(filled.params[1].help, 'own', 'the script keeps its argument help')
+eq(filled.params[1].options[1], 'dealer', 'config fills the values')
+eq(CC.FillSuggestion({ name = '/fhfake' }, described).params[1].name, 'spot', 'config fills missing arguments')
+eq(CC.FillSuggestion({ name = '/x', help = 'h' }, described).help, 'h', 'undescribed command is untouched')
+
 -- text: locale, fallback to English, overrides win
 local L = { en = { say = 'SAY', modes = { fade = 'Fade' } }, hu = { say = 'MOND' } }
 local txt = CC.ResolveText(L, 'hu', { modes = { fade = 'Halvanyul' } })

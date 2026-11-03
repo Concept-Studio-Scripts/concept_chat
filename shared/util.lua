@@ -144,6 +144,30 @@ function CC.SuggestionFor(name, described)
     return s
 end
 
+--- A script's own suggestion keeps what it says; Config.Suggestions only fills what it leaves out:
+--- the help, missing arguments, and the values (options) of an argument that has none.
+---@param s table { name, help, params }
+---@param described table|nil Config.Suggestions
+function CC.FillSuggestion(s, described)
+    if type(s) ~= 'table' or type(s.name) ~= 'string' then return s end
+    local d = CC.SuggestionFor((s.name:gsub('^/', '')), described)
+    if (s.help == nil or s.help == '') and d.help then s.help = d.help end
+    if d.params then
+        if type(s.params) ~= 'table' or #s.params == 0 then
+            s.params = d.params
+        else
+            for i, p in ipairs(s.params) do
+                local dp = d.params[i]
+                if type(p) == 'table' and dp then
+                    if p.options == nil then p.options = dp.options end
+                    if (p.help == nil or p.help == '') and dp.help then p.help = dp.help end
+                end
+            end
+        end
+    end
+    return s
+end
+
 --- Trim, drop control characters, cap at 256 characters. nil when nothing is left.
 function CC.CleanText(text)
     if type(text) ~= 'string' then return nil end

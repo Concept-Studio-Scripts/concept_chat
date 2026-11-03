@@ -85,12 +85,23 @@ RegisterNetEvent('chatMessage', function(author, color, text)
     addMessage({ args = args, color = color })
 end)
 
+-- a script's suggestion, with the gaps (help, argument values) filled from Config.Suggestions
+local function suggest(name, help, params)
+    return CC.FillSuggestion({ name = name, help = help, params = params }, Config.Suggestions)
+end
+
 RegisterNetEvent('chat:addSuggestion', function(name, help, params)
-    send('suggestions', { list = { { name = name, help = help, params = params } } })
+    send('suggestions', { list = { suggest(name, help, params) } })
 end)
 
 RegisterNetEvent('chat:addSuggestions', function(list)
-    if type(list) == 'table' then send('suggestions', { list = list }) end
+    if type(list) ~= 'table' then return end
+    local out = {}
+    for i, s in ipairs(list) do
+        if type(s) == 'table' then out[#out + 1] = s.auto and s or suggest(s.name, s.help, s.params) end
+        if i >= 500 then break end
+    end
+    send('suggestions', { list = out })
 end)
 
 RegisterNetEvent('chat:removeSuggestion', function(name)
@@ -165,7 +176,7 @@ end
 -- the default chat's export names
 exports('addMessage', addMessage)
 exports('addSuggestion', function(name, help, params)
-    send('suggestions', { list = { { name = name, help = help, params = params } } })
+    send('suggestions', { list = { suggest(name, help, params) } })
 end)
 exports('removeSuggestion', function(name) send('removeSuggestion', { name = name }) end)
 exports('addTemplate', function(id, html) send('template', { id = id, html = html }) end)

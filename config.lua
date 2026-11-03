@@ -67,7 +67,8 @@ Config.Commands = {
 -- Help for commands that do not describe themselves: a plain RegisterCommand shows only its name.
 -- params are the arguments in order. options: the values one takes; the chat lists them while you type,
 -- Tab or a click fills one in, Up / Down picks. Strings, or { value = 'x', label = 'what x does' }.
--- Only commands that exist and the player may use show up. A script's own chat:addSuggestion wins.
+-- Only commands that exist and the player may use show up. When a script describes its own command, its text
+-- wins and this table only fills the gaps: the values of an argument, a missing help line.
 Config.Suggestions = {
     -- ['/givecar'] = { help = 'Give a player a car', params = {
     --     { name = 'id', help = 'Player id' },
