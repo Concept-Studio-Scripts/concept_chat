@@ -4,28 +4,43 @@ A chat for FiveM that takes the place of the default `chat` resource. Scripts wr
 
 This is an independent implementation. It shares no code with the default chat resource; only the public events and exports are the same, so other scripts can talk to it.
 
-Standalone. Works with or without concept_ui and concept_hud, and with any framework.
+Needs [concept_bridge](https://github.com/Concept-Studio-Scripts/concept_bridge) (free, 1.0.0 or newer) for character names and item suggestions. Works with or without concept_ui and concept_hud, on ox_core, Qbox, QBCore, ESX or no framework.
+
+Docs in other languages: [Magyar](docs/README.hu.md), [Deutsch](docs/README.de.md), [Español](docs/README.es.md), [Français](docs/README.fr.md), [Italiano](docs/README.it.md), [Polski](docs/README.pl.md), [Português](docs/README.pt.md). The list of events and exports is in English only.
 
 ## Quick start
 
 1. Take `ensure chat` out of `server.cfg` (or stop the default chat).
-2. Put this folder in `resources` and rename it to `chat`.
-3. Add:
+2. Install [concept_bridge](https://github.com/Concept-Studio-Scripts/concept_bridge) (it needs ox_lib and oxmysql).
+3. Put this folder in `resources` and rename it to `chat`.
+4. Add, after the bridge:
 
    ```cfg
+   ensure oxmysql
+   ensure ox_lib
+   # your framework and inventory here
+   ensure concept_bridge
    ensure chat
    add_ace group.admin concept_chat.demo allow
    ```
 
-4. Join and type `/cchatdemo`.
+5. Join and type `/cchatdemo`.
    To test everything, type `/cchattest` (or `/cstest` with concept_ui) and send back `selftest_results.md` from this folder.
-5. With concept_ui on the server the chat takes its theme by itself. Start concept_ui before or after, it does not matter.
+6. With concept_ui on the server the chat takes its theme by itself. Start concept_ui before or after, it does not matter.
+
+## Requirements
+
+- [concept_bridge](https://github.com/Concept-Studio-Scripts/concept_bridge) 1.0.0 or newer, started before the chat. The manifest lists it as a dependency, so the chat does not start without it.
+- What the bridge needs: server artifacts 6116 or newer, OneSync, ox_lib and oxmysql (bridge 1.1.0 and newer).
+- A framework is optional. Without one, `Config.Names = 'character'` falls back to the next entry in `Config.Fallback`.
+- Optional: concept_ui (shared theme), concept_hud (position).
 
 ## Install
 
 1. Remove or stop the default `chat` from `server.cfg`.
-2. Put this folder in `resources` and name it `chat`, then `ensure chat`.
-3. If `server.cfg` has `set resources_useSystemChat true`, set it to `false`. With `true` the server loads the chat built into FiveM and skips the `chat` folder.
+2. Install concept_bridge and `ensure concept_bridge` above the chat.
+3. Put this folder in `resources` and name it `chat`, then `ensure chat`.
+4. If `server.cfg` has `set resources_useSystemChat true`, set it to `false`. With `true` the server loads the chat built into FiveM and skips the `chat` folder.
 
 You can also keep the folder name `concept_chat`. `provide 'chat'` then covers resources with `dependency 'chat'`, but `exports.chat:*` calls only work when the folder is called `chat`. If the default chat still runs next to it, concept_chat stays off and says so in the console.
 
@@ -62,7 +77,7 @@ TriggerEvent('chat:addSuggestion', '/fhfake', 'Counterfeit places: list, or plac
 Most commands never say which values they take, so the chat also works them out by itself (`Config.SuggestValues`):
 
 - an argument named `target`, `player` or `playerId`, an ox_lib `playerId` argument, or an `id` whose help says player: the online players, id and name
-- `item`: the server's items, from concept_bridge when it runs, otherwise from ox_inventory or QBCore
+- `item`: the server's items, from concept_bridge, so any inventory the bridge supports
 - `model`, `vehicle` or `car`: the game's vehicle models
 - `weather`: the weather types
 - choices written in the help, like `on | off` or `poly, box, sphere`
@@ -73,16 +88,17 @@ A plain `RegisterCommand` sends nothing about its arguments. Describe those comm
 
 ## Names
 
-`Config.Names` picks what shows as the author of a player message: `character` (ESX, QBCore, Qbox or ox_core name), `player`, `both`, `id` or `anonymous`. `Config.Fallback` is the order to try when the first is missing, and `Config.NameFormat` wraps it, for example `'[{id}] {name}'`. Names are cached per player and refreshed when a character loads.
+`Config.Names` picks what shows as the author of a player message: `character` (the character name from concept_bridge: ox_core, Qbox, QBCore or ESX), `player`, `both`, `id` or `anonymous`. `Config.Fallback` is the order to try when the first is missing, and `Config.NameFormat` wraps it, for example `'[{id}] {name}'`. Names are cached per player and refreshed when a character loads.
 
 ## Concept Bridge
 
-The chat does not need [Concept Bridge](https://github.com/Concept-Studio-Scripts/concept_bridge), but it uses it when it runs. Start it before the chat (`ensure concept_bridge` above `ensure chat`).
+The chat needs [Concept Bridge](https://github.com/Concept-Studio-Scripts/concept_bridge) 1.0.0 or newer. Start it before the chat (`ensure concept_bridge` above `ensure chat`).
 
 - Character names come from the bridge's `Framework` module, so every framework the bridge supports works with `Config.Names = 'character'`.
 - The `item` suggestions come from the bridge's `Inventory` module, so they list the items of whatever inventory the bridge uses.
+- The startup line shows the framework the bridge found.
 
-Without the bridge the chat reads names straight from ESX, QBCore, Qbox or ox_core, and items from ox_inventory or QBCore. Nothing else changes.
+FiveM cannot check versions in `dependency`, so an older bridge is not caught at start. Use 1.0.0 or newer. With ESX the name comes from the `firstName` and `lastName` the bridge reads; if your ESX keeps names elsewhere, the chat shows the next name in `Config.Fallback`.
 
 ## Optional commands
 
@@ -114,9 +130,10 @@ A warning shows when something will not work the way the config asks, for exampl
 
 ## Troubleshooting
 
+- The chat does not start and the console says it could not find dependency concept_bridge: the bridge is missing, has another folder name, or failed to start. Name it `concept_bridge`, put `ensure concept_bridge` above `ensure chat`, and check the bridge's own errors (often ox_lib, oxmysql or OneSync missing).
 - The console says another resource called chat is running: the default chat is still started. Remove `ensure chat` for it, or delete its folder, and name this one `chat`.
 - A script fails with "No such export addMessage in resource chat": this folder is still called `concept_chat`. Rename it to `chat`.
-- Names show the FiveM name instead of the character: the character is not loaded yet, or no supported framework runs. Check the startup line.
+- Names show the FiveM name instead of the character: the character is not loaded yet, or the bridge found no framework. Check the startup line (`framework:`) and start the framework before the bridge.
 - `/me` shows twice: another script already has it. Leave `Config.Commands.me.enabled = false`.
 - The chat ignores `Config.Theme`: concept_ui is running and the chat follows it. Set `Config.FollowUiTheme = false`.
 - The startup line never shows and scripts use the FiveM chat: `set resources_useSystemChat true` is in `server.cfg`. Set it to `false`.
@@ -125,6 +142,14 @@ A warning shows when something will not work the way the config asks, for exampl
 ## Tests
 
 `lua test/name_spec.lua`, `lua test/chat_spec.lua` and `node --test test/`. `tests/chat_compat` is an in-game test resource, not loaded by default; see `docs/CHAT_COMPAT.md`.
+
+## Release
+
+`tools/package-release.ps1` builds `dist/concept_chat-<version>.zip` with one `chat/` folder: the resource, `locales/`, the licences, README, CHANGELOG and the docs. Tests, CI, tools and files only meant for us stay out, and the script checks the zip before it finishes.
+
+```powershell
+powershell -ExecutionPolicy Bypass -File tools/package-release.ps1
+```
 
 ## License
 

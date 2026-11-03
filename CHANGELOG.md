@@ -1,9 +1,13 @@
 # Changelog
 
-## 1.0.0
+## 1.0.0 (YYYY-MM-DD)
+
+<!-- TODO Kristof: set the release date. -->
 
 First release. The chat that used to live in concept_ui, now its own resource.
 
+- concept_bridge 1.0.0 or newer is required (`dependency 'concept_bridge'`). Character names and item suggestions come from the bridge, so every framework and inventory it supports works. `/cchattest` checks that the bridge runs.
+- The README in eight languages (`docs/README.<lang>.md`), and `tools/package-release.ps1` for the release zip.
 - `/cchattest` (and `/cstest` together with concept_ui): tests every chat feature and what other scripts use (exports, hooks that change or cancel a message, suggestions, `chat:clear`, the `chatMessage` event, the name cache), asks a few yes / no questions and writes `selftest_results.md` and `.json`. Nothing reaches other players. Settings in `Config.Selftest`.
 - One theme with concept_ui: while it runs the chat follows its look (`Config.FollowUiTheme`), docs/THEMES.md lists the values.
 - `/cchatdemo` (colours, templates, modes, suggestions, names), ACE in `Config.Demo`. concept_ui's `/cuidemo` plays it too.
