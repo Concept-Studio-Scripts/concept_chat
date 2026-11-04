@@ -85,9 +85,18 @@ The chat uses the same theme names and values as concept_ui. While concept_ui ru
 
 ## Style and tabs
 
-The theme sets the colours, the style sets how the message list looks. `Config.Style` is the server default: `classic` (the rows as before), `glass` (frosted panel, the blur costs a few frames on weak PCs), `depth` (older rows on top shrink and soften), `neon` (one dark panel with a glowing line in the main colour) or `minimal` (no boxes, a dotted top edge). Players change it with `/chatstyle` or `/chatstyle neon`, it is saved per player. `Config.StyleCommand = false` keeps everyone on `Config.Style`. The style does not depend on concept_ui and works with every theme.
+The theme sets the colours, the style sets how the message list looks. `Config.Style` is the server default: `classic` (the rows as before), `glass` (frosted panel, the blur costs a few frames on weak PCs), `depth` (older rows on top shrink and soften), `neon` (one dark panel with a glowing line in the main colour) or `minimal` (no boxes, a dotted top edge). Players change it with `/chatstyle` or `/chatstyle neon` (saved per player), or in `/editchat`. `Config.StyleCommand = false` removes the command. The style does not depend on concept_ui and works with every theme.
 
 `Config.Tabs` puts All, IC and OOC tabs above the messages while the chat is open, each with its message count. A message is OOC when its name or text starts with a word in `Config.Tabs.ooc` (`OOC`, `LOOC`, `((` by default, so `/ooc` and `/looc` from `Config.Commands` land there), or when it was sent in a chat mode listed in `Config.Tabs.modes`. Everything else, server lines too, is IC. Ctrl+Tab, or Tab while the box is empty, goes to the next tab. With `Config.Tabs.mouse = true` the cursor shows while the chat is open and the tabs can be clicked. `enabled = false` removes the bar.
+
+## Chat editor
+
+`/editchat` opens a panel on the right, like concept_ui's `/editui`. It sets the style, the message mode, the place, tabs (on or off, which ones, clickable or not), size, fade time, rows and width. Every change shows on the chat at once, with a few sample lines. Esc or Cancel drops the changes, Reset goes back to the server's defaults (for admins, to config.lua).
+
+- Save for me: kept on the player's PC (KVP), only for them. `/chatmode` and `/chatstyle` change the same settings.
+- Save for everyone: admins only. Written to `chat_settings.json` in the resource folder and sent to every player at once. Players who saved their own settings keep theirs.
+
+Admins have the `concept_chat.edit` ACE (`add_ace group.admin concept_chat.edit allow`), or anyone while `Config.Debug` is on. `editchat reset` in the server console goes back to config.lua. `Config.EditCommand = false` removes the editor, `Config.PlayerSettings = false` lets only the server's settings count.
 
 ## Players
 
