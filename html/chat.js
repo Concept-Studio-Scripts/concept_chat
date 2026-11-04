@@ -370,10 +370,14 @@
   }
 
   // The chat is drawn for 1920x1080. --cc-scale is Config.Scale times how big the screen is next to that,
-  // so other resolutions keep the same proportions. The page gets a resize event when the resolution changes.
+  // so other resolutions look alike. The page gets a resize event when the resolution changes.
+  // BASE_SIZE: the size at 1080p. SCREEN_CURVE below 1 grows it gently: 1440p ~1.07, 4K ~1.36, 900p ~0.76.
+  const BASE_SIZE = 0.9;
+  const SCREEN_CURVE = 0.6;
   let userScale = 1;
   function applyScale() {
-    const screen = Math.min(2.5, Math.max(0.5, Math.min(innerWidth / 1920, innerHeight / 1080)));
+    const ratio = Math.min(innerWidth / 1920, innerHeight / 1080);
+    const screen = Math.min(2, Math.max(0.5, BASE_SIZE * Math.pow(ratio, SCREEN_CURVE)));
     document.documentElement.style.setProperty("--cc-scale", (userScale * screen).toFixed(3));
   }
   addEventListener("resize", applyScale);
