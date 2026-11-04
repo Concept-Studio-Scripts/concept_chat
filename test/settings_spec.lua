@@ -50,6 +50,15 @@ eq(CC.SameSettings(d, CC.MergeSettings(d)), true, 'a copy is the same')
 eq(CC.SameSettings(d, m), false, 'changed is not the same')
 eq(CC.SameSettings({ tabList = { 'all' } }, { tabList = { 'all', 'ic' } }), false, 'tab lists differ')
 
+-- the old mode and style keys only fill what the new settings lack
+local g = CC.MigrateLegacy(nil, 'always', 'neon')
+eq(g.mode, 'always', 'legacy mode into empty settings')
+eq(g.style, 'neon', 'legacy style into empty settings')
+g = CC.MigrateLegacy({ style = 'classic', rows = 16 }, 'hidden', 'minimal')
+eq(g.style, 'classic', 'a saved style wins over the legacy one')
+eq(g.mode, 'hidden', 'legacy mode fills the gap')
+eq(g.rows, 16, 'other settings stay')
+eq(CC.MigrateLegacy(nil, 'nope', nil), nil, 'nothing valid gives nil')
 if failed > 0 then
     io.write(failed .. ' failed\n')
     os.exit(1)

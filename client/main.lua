@@ -212,7 +212,13 @@ do
     if ok and type(t) == 'table' then playerSettings = CC.CleanSettings(t) end
     -- older versions kept only these two
     local m, s = GetResourceKvpString('concept_chat:mode'), GetResourceKvpString('concept_chat:style')
-    if not playerSettings and (CC.MODES[m] or CC.STYLES[s]) then playerSettings = CC.CleanSettings({ mode = m, style = s }) end
+    -- once: fill in what the new settings lack, save them, and drop the old keys so they never come back
+    if m or s then
+        playerSettings = CC.MigrateLegacy(playerSettings, m, s)
+        if playerSettings then SetResourceKvp(SETTINGS_KVP, json.encode(playerSettings)) end
+        DeleteResourceKvp('concept_chat:mode')
+        DeleteResourceKvp('concept_chat:style')
+    end
 end
 
 local function serverLook()
