@@ -49,6 +49,49 @@ A karakternevek a bridge `Framework` moduljából jönnek, az `item` javaslatok 
 
 Az alap chat összes eseménye és exportja (`chat:addMessage`, `chatMessage`, `chat:addSuggestion`, `chat:addTemplate`, `chat:clear`, `addMessage`, `registerMessageHook`, `registerMode` és a többi), `provide 'chat'`, `chat_theme` témák. ox_core, Qbox, QBCore, ESX vagy framework nélkül, concept_ui-val vagy anélkül.
 
+<!-- config-reference -->
+## Beállítások áttekintése
+
+A `config.lua` minden beállítása. A fájlban lévő megjegyzések részletesebben leírják.
+
+| Kulcs | Alapérték | Mit csinál |
+|---|---|---|
+| `Config.Locale` | `'en'` | Nyelv (en, hu, de, fr, es, it, pl, pt) |
+| `Config.Names` | `'character'` | Név az üzeneteken: character, player, both, id, anonymous |
+| `Config.FollowUiTheme` | `true` | Téma, szín és méret a concept_ui-ból |
+| `Config.Theme` | `'default'` | default, midnight vagy light |
+| `Config.Accent` | `'#0055c4'` | Fő szín |
+| `Config.Scale` | `1.0` | Chat méret |
+| `Config.Style` | `'classic'` | Üzenetlista stílus: classic, glass, depth, neon, minimal |
+| `Config.StyleCommand` | `'chatstyle'` | Parancs a saját stílushoz; false = nincs |
+| `Config.Input` | `'classic'` | Beviteli sáv: classic, slim, pill |
+| `Config.Opacity` | `100` | Stílus hátterek erőssége, 0-100 |
+| `Config.EditCommand` | `'editchat'` | Chat szerkesztő parancs; false = nincs |
+| `Config.EditPermission` | `'concept_chat.edit'` | ACE, amivel mindenkinek menthető a szerkesztő |
+| `Config.PlayerSettings` | `true` | A játékosok saját beállításai; false = csak a szerveré |
+| `Config.Tabs` | `enabled, mouse, ooc, modes` | All, IC és OOC fülek, és mi számít OOC-nak |
+| `Config.Debug` | `false` | Több konzol sor |
+| `Config.Position` | `'top-left'` | top-left, middle-left vagy bottom-left |
+| `Config.HudPosition` | `'middle-left'` | Hely amíg a concept_hud fut; false = Position marad |
+| `Config.Key` | `'t'` | Megnyitó billentyű (átállítható) |
+| `Config.Mode` | `'fade'` | fade, always vagy hidden |
+| `Config.ModeCommand` | `'chatmode'` | Mód váltó parancs; false = ki |
+| `Config.FadeSeconds` | `9` | Másodperc, mielőtt az új üzenet elhalványul |
+| `Config.MaxMessages` | `100` | Megőrzött üzenetek száma |
+| `Config.CooldownMs` | `600` | Minimum ms két üzenet között játékosonként (szerver) |
+| `Config.AuthorColor` | `{ 0, 85, 196 }` | Névcímke színe a játékos üzeneteken (RGB) |
+| `Config.Fallback` | `{ 'rp', 'player' }` | Tartalék nevek, ha a fő hiányzik |
+| `Config.NameFormat` | `'{name}'` | Név sablon: {name}, {id}, {rp}, {player}, {steam} |
+| `Config.Commands` | `me, do, ooc, looc (off)` | Beépített /me /do /ooc /looc távolsággal és színnel |
+| `Config.SuggestValues` | `players, items, vehicles, weather` | Érték listák, amiket a chat felajánl |
+| `Config.Suggestions` | `{}` | Súgó és értékek saját leírás nélküli parancsokhoz |
+| `Config.Demo` | `{ command = 'cchatdemo', permission = 'concept_chat.demo' }` | /cchatdemo parancs és ACE; false eltávolítja |
+| `Config.Selftest` | `{ enabled = true, command = 'cchattest', combined = 'cstest', permission = 'concept_chat.demo' }` | /cchattest és /cstest önteszt, selftest_results.md/.json fájlt ír |
+| `Config.ChatThemes` | `true` | Más resource-ok chat_theme fájljainak betöltése |
+| `Config.TxAdminAnnouncements` | `false` | txAdmin bejelentések a chatben is |
+| `Config.Text` | `{}` | A nyelvi fájl egyes szavainak felülírása |
+<!-- /config-reference -->
+
 ## Gyakori kérdések és hibák
 
 - A chat nem indul, a konzol szerint `Could not find dependency concept_bridge`: hiányzik a bridge, más a mappa neve, vagy hibával állt le. A mappa neve legyen `concept_bridge`, az `ensure concept_bridge` legyen az `ensure chat` felett, és nézd meg a bridge saját hibáit (gyakran hiányzik az ox_lib, az oxmysql vagy a OneSync).

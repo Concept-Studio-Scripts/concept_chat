@@ -51,6 +51,49 @@ Os nomes dos personagens vêm do módulo `Framework` do bridge e as sugestões d
 
 Todos os eventos e exports do chat padrão (`chat:addMessage`, `chatMessage`, `chat:addSuggestion`, `chat:addTemplate`, `chat:clear`, `addMessage`, `registerMessageHook`, `registerMode` e os demais), `provide 'chat'` e temas `chat_theme`. ox_core, Qbox, QBCore, ESX ou sem framework, com ou sem concept_ui.
 
+<!-- config-reference -->
+## Referência de configuração
+
+Cada opção do `config.lua`. Os comentários no arquivo explicam com mais detalhe.
+
+| Chave | Padrão | O que faz |
+|---|---|---|
+| `Config.Locale` | `'en'` | Idioma (en, hu, de, fr, es, it, pl, pt) |
+| `Config.Names` | `'character'` | Nome nas mensagens: character, player, both, id, anonymous |
+| `Config.FollowUiTheme` | `true` | Tema, cor e tamanho do concept_ui |
+| `Config.Theme` | `'default'` | default, midnight ou light |
+| `Config.Accent` | `'#0055c4'` | Cor principal |
+| `Config.Scale` | `1.0` | Tamanho do chat |
+| `Config.Style` | `'classic'` | Estilo da lista: classic, glass, depth, neon, minimal |
+| `Config.StyleCommand` | `'chatstyle'` | Comando do estilo próprio; false = nenhum |
+| `Config.Input` | `'classic'` | Barra de entrada: classic, slim, pill |
+| `Config.Opacity` | `100` | Intensidade dos fundos, 0 a 100 |
+| `Config.EditCommand` | `'editchat'` | Comando do editor; false = sem editor |
+| `Config.EditPermission` | `'concept_chat.edit'` | ACE que salva os ajustes para todos |
+| `Config.PlayerSettings` | `true` | Ajustes próprios do jogador; false = só servidor |
+| `Config.Tabs` | `enabled, mouse, ooc, modes` | Abas All, IC, OOC e o que conta como OOC |
+| `Config.Debug` | `false` | Mais linhas no console |
+| `Config.Position` | `'top-left'` | top-left, middle-left ou bottom-left |
+| `Config.HudPosition` | `'middle-left'` | Posição com concept_hud; false = manter Position |
+| `Config.Key` | `'t'` | Tecla para abrir (pode mudar) |
+| `Config.Mode` | `'fade'` | fade, always ou hidden |
+| `Config.ModeCommand` | `'chatmode'` | Comando para trocar modo; false = off |
+| `Config.FadeSeconds` | `9` | Segundos antes de sumir |
+| `Config.MaxMessages` | `100` | Mensagens mantidas na lista |
+| `Config.CooldownMs` | `600` | Mínimo de ms entre duas mensagens (servidor) |
+| `Config.AuthorColor` | `{ 0, 85, 196 }` | Cor do nome dos jogadores (RGB) |
+| `Config.Fallback` | `{ 'rp', 'player' }` | Nomes reserva se faltar o principal |
+| `Config.NameFormat` | `'{name}'` | Modelo: {name}, {id}, {rp}, {player}, {steam} |
+| `Config.Commands` | `me, do, ooc, looc (off)` | /me /do /ooc /looc embutidos com distância e cor |
+| `Config.SuggestValues` | `players, items, vehicles, weather` | Listas de valores sugeridas pelo chat |
+| `Config.Suggestions` | `{}` | Ajuda e valores para comandos sem descrição |
+| `Config.Demo` | `{ command = 'cchatdemo', permission = 'concept_chat.demo' }` | Comando /cchatdemo e ACE; false remove |
+| `Config.Selftest` | `{ enabled = true, command = 'cchattest', combined = 'cstest', permission = 'concept_chat.demo' }` | Autoteste /cchattest e /cstest, grava selftest_results.md/.json |
+| `Config.ChatThemes` | `true` | Carregar chat_theme de outros recursos |
+| `Config.TxAdminAnnouncements` | `false` | Mostrar avisos do txAdmin no chat |
+| `Config.Text` | `{}` | Trocar palavras do arquivo de idioma |
+<!-- /config-reference -->
+
 ## Perguntas frequentes e problemas
 
 - O chat não inicia e o console diz `Could not find dependency concept_bridge`: falta o bridge, a pasta dele tem outro nome ou ele parou com erro. Chame a pasta de `concept_bridge`, ponha `ensure concept_bridge` acima de `ensure chat` e veja os erros do bridge (muitas vezes falta ox_lib, oxmysql ou OneSync).

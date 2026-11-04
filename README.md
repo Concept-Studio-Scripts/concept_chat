@@ -121,6 +121,49 @@ T opens the chat (rebind under Settings, Key Bindings, FiveM). Tab completes a c
 
 Languages: `en`, `hu`, `de`, `fr`, `es`, `it`, `pl`, `pt` (set `Config.Locale`). `pt` is Brazilian Portuguese, worded to read naturally in Portugal too where possible.
 
+<!-- config-reference -->
+## Config reference
+
+Every setting in `config.lua`. The comments in the file say the same in more detail.
+
+| Key | Default | What it does |
+|---|---|---|
+| `Config.Locale` | `'en'` | Language (en, hu, de, fr, es, it, pl, pt) |
+| `Config.Names` | `'character'` | Name on messages: character, player, both, id, anonymous |
+| `Config.FollowUiTheme` | `true` | Take theme, colour and size from concept_ui |
+| `Config.Theme` | `'default'` | default, midnight or light |
+| `Config.Accent` | `'#0055c4'` | Main colour |
+| `Config.Scale` | `1.0` | Chat size |
+| `Config.Style` | `'classic'` | Message list style: classic, glass, depth, neon, minimal |
+| `Config.StyleCommand` | `'chatstyle'` | Command for a player's own style; false = none |
+| `Config.Input` | `'classic'` | Input bar: classic, slim, pill |
+| `Config.Opacity` | `100` | Strength of style backgrounds, 0 to 100 |
+| `Config.EditCommand` | `'editchat'` | Chat editor command; false = no editor |
+| `Config.EditPermission` | `'concept_chat.edit'` | ACE that may save editor settings for everyone |
+| `Config.PlayerSettings` | `true` | Players keep their own settings; false = server only |
+| `Config.Tabs` | `enabled, mouse, ooc, modes` | All, IC and OOC tabs and what counts as OOC |
+| `Config.Debug` | `false` | Extra console lines |
+| `Config.Position` | `'top-left'` | top-left, middle-left or bottom-left |
+| `Config.HudPosition` | `'middle-left'` | Position while concept_hud runs; false = keep Position |
+| `Config.Key` | `'t'` | Open key (players can rebind it) |
+| `Config.Mode` | `'fade'` | fade, always or hidden |
+| `Config.ModeCommand` | `'chatmode'` | Command to switch mode; false = off |
+| `Config.FadeSeconds` | `9` | Seconds before new messages fade |
+| `Config.MaxMessages` | `100` | Messages kept in the list |
+| `Config.CooldownMs` | `600` | Minimum ms between two messages per player (server) |
+| `Config.AuthorColor` | `{ 0, 85, 196 }` | Name tag colour on player messages (RGB) |
+| `Config.Fallback` | `{ 'rp', 'player' }` | Names tried when the main one is missing |
+| `Config.NameFormat` | `'{name}'` | Name template: {name}, {id}, {rp}, {player}, {steam} |
+| `Config.Commands` | `me, do, ooc, looc (off)` | Built-in /me /do /ooc /looc with distance and colour |
+| `Config.SuggestValues` | `players, items, vehicles, weather` | Value lists the chat suggests for arguments |
+| `Config.Suggestions` | `{}` | Help and values for commands without their own |
+| `Config.Demo` | `{ command = 'cchatdemo', permission = 'concept_chat.demo' }` | /cchatdemo command and its ACE; false removes it |
+| `Config.Selftest` | `{ enabled = true, command = 'cchattest', combined = 'cstest', permission = 'concept_chat.demo' }` | /cchattest and /cstest self-test, writes selftest_results.md/.json |
+| `Config.ChatThemes` | `true` | Load chat_theme files other resources declare |
+| `Config.TxAdminAnnouncements` | `false` | Also show txAdmin announcements in the chat |
+| `Config.Text` | `{}` | Override single words of the language file |
+<!-- /config-reference -->
+
 ## Console and debug
 
 At start the server console gets one line:
