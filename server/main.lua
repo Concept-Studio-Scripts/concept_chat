@@ -360,7 +360,7 @@ for cmd, build in pairs(COMMANDS) do
             if not text or rateLimited(src) then return end
             local msg = build(chatName(src), text)
             msg.color = c.color
-            local to = near(src, c.distance)
+            local to = near(src, CC.CommandReach(c))
             if type(to) == 'table' then
                 for _, p in ipairs(to) do TriggerClientEvent('chat:addMessage', p, msg) end
             else

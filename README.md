@@ -102,7 +102,7 @@ FiveM cannot check versions in `dependency`, so an older bridge is not caught at
 
 ## Optional commands
 
-`/me`, `/do`, `/ooc` and `/looc` are in `Config.Commands` and off by default, so a server's own versions keep working.
+`/me`, `/do`, `/ooc` and `/looc` are in `Config.Commands` and off by default, so a server's own versions keep working. Each has a `scope`: `'global'` reaches every player, `'local'` only the players within `distance` metres. `/ooc` is global and `/looc` local out of the box; give `/ooc` `scope = 'local'` if OOC should stay local on your server.
 
 ## Theme
 

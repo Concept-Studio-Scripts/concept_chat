@@ -99,12 +99,13 @@ Config.NameFormat = '{name}'
 -- commands
 
 -- /me, /do, /ooc and /looc. Off by default so your own scripts for these keep working.
--- distance in metres, 0 = everyone on the server
+-- scope: 'global' = every player on the server, 'local' = only players within distance (metres).
+-- /ooc is global out of the box; set its scope to 'local' to make OOC local too.
 Config.Commands = {
-    me   = { enabled = false, distance = 20.0, color = { 194, 140, 255 } },
-    ['do'] = { enabled = false, distance = 20.0, color = { 120, 190, 255 } },
-    ooc  = { enabled = false, distance = 0, color = { 150, 156, 168 } },
-    looc = { enabled = false, distance = 20.0, color = { 150, 156, 168 } },
+    me   = { enabled = false, scope = 'local', distance = 20.0, color = { 194, 140, 255 } },
+    ['do'] = { enabled = false, scope = 'local', distance = 20.0, color = { 120, 190, 255 } },
+    ooc  = { enabled = false, scope = 'global', distance = 20.0, color = { 150, 156, 168 } },
+    looc = { enabled = false, scope = 'local', distance = 20.0, color = { 150, 156, 168 } },
 }
 
 -- Values the chat knows by itself, for arguments named like them (or typed so by ox_lib):

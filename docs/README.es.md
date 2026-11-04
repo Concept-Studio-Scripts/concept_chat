@@ -34,7 +34,7 @@ La carpeta también puede llamarse `concept_chat`. Entonces `provide 'chat'` cub
 
 ## Configuración
 
-Al principio de `config.lua`: `Config.Locale` (en, hu, de, es, fr, it, pl, pt), `Config.Names` (`character`, `player`, `both`, `id`, `anonymous`), `Config.FollowUiTheme`, `Config.Theme`, `Config.Accent`, `Config.Scale`, `Config.Debug`. Más abajo: posición, tecla, desvanecido, límite de mensajes y cooldown, `Config.Fallback` y `Config.NameFormat` (por ejemplo `'[{id}] {name}'`), los comandos `/me`, `/do`, `/ooc`, `/looc` (desactivados por defecto), sugerencias de comandos (`Config.Suggestions`, `Config.SuggestValues`), chat_theme y anuncios de txAdmin.
+Al principio de `config.lua`: `Config.Locale` (en, hu, de, es, fr, it, pl, pt), `Config.Names` (`character`, `player`, `both`, `id`, `anonymous`), `Config.FollowUiTheme`, `Config.Theme`, `Config.Accent`, `Config.Scale`, `Config.Debug`. Más abajo: posición, tecla, desvanecido, límite de mensajes y cooldown, `Config.Fallback` y `Config.NameFormat` (por ejemplo `'[{id}] {name}'`), los comandos `/me`, `/do`, `/ooc`, `/looc` (desactivados por defecto), sugerencias de comandos (`Config.Suggestions`, `Config.SuggestValues`), chat_theme y anuncios de txAdmin. Si el OOC es global o local lo decide `scope` en `Config.Commands`: `'global'` llega a todos, `'local'` solo a quien esté cerca (dentro de `distance` metros).
 
 ## Estilo, pestañas y editor
 

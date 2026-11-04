@@ -18,6 +18,6 @@ jobs:
       - name: Lua syntax
         run: for f in config.lua fxmanifest.lua locales/*.lua shared/*.lua client/*.lua server/*.lua tests/chat_compat/*.lua; do luac -p "$f"; done
       - name: Lua tests
-        run: lua test/settings_spec.lua && lua test/name_spec.lua && lua test/chat_spec.lua && lua test/selftest_spec.lua
+        run: lua test/settings_spec.lua && lua test/name_spec.lua && lua test/chat_spec.lua && lua test/selftest_spec.lua && lua test/commands_spec.lua
       - name: JavaScript tests
         run: node --check html/chat.js && node --test test/*.test.mjs

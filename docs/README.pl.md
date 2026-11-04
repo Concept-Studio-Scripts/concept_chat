@@ -34,7 +34,7 @@ Folder może też nazywać się `concept_chat`. Wtedy `provide 'chat'` obsługuj
 
 ## Konfiguracja
 
-Na początku `config.lua`: `Config.Locale` (en, hu, de, es, fr, it, pl, pt), `Config.Names` (`character`, `player`, `both`, `id`, `anonymous`), `Config.FollowUiTheme`, `Config.Theme`, `Config.Accent`, `Config.Scale`, `Config.Debug`. Niżej: pozycja, klawisz, wygaszanie, limit wiadomości i cooldown, `Config.Fallback` i `Config.NameFormat` (na przykład `'[{id}] {name}'`), komendy `/me`, `/do`, `/ooc`, `/looc` (domyślnie wyłączone), podpowiedzi komend (`Config.Suggestions`, `Config.SuggestValues`), chat_theme i ogłoszenia txAdmin.
+Na początku `config.lua`: `Config.Locale` (en, hu, de, es, fr, it, pl, pt), `Config.Names` (`character`, `player`, `both`, `id`, `anonymous`), `Config.FollowUiTheme`, `Config.Theme`, `Config.Accent`, `Config.Scale`, `Config.Debug`. Niżej: pozycja, klawisz, wygaszanie, limit wiadomości i cooldown, `Config.Fallback` i `Config.NameFormat` (na przykład `'[{id}] {name}'`), komendy `/me`, `/do`, `/ooc`, `/looc` (domyślnie wyłączone), podpowiedzi komend (`Config.Suggestions`, `Config.SuggestValues`), chat_theme i ogłoszenia txAdmin. Czy OOC jest globalny czy lokalny, ustawia `scope` w `Config.Commands`: `'global'` trafia do wszystkich, `'local'` tylko do graczy w pobliżu (w promieniu `distance` metrów).
 
 ## Styl, karty i edytor
 
