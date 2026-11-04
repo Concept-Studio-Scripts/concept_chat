@@ -85,11 +85,11 @@ Config.Mode = 'fade'
 Config.ModeCommand = 'chatmode'
 Config.FadeSeconds = 9
 Config.MaxMessages = 100
+Config.CooldownMs = 600                -- per player, between two messages (checked on the server)
+Config.AuthorColor = { 0, 85, 196 }    -- name tag colour on player messages
 
 -- /clear empties the player's own chat (only on their screen, nobody else's). false = no command.
 Config.ClearCommand = 'clear'
-Config.CooldownMs = 600                -- per player, between two messages (checked on the server)
-Config.AuthorColor = { 0, 85, 196 }    -- name tag colour on player messages
 
 -- names, in more detail
 
