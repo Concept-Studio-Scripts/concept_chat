@@ -1,0 +1,6 @@
+node_modules/
+.DS_Store
+dist/
+chat_settings.json
+selftest_results.md
+selftest_results.json
