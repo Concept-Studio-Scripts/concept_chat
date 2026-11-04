@@ -1,5 +1,10 @@
 # Changelog
 
+## Unreleased
+
+- Styles for the message list: `classic`, `glass`, `depth`, `neon`, `minimal` (`Config.Style`). Players pick one with `/chatstyle`, saved per player (`Config.StyleCommand`). Exports `SetChatStyle` and `GetChatStyle`.
+- All / IC / OOC tabs above the messages while the chat is open, with counts (`Config.Tabs`). Ctrl+Tab or Tab on an empty box switches, a click too with `mouse = true`.
+
 ## 1.0.0
 
 First release. The chat that used to live in concept_ui, now its own resource.
