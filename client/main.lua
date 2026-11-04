@@ -255,8 +255,10 @@ exports('GetChatMode', function() return mode end)
 
 local pageOk = false  -- the page answered a ping since the last resolution change (WATCHDOG_MARK)
 local resync         -- set further down
+local clearStalePause -- set further down
 
 RegisterCommand('concept_chat', function()
+    if clearStalePause then clearStalePause() end
     if not active or open or IsPauseMenuActive() or next(hiddenBy) or IsNuiFocused() then
         -- never open over the pause menu, a hidden UI, or another script's NUI that has focus
         CC.Log.debug('T ignored: active=%s open=%s pause=%s hidden=%s nuiFocused=%s ready=%s pageOk=%s', tostring(active),
@@ -333,6 +335,15 @@ local function applyHidden()
     local h = next(hiddenBy) ~= nil
     if h then setOpen(false) end
     send('hidden', { hidden = h })
+end
+
+-- the pause hide can stay on when the menu closes during a video mode change: drop it if the menu is gone
+clearStalePause = function()
+    if hiddenBy.pause and not IsPauseMenuActive() then
+        hiddenBy.pause = nil
+        CC.Log.debug('the pause menu is closed, showing the chat again')
+        applyHidden()
+    end
 end
 
 --- Hide the chat for a reason of your own; it shows again once every reason is gone.
@@ -522,6 +533,7 @@ local function checkPage(reason)
     pageOk = false
     if open then setOpen(false) end
     CC.Log.debug('checking the chat page (%s)', reason)
+    clearStalePause()
     CreateThread(function()
         for try = 1, 10 do
             pingId = pingId + 1
@@ -567,7 +579,8 @@ CreateThread(function()
         local paused = IsPauseMenuActive()
         if paused ~= (hiddenBy.pause == true) then
             hiddenBy.pause = paused or nil
-            applyHidden()
+            local ok, err = pcall(applyHidden)
+            if not ok then CC.Log.error('pause check: %s', err) end
         end
         Wait(500)
     end
