@@ -37,7 +37,7 @@ html, body {
   height: 100%;
   overflow: hidden;
   background: transparent;
-  font-family: "CC Body", "Segoe UI", sans-serif;
+  font-family: "CC Body", "Segoe UI", sans-serif; --cc-ff: "CC Body", "Segoe UI", sans-serif;
   font-weight: 500;
   color: var(--cc-text);
   -webkit-font-smoothing: antialiased;
@@ -53,10 +53,11 @@ html, body {
   position: fixed;
   top: calc(var(--cc-edge) + 1vh);
   left: calc(var(--cc-edge) + 0.5vw);
-  width: min(calc(540px * var(--cc-scale)), 38vw);
+  width: min(calc(var(--cc-width, 540) * 1px * var(--cc-scale)), calc(var(--cc-width, 540) / 540 * 38vw));
   display: none;
   flex-direction: column;
   z-index: 20;
+  --cc-op: 1; /* the background setting, 0 to 1 */
 }
 #cc-chat[data-pos="middle-left"] { top: 30vh; }
 #cc-chat[data-pos="bottom-left"] { top: auto; bottom: 34vh; }
@@ -66,14 +67,21 @@ html, body {
   display: flex;
   flex-direction: column;
   gap: calc(4px * var(--cc-scale));
-  max-height: min(calc(11 * 33px * var(--cc-scale)), 32vh);
-  padding-bottom: 4px; /* room for the hard shadows */
+  max-height: min(calc(var(--cc-rows, 11) * 33px * var(--cc-scale)), calc(var(--cc-rows, 11) * 2.9vh));
+  padding-bottom: calc(4px * var(--cc-scale)); /* room for the hard shadows */
   overflow-y: hidden;
   scrollbar-width: none;
   mask-image: linear-gradient(180deg, transparent 0, #000 calc(18px * var(--cc-scale)));
 }
 #cc-chat.open .cc-log { overflow-y: auto; }
 .cc-log::-webkit-scrollbar { display: none; }
+/* while typing: a thin bar shows there is more above (SCROLL_MARK) */
+#cc-chat.open .cc-log::-webkit-scrollbar { display: block; width: calc(4px * var(--cc-scale)); }
+#cc-chat.open .cc-log::-webkit-scrollbar-thumb { background: rgba(255, 255, 255, 0.35); border-radius: 2px; }
+#cc-chat.open .cc-log::-webkit-scrollbar-track { background: transparent; }
+.cc-more { display: none; align-self: flex-start; margin: 2px 0 calc(4px * var(--cc-scale)); padding: 1px calc(8px * var(--cc-scale)); border-radius: calc(4px * var(--cc-scale));
+  background: rgba(17, 19, 27, 0.86); color: #fff; font-size: calc(12px * var(--cc-scale)); font-weight: 600; }
+#cc-chat.open .cc-more.show { display: block; }
 
 .cc-row {
   --a: var(--c);
@@ -86,7 +94,7 @@ html, body {
   min-height: calc(30px * var(--cc-scale));
   padding: calc(3px * var(--cc-scale)) calc(12px * var(--cc-scale)) calc(3px * var(--cc-scale)) calc(3px * var(--cc-scale));
   border-radius: calc(5px * var(--cc-scale));
-  background: rgba(17, 19, 27, 0.86);
+  background: rgba(17, 19, 27, calc(0.86 * var(--cc-op)));
   box-shadow: 0 calc(3px * var(--cc-scale)) 0 rgba(0, 0, 0, 0.3);
   font-size: calc(15px * var(--cc-scale));
   font-weight: 600;
@@ -100,7 +108,7 @@ html, body {
 }
 .cc-row.tpl { flex-wrap: wrap; padding: calc(3px * var(--cc-scale)) calc(12px * var(--cc-scale)) calc(3px * var(--cc-scale)) calc(3px * var(--cc-scale)); }
 /* old messages fade away while the chat is closed */
-.cc-row.old { opacity: 0; transform: translateX(-6px); }
+.cc-row.old { opacity: 0; transform: translateX(calc(-6px * var(--cc-scale))); }
 #cc-chat.open .cc-row.old,
 #cc-chat[data-mode="always"] .cc-row.old { opacity: 1; transform: none; transition-duration: 0.18s; }
 /* mode "hidden": messages only while typing */
@@ -117,7 +125,7 @@ html, body {
   border-radius: calc(3px * var(--cc-scale));
   background: rgb(var(--a));
   color: rgb(var(--a-on, var(--cc-on-accent, 255, 255, 255)));
-  font-family: "CC Head", sans-serif;
+  font-family: "CC Head", sans-serif; --cc-ff: "CC Head", sans-serif;
   font-style: italic; /* other scripts (Cyrillic, Greek...) slant the same way */
   font-size: calc(17px * var(--cc-scale));
   text-transform: uppercase;
@@ -154,13 +162,13 @@ html, body {
   border-radius: calc(3px * var(--cc-scale));
   background: rgba(var(--a, var(--cc-accent)), 0.85);
   color: rgb(var(--a-on, var(--cc-on-accent, 255, 255, 255)));
-  font-family: "CC Label", sans-serif;
+  font-family: "CC Label", sans-serif; --cc-ff: "CC Label", sans-serif;
   font-size: calc(13px * var(--cc-scale));
   letter-spacing: 0.06em;
   text-transform: uppercase;
 }
 .cc-mode[style*="--c"] { background: rgb(var(--c)); }
-.cc-print { font-family: ui-monospace, Consolas, monospace; font-size: 0.9em; white-space: pre-wrap; }
+.cc-print { font-family: ui-monospace, Consolas, monospace; --cc-ff: ui-monospace, Consolas, monospace; font-size: 0.9em; white-space: pre-wrap; }
 /* templates from older chat themes (the class names many server scripts use) */
 #cc-chat .chat-message { display: block; padding: 2px 0; }
 #cc-chat .chat-message b, #cc-chat .chat-message strong { font-weight: 700; }
@@ -184,9 +192,11 @@ html, body {
   margin-top: calc(8px * var(--cc-scale));
   padding: 0 calc(12px * var(--cc-scale)) 0 calc(5px * var(--cc-scale));
   border-radius: var(--cc-radius);
-  background: var(--cc-bg);
   box-shadow: inset 0 0 0 calc(2px * var(--cc-scale)) rgb(var(--c)), var(--cc-shadow);
+  position: relative;
 }
+/* the bar's fill sits on a layer behind it, so the background setting can thin it out whatever the theme colour */
+.cc-input::before { content: ""; position: absolute; inset: 0; z-index: -1; border-radius: inherit; background: var(--cc-bg); opacity: var(--cc-op); }
 #cc-chat.open .cc-input { display: flex; }
 .cc-mode {
   flex: none;
@@ -199,7 +209,7 @@ html, body {
   border-radius: calc(3px * var(--cc-scale));
   background: rgb(var(--c));
   color: rgb(var(--c-on, 255, 255, 255));
-  font-family: "CC Head", sans-serif;
+  font-family: "CC Head", sans-serif; --cc-ff: "CC Head", sans-serif;
   font-style: italic; /* other scripts (Cyrillic, Greek...) slant the same way */
   font-size: calc(18px * var(--cc-scale));
   line-height: calc(34px * var(--cc-scale));
@@ -218,12 +228,19 @@ html, body {
   background: transparent;
   color: var(--cc-text);
   font: 600 calc(16px * var(--cc-scale)) "CC Body", sans-serif;
-  caret-color: rgb(var(--c));
+  caret-color: var(--cc-text);
 }
+/* empty box: a thick blinking bar, so it is clear where the text goes */
+.cc-input input:placeholder-shown:focus {
+  caret-color: transparent;
+  background: linear-gradient(var(--cc-text), var(--cc-text)) left center / 2px 60% no-repeat;
+  animation: cc-blink 1s steps(1) infinite;
+}
+@keyframes cc-blink { 50% { background-size: 0 60%; } }
 .cc-input input::placeholder { color: rgba(var(--cc-ink), 0.38); }
 .cc-count {
   flex: none;
-  font-family: "CC Head", sans-serif;
+  font-family: "CC Head", sans-serif; --cc-ff: "CC Head", sans-serif;
   font-style: italic; /* other scripts (Cyrillic, Greek...) slant the same way */
   font-size: calc(15px * var(--cc-scale));
   color: var(--cc-dim);
@@ -255,7 +272,7 @@ html, body {
   gap: calc(6px * var(--cc-scale));
 }
 .cc-s-top b {
-  font-family: "CC Brand", sans-serif;
+  font-family: "CC Brand", sans-serif; --cc-ff: "CC Brand", sans-serif;
   font-weight: 700;
   font-size: calc(13px * var(--cc-scale));
   letter-spacing: 0.08em;
@@ -266,7 +283,7 @@ html, body {
   border-radius: calc(3px * var(--cc-scale));
   background: rgba(var(--cc-ink), 0.1);
   color: var(--cc-dim);
-  font-family: "CC Label", sans-serif;
+  font-family: "CC Label", sans-serif; --cc-ff: "CC Label", sans-serif;
   font-size: calc(13px * var(--cc-scale));
   line-height: calc(20px * var(--cc-scale));
   text-transform: uppercase;
@@ -296,6 +313,94 @@ html, body {
 .cc-o.on { background: rgb(var(--c)); box-shadow: none; color: rgb(var(--cc-on-accent, 255, 255, 255)); }
 .cc-o i { margin-left: 0.45em; font-style: normal; color: var(--cc-dim); }
 .cc-o.on i { color: rgba(255, 255, 255, 0.8); }
+
+/* tabs (Config.Tabs): a bar above the messages while the chat is open */
+.cc-head { display: none; align-items: center; gap: calc(4px * var(--cc-scale)); align-self: flex-start;
+  margin-bottom: calc(6px * var(--cc-scale)); padding: calc(4px * var(--cc-scale));
+  border-radius: calc(6px * var(--cc-scale)); background: rgba(17, 19, 27, calc(0.9 * var(--cc-op))); box-shadow: 0 calc(3px * var(--cc-scale)) 0 rgba(0, 0, 0, 0.3); }
+#cc-chat.tabs.open .cc-head { display: flex; }
+.cc-tab { display: flex; align-items: center; gap: calc(6px * var(--cc-scale)); padding: 0 calc(10px * var(--cc-scale));
+  border-radius: calc(4px * var(--cc-scale)); color: rgba(255, 255, 255, 0.6); cursor: pointer;
+  font-family: "CC Label", sans-serif; --cc-ff: "CC Label", sans-serif; font-size: calc(14px * var(--cc-scale));
+  line-height: calc(24px * var(--cc-scale)); letter-spacing: 0.06em; text-transform: uppercase; }
+.cc-tab i { font-style: normal; font-size: 0.85em; opacity: 0.6; }
+.cc-tab.on { background: rgb(var(--c)); color: rgb(var(--c-on)); }
+.cc-tab.on i { opacity: 0.8; }
+#cc-chat[data-tab="ic"] .cc-row[data-ch="ooc"],
+#cc-chat[data-tab="ooc"] .cc-row[data-ch="ic"] { display: none; }
+
+/* styles (Config.Style, /chatstyle). classic is the look above. */
+.cc-box { position: relative; }
+
+/* glass: a frosted panel with a border that fades out at the top. The blur costs a few frames on weak PCs. */
+#cc-chat[data-style="glass"] .cc-box { padding: calc(6px * var(--cc-scale)); border-radius: calc(10px * var(--cc-scale));
+  background: rgba(255, 255, 255, calc(0.06 * var(--cc-op))); backdrop-filter: blur(10px); }
+#cc-chat[data-style="glass"] .cc-box::after { content: ""; position: absolute; inset: 0; border-radius: inherit; padding: 1px; pointer-events: none;
+  background: linear-gradient(rgba(255, 255, 255, 0), rgba(255, 255, 255, 0.3));
+  -webkit-mask: linear-gradient(#000 0 0) content-box, linear-gradient(#000 0 0); -webkit-mask-composite: xor; }
+#cc-chat[data-style="glass"] .cc-log { mask-image: linear-gradient(180deg, transparent 0, #000 calc(28px * var(--cc-scale))); }
+#cc-chat[data-style="glass"] .cc-row { background: rgba(17, 19, 27, calc(0.55 * var(--cc-op))); box-shadow: none; }
+#cc-chat[data-style="glass"] .cc-head { background: rgba(255, 255, 255, calc(0.08 * var(--cc-op))); backdrop-filter: blur(10px); box-shadow: inset 0 0 0 1px rgba(255, 255, 255, 0.12); }
+/* a closed chat in fade mode shows no empty panel */
+#cc-chat[data-style="glass"]:not(.open):not([data-mode="always"]) .cc-box { background: none; backdrop-filter: none; }
+#cc-chat[data-style="glass"]:not(.open):not([data-mode="always"]) .cc-box::after { display: none; }
+
+/* depth: the oldest rows on screen are a bit smaller, dimmer and softer (d1 to d4 come from chat.js) */
+#cc-chat[data-style="depth"] .cc-log { mask-image: none; }
+#cc-chat[data-style="depth"] .cc-row { transform-origin: left center; transition: opacity 0.6s ease, transform 0.6s ease, scale 0.25s ease, filter 0.25s ease; }
+#cc-chat[data-style="depth"] .cc-row.d1 { scale: 0.84; filter: blur(1.2px) opacity(0.5); }
+#cc-chat[data-style="depth"] .cc-row.d2 { scale: 0.88; filter: blur(0.8px) opacity(0.65); }
+#cc-chat[data-style="depth"] .cc-row.d3 { scale: 0.92; filter: blur(0.4px) opacity(0.8); }
+#cc-chat[data-style="depth"] .cc-row.d4 { scale: 0.96; filter: opacity(0.9); }
+
+/* neon: one dark panel, a glowing line in the main colour on top, old rows fade into the panel */
+#cc-chat[data-style="neon"] .cc-box { padding: calc(10px * var(--cc-scale)) calc(6px * var(--cc-scale)) calc(6px * var(--cc-scale));
+  border-radius: calc(8px * var(--cc-scale)); background: rgba(12, 14, 19, calc(0.82 * var(--cc-op))); overflow: hidden; }
+#cc-chat[data-style="neon"] .cc-box::before { content: ""; position: absolute; z-index: 2; top: 0; left: calc(6px * var(--cc-scale)); right: 30%;
+  height: calc(2px * var(--cc-scale)); border-radius: 2px;
+  background: linear-gradient(90deg, rgba(var(--cc-accent), 0), rgb(var(--cc-accent)) 30%, rgba(var(--cc-accent), 0));
+  box-shadow: 0 0 calc(10px * var(--cc-scale)) calc(2px * var(--cc-scale)) rgba(var(--cc-accent), 0.55); filter: brightness(1.7); }
+#cc-chat[data-style="neon"] .cc-box::after { content: ""; position: absolute; z-index: 1; inset: 0 0 auto; height: calc(46px * var(--cc-scale));
+  background: linear-gradient(rgba(12, 14, 19, var(--cc-op)) 15%, rgba(12, 14, 19, 0)); pointer-events: none; }
+#cc-chat[data-style="neon"] .cc-log { mask-image: none; }
+#cc-chat[data-style="neon"] .cc-row { background: rgba(255, 255, 255, calc(0.04 * var(--cc-op))); box-shadow: none; }
+#cc-chat[data-style="neon"] .cc-row.system { box-shadow: inset calc(3px * var(--cc-scale)) 0 0 rgb(var(--a)); }
+#cc-chat[data-style="neon"] .cc-head { background: rgba(12, 14, 19, calc(0.82 * var(--cc-op))); box-shadow: inset 0 calc(-2px * var(--cc-scale)) 0 rgba(var(--cc-accent), 0.7); }
+#cc-chat[data-style="neon"]:not(.open):not([data-mode="always"]) .cc-box { background: none; }
+#cc-chat[data-style="neon"]:not(.open):not([data-mode="always"]) .cc-box::before,
+#cc-chat[data-style="neon"]:not(.open):not([data-mode="always"]) .cc-box::after { display: none; }
+
+/* minimal: no boxes, the name in its colour, a dotted line where older messages go */
+#cc-chat[data-style="minimal"] .cc-box { padding-top: calc(8px * var(--cc-scale)); }
+#cc-chat[data-style="minimal"] .cc-box::before { content: ""; position: absolute; z-index: 2; top: 0; left: 0; right: 0; height: calc(3px * var(--cc-scale));
+  background: radial-gradient(circle, rgba(255, 255, 255, 0.55) 1.2px, transparent 1.6px) 0 0 / calc(8px * var(--cc-scale)) 100%;
+  -webkit-mask-image: linear-gradient(90deg, #000 40%, transparent); }
+#cc-chat[data-style="minimal"] .cc-log { gap: calc(1px * var(--cc-scale)); mask-image: none; }
+#cc-chat[data-style="minimal"] .cc-row { min-height: 0; padding: calc(2px * var(--cc-scale)) 0; background: none; box-shadow: none; text-shadow: var(--cc-text-shadow); }
+#cc-chat[data-style="minimal"] .cc-row.system { padding-left: calc(10px * var(--cc-scale)); box-shadow: inset calc(2px * var(--cc-scale)) 0 0 rgb(var(--a)); }
+#cc-chat[data-style="minimal"] .cc-author { padding: 0 0 0 calc(7px * var(--cc-scale)); background: none; clip-path: none; border-radius: 0;
+  box-shadow: inset calc(3px * var(--cc-scale)) 0 0 rgb(var(--a)); color: #fff; text-shadow: var(--cc-text-shadow); }
+#cc-chat[data-style="minimal"] .cc-head { background: none; box-shadow: none; padding: 0; }
+#cc-chat[data-style="minimal"] .cc-tab { text-shadow: var(--cc-text-shadow); }
+#cc-chat[data-style="minimal"] .cc-tab.on { background: none; color: #fff; box-shadow: inset 0 calc(-2px * var(--cc-scale)) 0 rgb(var(--c)); border-radius: 0; text-shadow: var(--cc-text-shadow); }
+#cc-chat[data-style="minimal"]:not(.open):not([data-mode="always"]) .cc-box::before { display: none; }
+
+/* input bar designs (Config.Input, /editchat). classic is the .cc-input look above. */
+
+/* slim: no box, a thin line in the main colour under the text, a small tag */
+#cc-chat[data-input="slim"] .cc-input { height: calc(36px * var(--cc-scale)); padding-left: 0; gap: calc(8px * var(--cc-scale)); border-radius: 0;
+  box-shadow: inset 0 calc(-2px * var(--cc-scale)) 0 rgb(var(--c)); }
+#cc-chat[data-input="slim"] .cc-input::before { background: linear-gradient(90deg, rgba(10, 12, 16, 0.7), rgba(10, 12, 16, 0.35) 70%, rgba(10, 12, 16, 0)); }
+#cc-chat[data-input="slim"] .cc-mode { min-width: 0; padding: 0 calc(9px * var(--cc-scale)) 0 calc(6px * var(--cc-scale)); font-size: calc(14px * var(--cc-scale));
+  line-height: calc(22px * var(--cc-scale)); clip-path: polygon(0 0, 100% 0, calc(100% - 5px * var(--cc-scale)) 100%, 0 100%); }
+#cc-chat[data-input="slim"] .cc-input input { font-size: calc(15px * var(--cc-scale)); text-shadow: var(--cc-text-shadow); }
+
+/* pill: a round bar, the tag a round chip, a soft glow in the main colour (a plain shadow, no blur filter) */
+#cc-chat[data-input="pill"] .cc-input { height: calc(42px * var(--cc-scale)); padding: 0 calc(16px * var(--cc-scale)) 0 calc(5px * var(--cc-scale));
+  border-radius: calc(21px * var(--cc-scale));
+  box-shadow: inset 0 0 0 1px rgba(var(--c), 0.65), 0 0 calc(14px * var(--cc-scale)) rgba(var(--c), 0.35), 0 calc(4px * var(--cc-scale)) calc(12px * var(--cc-scale)) rgba(0, 0, 0, 0.3); }
+#cc-chat[data-input="pill"] .cc-mode { padding: 0 calc(12px * var(--cc-scale)); border-radius: calc(16px * var(--cc-scale)); clip-path: none;
+  font-size: calc(16px * var(--cc-scale)); line-height: calc(32px * var(--cc-scale)); }
 
 /* midnight: black panels, thin outlines in the main colour, square corners */
 :root[data-theme="midnight"] {
@@ -329,3 +434,17 @@ html, body {
 
 /* Arabic or Hebrew lines pick their own direction, LTR stays as it was */
 .cc-row, .cc-author, .cc-text, .cc-tag, .cc-s, .cc-input input { unicode-bidi: plaintext; }
+
+/* Other resources' chat_theme stylesheets (e.g. qbx_chat_theme: "* { font-family: var(--font-family) !important }")
+   get loaded into this page. Keep our fonts: every element uses the --cc-ff of its nearest styled ancestor. */
+:root body, :root body * { font-family: var(--cc-ff, "CC Body", "Segoe UI", sans-serif) !important; }
+
+/* no rows yet (fresh start, after a restart or /clear): the closed chat draws no panel or line in any style */
+/* background 0: no panel, blur or shadow in any style, only the text, the tags and the accent line */
+#cc-chat.bare .cc-box, #cc-chat.bare .cc-head { backdrop-filter: none; }
+#cc-chat.bare .cc-row, #cc-chat.bare .cc-input { box-shadow: none; }
+#cc-chat.bare .cc-box::after { display: none; }
+#cc-chat.bare .cc-input { box-shadow: inset 0 calc(-2px * var(--cc-scale)) 0 rgb(var(--c)); }
+#cc-chat.empty:not(.open) .cc-box { padding: 0; background: none; backdrop-filter: none; }
+#cc-chat.empty:not(.open) .cc-box::before,
+#cc-chat.empty:not(.open) .cc-box::after { display: none; }

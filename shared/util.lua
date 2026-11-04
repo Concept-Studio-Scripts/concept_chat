@@ -3,6 +3,7 @@
 CC = CC or {}
 
 CC.MODES = { fade = true, always = true, hidden = true }
+CC.STYLES = { classic = true, glass = true, depth = true, neon = true, minimal = true }
 CC.POSITIONS = { ['top-left'] = true, ['middle-left'] = true, ['bottom-left'] = true }
 
 -- Cut a string to at most max characters (not bytes), never inside a UTF-8 sequence.

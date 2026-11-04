@@ -101,19 +101,33 @@ AddEventHandler('onClientResourceStart', function(res)
     if res == 'concept_bridge' then valuesSent = false end
 end)
 
+-- the settings in use (see settings below); clickable tabs need the cursor
+local current = CC.DefaultSettings(Config)
+local function tabsMouse() return current.tabs and current.tabsMouse end
+
 local function setOpen(v)
     if v == open then return end
     open = v
     if v then sendValues() end
-    SetNuiFocus(v, false)
+    SetNuiFocus(v, v and tabsMouse())
     send(v and 'open' or 'close')
     if not v then return end
     -- after Alt-Tab the game can come back without the page's keyboard focus: take it again while the chat is open
+    -- the page has no cursor, so the mouse wheel is read here and sent on (SCROLL_MARK)
+    CreateThread(function()
+        while open do
+            Wait(0)
+            DisableControlAction(0, 14, true)
+            DisableControlAction(0, 15, true)
+            if IsDisabledControlJustPressed(0, 15) then send('scroll', { dir = -1 }) end
+            if IsDisabledControlJustPressed(0, 14) then send('scroll', { dir = 1 }) end
+        end
+    end)
     CreateThread(function()
         while open do
             Wait(250)
             if open and not IsNuiFocused() then
-                SetNuiFocus(true, false)
+                SetNuiFocus(true, tabsMouse())
                 send('refocus')
             end
         end
@@ -171,48 +185,119 @@ RegisterNetEvent('chat:removeMode', function(name)
     send('removeMode', { name = name })
 end)
 
--- the default chat's old print event
-AddEventHandler('__cfx_internal:serverPrint', function(text)
-    if type(text) == 'string' and text ~= '' then addMessage({ args = { text }, templateId = 'print' }) end
+-- server output for this player (e.g. a server command run from the chat). It comes over the network,
+-- so it has to be registered as a net event, and like the default chat it goes to the F8 console
+RegisterNetEvent('__cfx_internal:serverPrint', function(text)
+    if type(text) == 'string' and text ~= '' then print(text) end
 end)
 
--- mode: fade / always / hidden, saved per player
+-- settings: config.lua, then the server's defaults (/editchat, chat_settings.json), then the player's own
+-- (/editchat, /chatmode, /chatstyle, kept on their PC with KVP), then what a script set until the player rejoins
 
-local MODE_KVP = 'concept_chat:mode'
-local mode = nil
+local SETTINGS_KVP = 'concept_chat:settings'
+local serverSettings = nil
+local playerSettings = nil
+local scriptSettings = {}
 
-local function applyMode()
-    send('mode', { mode = mode })
+do
+    local ok, t = pcall(json.decode, GetResourceKvpString(SETTINGS_KVP) or '')
+    if ok and type(t) == 'table' then playerSettings = CC.CleanSettings(t) end
+    -- older versions kept only these two
+    local m, s = GetResourceKvpString('concept_chat:mode'), GetResourceKvpString('concept_chat:style')
+    if not playerSettings and (CC.MODES[m] or CC.STYLES[s]) then playerSettings = CC.CleanSettings({ mode = m, style = s }) end
 end
+
+local function serverLook()
+    return CC.MergeSettings(CC.DefaultSettings(Config), serverSettings)
+end
+
+local function mine()
+    return Config.PlayerSettings ~= false and playerSettings or nil
+end
+
+local function effective()
+    return CC.MergeSettings(serverLook(), mine(), scriptSettings)
+end
+
+-- concept_hud moves the chat out of its way, unless the server or the player picked a place in /editchat
+local function position()
+    local picked = (mine() and mine().position) or (serverSettings and serverSettings.position)
+    if not picked and Config.HudPosition and GetResourceState('concept_hud') == 'started' then
+        return CC.POSITIONS[Config.HudPosition] and Config.HudPosition or 'top-left'
+    end
+    return current.position
+end
+
+local function applySettings()
+    current = effective()
+    send('settings', { settings = current, position = position() })
+end
+
+local function setPlayerSettings(s)
+    playerSettings = type(s) == 'table' and next(s) and CC.CleanSettings(s) or nil
+    if playerSettings then
+        SetResourceKvp(SETTINGS_KVP, json.encode(playerSettings))
+    else
+        DeleteResourceKvp(SETTINGS_KVP)
+    end
+    applySettings()
+end
+
+-- one value for this player; save = remember it, otherwise it lasts until they rejoin
+local function setOne(key, value, save)
+    if save and Config.PlayerSettings ~= false then
+        scriptSettings[key] = nil
+        local s = CC.MergeSettings(playerSettings)
+        s[key] = value
+        return setPlayerSettings(s)
+    end
+    scriptSettings[key] = value
+    applySettings()
+end
+
+RegisterNetEvent('concept_chat:settings', function(s)
+    serverSettings = type(s) == 'table' and CC.CleanSettings(s) or nil
+    applySettings()
+end)
 
 ---@param m 'fade'|'always'|'hidden'
 ---@param save boolean|nil remember it for this player
 local function setMode(m, save)
     if not CC.MODES[m] then return false end
-    mode = m
-    if save then SetResourceKvp(MODE_KVP, m) end
-    applyMode()
+    setOne('mode', m, save)
     return true
 end
 
-do
-    local saved = GetResourceKvpString(MODE_KVP)
-    mode = CC.MODES[saved] and saved or (CC.MODES[Config.Mode] and Config.Mode or 'fade')
+local function setStyle(s, save)
+    if not CC.STYLES[s] then return false end
+    setOne('style', s, save)
+    return true
+end
+
+local function nextOf(order, now)
+    for i, v in ipairs(order) do
+        if v == now then return order[i % #order + 1] end
+    end
+    return order[1]
 end
 
 if Config.ModeCommand then
-    local order = { 'fade', 'always', 'hidden' }
     RegisterCommand(Config.ModeCommand, function(_, args)
         local wanted = args[1] and args[1]:lower()
-        if not CC.MODES[wanted] then
-            -- no argument: go to the next mode
-            for i, m in ipairs(order) do
-                if m == mode then wanted = order[i % #order + 1] break end
-            end
-        end
+        if not CC.MODES[wanted] then wanted = nextOf({ 'fade', 'always', 'hidden' }, current.mode) end
         setMode(wanted, true)
         local labels = CC.Text.modes or {}
         addMessage({ args = { '^5' .. (labels[wanted] or wanted) } })
+    end, false)
+end
+
+-- /chatstyle: a shortcut, the same style /editchat sets
+if Config.StyleCommand then
+    RegisterCommand(Config.StyleCommand, function(_, args)
+        local wanted = args[1] and args[1]:lower()
+        if not CC.STYLES[wanted] then wanted = nextOf({ 'classic', 'glass', 'depth', 'neon', 'minimal' }, current.style) end
+        setStyle(wanted, true)
+        addMessage({ args = { '^5' .. (CC.Text.style or 'Chat style: %s'):format(wanted) } })
     end, false)
 end
 
@@ -230,14 +315,30 @@ exports('IsChatOpen', function() return open end)
 exports('CloseChat', function() setOpen(false) end)
 --- Change the chat mode for this player: 'fade', 'always' or 'hidden'. save = remember it.
 exports('SetChatMode', function(m, save) return setMode(m, save) end)
-exports('GetChatMode', function() return mode end)
+exports('GetChatMode', function() return current.mode end)
+--- Change the chat style for this player: classic, glass, depth, neon or minimal. save = remember it.
+exports('SetChatStyle', function(s, save) return setStyle(s, save) end)
+exports('GetChatStyle', function() return current.style end)
 
 -- Open with T (players can rebind it under Settings > Key Bindings > FiveM) --
 
+local pageOk = false  -- the page answered a ping since the last resolution change (WATCHDOG_MARK)
+local resync         -- set further down
+local clearStalePause -- set further down
+
 RegisterCommand('concept_chat', function()
-    if not active or open then return end
-    -- never open over the pause menu, a hidden UI, or another script's NUI that has focus
-    if IsPauseMenuActive() or next(hiddenBy) or IsNuiFocused() then return end
+    if clearStalePause then clearStalePause() end
+    if not active or open or IsPauseMenuActive() or next(hiddenBy) or IsNuiFocused() then
+        -- never open over the pause menu, a hidden UI, or another script's NUI that has focus
+        CC.Log.debug('T ignored: active=%s open=%s pause=%s hidden=%s nuiFocused=%s ready=%s pageOk=%s', tostring(active),
+            tostring(open), tostring(IsPauseMenuActive()), tostring(next(hiddenBy)), tostring(IsNuiFocused()), tostring(nuiReady), tostring(pageOk))
+        return
+    end
+    if not pageOk and resync then
+        -- the page may have been rebuilt (resolution change): give it everything before it opens
+        CC.Log.debug('T: page not confirmed, sending the state first')
+        resync()
+    end
     setOpen(true)
 end, false)
 RegisterKeyMapping('concept_chat', CC.Text.openKey or 'Open chat', 'keyboard', Config.Key or 't')
@@ -305,6 +406,15 @@ local function applyHidden()
     send('hidden', { hidden = h })
 end
 
+-- the pause hide can stay on when the menu closes during a video mode change: drop it if the menu is gone
+clearStalePause = function()
+    if hiddenBy.pause and not IsPauseMenuActive() then
+        hiddenBy.pause = nil
+        CC.Log.debug('the pause menu is closed, showing the chat again')
+        applyHidden()
+    end
+end
+
 --- Hide the chat for a reason of your own; it shows again once every reason is gone.
 exports('SetHidden', function(hide, reason)
     reason = tostring(reason or GetInvokingResource() or 'script')
@@ -317,13 +427,15 @@ AddEventHandler('concept_ui:hiddenChanged', function(isHidden)
     applyHidden()
 end)
 
--- position, and concept_hud
+-- a script that hid the chat and then stopped (or restarted) would leave it hidden for good
+AddEventHandler('onClientResourceStop', function(res)
+    if hiddenBy[res] then
+        hiddenBy[res] = nil
+        applyHidden()
+    end
+end)
 
-local function position()
-    local hud = Config.HudPosition and GetResourceState('concept_hud') == 'started'
-    local p = hud and Config.HudPosition or Config.Position
-    return CC.POSITIONS[p] and p or 'top-left'
-end
+-- concept_hud starting or stopping can move the chat (see position above)
 
 AddEventHandler('onClientResourceStart', function(res)
     if res == 'concept_hud' then send('position', { position = position() }) end
@@ -422,12 +534,104 @@ RegisterNetEvent('concept_chat:demoNames', function(list)
     end
 end)
 
+-- everything the page needs to show the chat; sent again when the page reloads
+local function sendState()
+    send('config', {
+        position = position(),
+        fadeMs = (Config.FadeSeconds or 9) * 1000,
+        maxMessages = Config.MaxMessages or 100,
+        text = CC.Text,
+        tabs = type(Config.Tabs) == 'table' and {
+            enabled = Config.Tabs.enabled == true,
+            ooc = Config.Tabs.ooc,
+            modes = Config.Tabs.modes,
+        } or nil,
+    })
+    pullUiTheme()
+    send('enabled', { enabled = true })
+    applySettings()
+    loadThemes()
+    -- like the default chat: the server answers with the modes and commands this player may use
+    TriggerServerEvent('chat:init')
+    refreshClientCommands()
+end
+
 RegisterNUICallback('ready', function(_, cb)
     cb({})
-    if nuiReady then return end
+    if nuiReady then
+        -- the page loaded again (a resolution or window change can reload it): it starts empty and hidden
+        if open then
+            open = false
+            SetNuiFocus(false, false)
+        end
+        valuesSent = false
+        if CC.Client.onPageReload then CC.Client.onPageReload() end
+        if active then
+            sendState()
+            applyHidden()
+        end
+        return
+    end
     nuiReady = true
     for i = 1, #queue do SendNUIMessage(queue[i]) end
     queue = {}
+end)
+
+-- Watchdog: after a resolution change the page can come back empty, or miss what was sent while the
+-- game rebuilt its screen. The page answers 'ping'; until it does, the state is sent again.
+local pingId = 0
+
+RegisterNUICallback('pong', function(data, cb)
+    cb({})
+    if type(data) == 'table' and data.id == pingId then
+        if not pageOk then CC.Log.debug('page answered ping %d', pingId) end
+        pageOk = true
+    end
+end)
+
+resync = function()
+    nuiReady = true
+    for i = 1, #queue do SendNUIMessage(queue[i]) end
+    queue = {}
+    valuesSent = false
+    sendState()
+    applyHidden()
+end
+
+local function checkPage(reason)
+    pageOk = false
+    if open then setOpen(false) end
+    CC.Log.debug('checking the chat page (%s)', reason)
+    clearStalePause()
+    CreateThread(function()
+        for try = 1, 10 do
+            pingId = pingId + 1
+            send('ping', { id = pingId })
+            Wait(500)
+            if pageOk then return end
+            CC.Log.debug('no answer from the page (try %d), sending the state again', try)
+            resync()
+            if try == 6 then send('reset') end -- last resort: the page reloads and says ready again
+        end
+        CC.Log.warn('the chat page does not answer; try restart chat or reconnect')
+    end)
+end
+
+CreateThread(function()
+    while not active do Wait(500) end
+    Wait(2000)
+    if not pageOk then checkPage('start') end
+    local w, h = GetActiveScreenResolution()
+    while true do
+        Wait(1000)
+        local nw, nh = GetActiveScreenResolution()
+        if nw ~= w or nh ~= h then
+            CC.Log.debug('resolution changed %dx%d -> %dx%d', w, h, nw, nh)
+            w, h = nw, nh
+            Wait(1000) -- let the game finish the video mode change
+            checkPage('resolution')
+        end
+    end
 end)
 
 CreateThread(function()
@@ -437,26 +641,16 @@ CreateThread(function()
         return
     end
     active = true
-    send('config', {
-        position = position(),
-        fadeMs = (Config.FadeSeconds or 9) * 1000,
-        maxMessages = Config.MaxMessages or 100,
-        text = CC.Text,
-    })
-    pullUiTheme()
-    send('enabled', { enabled = true })
-    applyMode()
-    loadThemes()
-    -- like the default chat: the server answers with the modes and commands this player may use
-    TriggerServerEvent('chat:init')
-    refreshClientCommands()
+    sendState()
+    TriggerServerEvent('concept_chat:settingsRequest')
 
     -- the pause menu hides the chat; checked twice a second, nothing runs per frame
     while true do
         local paused = IsPauseMenuActive()
         if paused ~= (hiddenBy.pause == true) then
             hiddenBy.pause = paused or nil
-            applyHidden()
+            local ok, err = pcall(applyHidden)
+            if not ok then CC.Log.error('pause check: %s', err) end
         end
         Wait(500)
     end
@@ -469,8 +663,14 @@ CC.Client = {
     setOpen = setOpen,
     isOpen = function() return open end,
     isActive = function() return active end,
-    getMode = function() return mode end,
+    getMode = function() return current.mode end,
     setMode = setMode,
+    effective = effective,
+    serverLook = serverLook,
+    defaults = function() return CC.DefaultSettings(Config) end,
+    getPlayerSettings = function() return playerSettings end,
+    setPlayerSettings = setPlayerSettings,
+    applySettings = applySettings,
     applyTheme = applyTheme,
     pullUiTheme = pullUiTheme,
 }

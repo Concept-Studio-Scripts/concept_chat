@@ -20,6 +20,45 @@ Config.Theme = 'default'               -- default | midnight | light
 Config.Accent = '#0055c4'
 Config.Scale = 1.0
 
+-- How the message list looks, on top of the theme above:
+--   classic  the rows as they always were, the oldest fades out at the top
+--   glass    a frosted glass panel behind the rows (blur: costs a few frames on weak PCs)
+--   depth    older rows on top get smaller and softer
+--   neon     one dark panel with a glowing line in the main colour
+--   minimal  no boxes, a coloured line next to each name, a dotted top edge
+Config.Style = 'classic'
+-- A quick way for players to switch their own style (saved per player, like /editchat). false = no command.
+Config.StyleCommand = 'chatstyle'
+
+-- The box you type in:
+--   classic  the slanted mode tag in a framed bar, the look it always had
+--   slim     no box, a thin line under the text and a small tag
+--   pill     a round bar with a soft glow in the main colour
+Config.Input = 'classic'
+-- How strong the styles' backgrounds are, 0 to 100 percent (0 = no panel at all). 100 = as designed (neon's dark panel, glass,
+-- the row boxes, the input bar). Lower lets more of the game show through.
+Config.Opacity = 100
+
+-- /editchat: a panel to set the style, tabs, place, size, fade, rows and width, with the chat as the preview.
+-- Players save it for themselves. Admins (this ACE, or everyone with Config.Debug on) can also save it for
+-- everyone: it goes to chat_settings.json in this folder. `editchat reset` in the server console clears that.
+--   add_ace group.admin concept_chat.edit allow
+Config.EditCommand = 'editchat'   -- false = no editor
+Config.EditPermission = 'concept_chat.edit'
+-- false = players can't keep their own settings (editor, /chatmode, /chatstyle); only the server's count
+Config.PlayerSettings = true
+
+-- Tabs above the messages while the chat is open: All, IC and OOC.
+-- Switch with a click (only with mouse = true), Ctrl+Tab, or Tab while the box is empty.
+-- A message counts as OOC when its name or its text starts with one of the words in ooc
+-- (colour codes are ignored), or when it was sent in one of the chat modes in modes. Everything else is IC.
+Config.Tabs = {
+    enabled = true,
+    mouse = false,                     -- true shows the cursor while the chat is open, so tabs can be clicked
+    ooc = { 'OOC', 'LOOC', '((' },
+    modes = {},                        -- e.g. { 'ooc' } for a registerMode('ooc', ...) from another script
+}
+
 -- Extra console lines. Leave off on a live server.
 Config.Debug = false
 

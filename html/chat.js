@@ -3,6 +3,7 @@
 (() => {
   const C = CCCore;
   const cfg = { fadeMs: 9000, maxMessages: 100, text: { placeholder: "Say something or type / for commands", say: "SAY", command: "CMD" } };
+  const STYLES = ["classic", "glass", "depth", "neon", "minimal"];
   const inGame = typeof GetParentResourceName === "function";
   const SPRING = "cubic-bezier(.16, 1.3, .32, 1)";
   const post = (name, data) =>
@@ -19,20 +20,40 @@
   const root = el("div");
   root.id = "cc-chat";
   root.innerHTML =
-    '<div class="cc-log"></div>' +
+    '<div class="cc-head"></div><div class="cc-box"><div class="cc-log"></div></div><div class="cc-more"></div>' + // SCROLL_MARK
     '<div class="cc-input"><span class="cc-mode"></span><input type="text" dir="auto" spellcheck="false" autocomplete="off"/>' +
     '<span class="cc-count"></span></div><div class="cc-sugg"></div>';
   document.body.appendChild(root);
+  root.dataset.style = "classic";
+  root.dataset.input = "classic";
+  root.dataset.tab = "all";
   const log = root.querySelector(".cc-log");
+  root.classList.add("empty"); // countTabs keeps this in step with the log
   const bar = root.querySelector(".cc-input");
   const input = bar.querySelector("input");
   const mode = bar.querySelector(".cc-mode");
   const count = bar.querySelector(".cc-count");
   const sugg = root.querySelector(".cc-sugg");
+  const more = root.querySelector(".cc-more");
+  const head = root.querySelector(".cc-head");
+  const atBottom = () => log.scrollTop + log.clientHeight >= log.scrollHeight - 8;
+  function toBottom() {
+    log.scrollTop = log.scrollHeight;
+    more.classList.remove("show");
+  }
+  function scrollLog(px) {
+    log.scrollTop += px;
+    if (atBottom()) more.classList.remove("show");
+  }
+  log.addEventListener("scroll", () => {
+    if (atBottom()) more.classList.remove("show");
+    queueDepth();
+  });
 
   const suggestions = new Map(); // name -> { name, help, params }
   // the default chat's built-in templates; "default" is the plain row, used when a hook wraps a message
   const BUILTIN_DEFAULT = '<span class="cc-author"><span class="cc-name">{0}</span></span><span class="cc-text">{1}</span>';
+  const BUILTIN = { default: 1, defaultAlt: 1, print: 1 };
   const templates = { default: BUILTIN_DEFAULT, defaultAlt: '<span class="cc-text">{0}</span>', print: '<span class="cc-print">{0}</span>' };
   // chat modes (the default chat's registerMode); Tab switches, "_global" is everyone
   const modes = [{ name: "_global", displayName: "", color: null }];
@@ -96,6 +117,7 @@
       }
     }
 
+    row.dataset.ch = channelOf(msg, args);
     incoming.push(row);
     if (!flushQueued) {
       flushQueued = true;
@@ -120,7 +142,7 @@
     flushQueued = false;
     if (!incoming.length) return;
     const rows = incoming.splice(0, incoming.length);
-    const stick = log.scrollTop + log.clientHeight >= log.scrollHeight - 8;
+    const stick = atBottom();
     // a flood only keeps the last maxMessages rows: the ones before never touch the page
     const keep = rows.slice(-cfg.maxMessages);
     const frag = document.createDocumentFragment();
@@ -131,7 +153,11 @@
       clearTimeout(log.firstChild._fade);
       log.firstChild.remove();
     }
-    if (stick || !open) log.scrollTop = log.scrollHeight;
+    if (stick || !open) toBottom();
+    else {
+      more.textContent = "\u2193 new messages";
+      more.classList.add("show");
+    }
     const now = keep.slice(-FADE_ROWS);
     for (const row of now) {
       row.animate([{ opacity: 0, transform: "translateX(-16px)" }, { opacity: 1, transform: "none" }], {
@@ -140,6 +166,92 @@
       });
     }
     for (const row of keep) row._fade = setTimeout(() => row.classList.add("old"), cfg.fadeMs);
+    countTabs();
+    queueDepth();
+  }
+
+  // tabs (Config.Tabs): every row is "ic" or "ooc", the tab hides the other kind with CSS
+
+  const TABS = ["all", "ic", "ooc"];
+  const tabs = { enabled: false, ooc: ["OOC", "LOOC", "(("], modes: [], current: "all", list: TABS };
+
+  function channelOf(msg, args) {
+    if (msg.mode && tabs.modes.includes(msg.mode)) return "ooc";
+    const first = String(args[0] || "").replace(/\^[0-9*_~r]/g, "").trim().toUpperCase();
+    const text = String(args[1] || "").trim().toUpperCase();
+    for (const word of tabs.ooc) {
+      const w = String(word).toUpperCase();
+      if (w && (first.startsWith(w) || text.startsWith(w))) return "ooc";
+    }
+    return "ic";
+  }
+
+  function setTab(name) {
+    tabs.current = tabs.list.includes(name) ? name : tabs.list[0];
+    root.dataset.tab = tabs.enabled ? tabs.current : "all";
+    for (const b of head.children) b.classList.toggle("on", b.dataset.tab === tabs.current);
+    toBottom();
+    queueDepth();
+  }
+
+  function nextTab(back) {
+    const list = tabs.list;
+    const i = list.indexOf(tabs.current);
+    setTab(list[(i + (back ? list.length - 1 : 1)) % list.length]);
+  }
+
+  function buildTabs() {
+    head.textContent = "";
+    root.classList.toggle("tabs", tabs.enabled);
+    for (const name of tabs.list) {
+      const b = el("span", "cc-tab", (cfg.text.tabs && cfg.text.tabs[name]) || name.toUpperCase());
+      b.dataset.tab = name;
+      b.appendChild(el("i"));
+      b.addEventListener("mousedown", (e) => {
+        e.preventDefault();
+        setTab(name);
+      });
+      head.appendChild(b);
+    }
+    setTab(tabs.current);
+    countTabs();
+  }
+
+  function countTabs() {
+    root.classList.toggle("empty", !log.children.length); // a styled panel with no rows is not drawn
+    if (!tabs.enabled) return;
+    let ooc = 0;
+    for (const row of log.children) if (row.dataset.ch === "ooc") ooc++;
+    const n = { all: log.children.length, ic: log.children.length - ooc, ooc };
+    for (const b of head.children) b.lastChild.textContent = n[b.dataset.tab];
+  }
+
+  // style "depth": the top rows of what is on screen get d1 (smallest) to d4, once per frame at most
+
+  let depthQueued = false;
+  function queueDepth() {
+    if (depthQueued || root.dataset.style !== "depth") return;
+    depthQueued = true;
+    requestAnimationFrame(depth);
+  }
+
+  function depth() {
+    depthQueued = false;
+    for (const row of log.querySelectorAll(".d1, .d2, .d3, .d4")) row.classList.remove("d1", "d2", "d3", "d4");
+    if (root.dataset.style !== "depth" || log.scrollHeight <= log.clientHeight + 4) return;
+    const top = log.scrollTop;
+    let n = 0;
+    for (const row of log.children) {
+      if (n > 3) break;
+      if (!row.offsetHeight || row.offsetTop + row.offsetHeight <= top) continue;
+      row.classList.add("d" + ++n);
+    }
+  }
+
+  function setStyle(name) {
+    root.dataset.style = STYLES.includes(name) ? name : "classic";
+    queueDepth();
+    if (root.dataset.style !== "depth") depth();
   }
 
   // suggestions
@@ -238,9 +350,13 @@
   // open / close
 
   function setOpen(v) {
-    if (v === open) return;
+    if (v === open) {
+      if (v) keepFocus();
+      return;
+    }
     open = v;
     root.classList.toggle("open", v);
+    queueDepth();
     if (v) {
       input.value = "";
       input.placeholder = cfg.text.placeholder;
@@ -251,13 +367,14 @@
         duration: 260,
         easing: SPRING,
       });
-      log.scrollTop = log.scrollHeight;
-      setTimeout(() => input.focus(), 0);
+      toBottom();
+      // the page can get the keyboard a moment after SetNuiFocus, so try a few times
+      for (const ms of [0, 60, 200, 500]) setTimeout(keepFocus, ms);
     } else {
       input.blur();
       sugg.textContent = "";
       sugg.classList.remove("has");
-      log.scrollTop = log.scrollHeight;
+      toBottom();
     }
   }
 
@@ -308,7 +425,9 @@
       post("chatSubmit", { text: "" });
     } else if (e.key === "Tab") {
       e.preventDefault();
-      if (options.length) completeOption(options[optPick] || options[0]);
+      // Ctrl+Tab, or Tab on an empty box when there are no chat modes: the next tab
+      if (tabs.enabled && (e.ctrlKey || (!input.value && modes.length < 2))) nextTab(e.shiftKey);
+      else if (options.length) completeOption(options[optPick] || options[0]);
       else if (list[pick] && !input.value.includes(" ")) complete(list[pick]);
       else if (!input.value.startsWith("/") && modes.length > 1) {
         // the next chat mode
@@ -334,9 +453,11 @@
       input.value = histPos < 0 ? "" : history[histPos];
       update();
     } else if (e.key === "PageUp") {
-      log.scrollTop -= log.clientHeight * 0.8;
+      scrollLog(-log.clientHeight * 0.8);
     } else if (e.key === "PageDown") {
-      log.scrollTop += log.clientHeight * 0.8;
+      scrollLog(log.clientHeight * 0.8);
+    } else if (e.key === "End" && e.ctrlKey) {
+      toBottom();
     }
   });
 
@@ -346,7 +467,56 @@
     if (m.fadeMs > 0) cfg.fadeMs = m.fadeMs;
     if (m.maxMessages > 0) cfg.maxMessages = Math.min(500, m.maxMessages);
     if (m.text) Object.assign(cfg.text, m.text);
+    if (m.tabs && typeof m.tabs === "object") {
+      tabs.enabled = !!m.tabs.enabled;
+      if (Array.isArray(m.tabs.ooc)) tabs.ooc = m.tabs.ooc.map(String);
+      if (Array.isArray(m.tabs.modes)) tabs.modes = m.tabs.modes.map(String);
+      for (const row of log.children) row.dataset.ch = row.dataset.ch || "ic";
+      buildTabs();
+    }
   }
+
+  // /editchat's settings (shared/settings.lua): the server's, then the player's, or the editor's preview
+  function applySettings(s) {
+    if (!s || typeof s !== "object") return;
+    const doc = document.documentElement;
+    setStyle(s.style);
+    root.dataset.mode = ["fade", "always", "hidden"].includes(s.mode) ? s.mode : "fade";
+    if (s.position) root.dataset.pos = C.position(s.position);
+    if (s.fade > 0) cfg.fadeMs = s.fade * 1000;
+    if (s.rows > 0) doc.style.setProperty("--cc-rows", s.rows);
+    if (s.width > 0) doc.style.setProperty("--cc-width", s.width);
+    root.dataset.input = C.INPUT_NAMES.includes(s.input) ? s.input : "classic";
+    // 100 = each style's own background, lower lets the game show through
+    const op = typeof s.opacity === "number" ? s.opacity / 100 : 1;
+    root.style.setProperty("--cc-op", op);
+    root.classList.toggle("bare", op === 0); // 0: no panel at all, only the text and the style's line
+    chatScale = s.scale > 0 ? s.scale : 1;
+    applyScale();
+    const list = TABS.filter((t) => Array.isArray(s.tabList) && s.tabList.includes(t));
+    tabs.list = list.length ? list : TABS;
+    tabs.enabled = !!s.tabs;
+    buildTabs();
+    queueDepth();
+  }
+
+  // The chat is drawn for 1920x1080. --cc-scale is Config.Scale times how big the screen is next to that,
+  // so other resolutions look alike. The page gets a resize event when the resolution changes.
+  // BASE_SIZE: the size at 1080p. SCREEN_CURVE below 1 grows it gently: 1440p ~1.07, 4K ~1.36, 900p ~0.76.
+  const BASE_SIZE = 0.9;
+  const SCREEN_CURVE = 0.6;
+  let userScale = 1;
+  let chatScale = 1; // /editchat's size, on top of the theme's
+  function applyScale() {
+    const ratio = Math.min(innerWidth / 1920, innerHeight / 1080);
+    const screen = Math.min(2, Math.max(0.5, BASE_SIZE * Math.pow(ratio, SCREEN_CURVE)));
+    document.documentElement.style.setProperty("--cc-scale", (userScale * chatScale * screen).toFixed(3));
+  }
+  addEventListener("resize", () => {
+    applyScale();
+    queueDepth();
+  });
+  applyScale();
 
   // the shared theme (docs/THEMES.md): our own config, or concept_ui's look while it runs
   function applyTheme(m) {
@@ -355,7 +525,8 @@
     const accent = C.rgb(m.accent);
     if (accent) doc.style.setProperty("--cc-accent", accent);
     else doc.style.removeProperty("--cc-accent");
-    if (m.scale > 0) doc.style.setProperty("--cc-scale", String(Math.min(2, Math.max(0.6, m.scale))));
+    if (m.scale > 0) userScale = Math.min(2, Math.max(0.6, m.scale));
+    applyScale();
     const colour = /^rgba?\(\s*[\d.]+\s*,\s*[\d.]+\s*,\s*[\d.]+\s*(,\s*[\d.]+\s*)?\)$/;
     for (const [name, v] of [["--cc-bg", m.background], ["--cc-bg-2", m.background2]]) {
       if (typeof v === "string" && colour.test(v)) doc.style.setProperty(name, v);
@@ -378,8 +549,13 @@
       link.href = m.css;
       document.head.appendChild(link);
     }
+    // A theme's own "default", "defaultAlt" and "print" are skipped: qbx_chat_theme and esx_chat_theme ship
+    // a "default" made for the old chat, and taking it put every message in their markup without our name tag.
+    // A script that really wants a new default still can with chat:addTemplate.
     if (m.templates && typeof m.templates === "object") {
-      for (const [id, html] of Object.entries(m.templates)) if (typeof html === "string") templates[id] = html;
+      for (const [id, html] of Object.entries(m.templates)) {
+        if (typeof html === "string" && !(id in BUILTIN)) templates[id] = html;
+      }
     }
   }
 
@@ -404,6 +580,8 @@
       hidden: root.classList.contains("hide"),
       mode: root.dataset.mode || "",
       theme: document.documentElement.dataset.theme || "",
+      style: root.dataset.style || "",
+      tab: root.dataset.tab || "",
     });
   }
 
@@ -416,6 +594,16 @@
         break;
       case "theme":
         applyTheme(m);
+        break;
+      case "style":
+        setStyle(m.style);
+        break;
+      case "settings":
+        applySettings(m.settings);
+        root.dataset.pos = C.position(m.position);
+        break;
+      case "editor":
+        if (window.CCEditor) window.CCEditor.handle(m);
         break;
       case "position":
         root.dataset.pos = C.position(m.position);
@@ -432,6 +620,15 @@
       case "open":
         setOpen(true);
         break;
+      case "scroll":
+        if (open) scrollLog(m.dir * 33 * 3);
+        break;
+      case "ping": // WATCHDOG_MARK: Lua checks that the page is alive
+        post("pong", { id: m.id });
+        break;
+      case "reset":
+        location.reload();
+        break;
       case "refocus":
         keepFocus();
         break;
@@ -442,6 +639,7 @@
         incoming.length = 0; // (a message that came just before the clear goes too)
         for (const row of log.children) clearTimeout(row._fade);
         log.textContent = "";
+        countTabs();
         break;
       case "suggestions":
         for (const s of m.list || []) addSuggestion(s);
@@ -490,6 +688,31 @@
         break;
     }
   });
+
+  // for editor.js: the preview runs on the real chat
+  window.CCChat = {
+    applySettings,
+    post,
+    el,
+    root,
+    preview(on, text) {
+      root.classList.toggle("preview", on);
+      root.classList.toggle("open", on || open);
+      if (on) input.placeholder = cfg.text.placeholder;
+      for (const row of log.querySelectorAll(".cc-sample")) row.remove();
+      if (on) {
+        const said = [["Sam", text || "This is how your chat looks."], ["OOC Alex", "(( brb ))"], ["Mia", "See you at the garage"]];
+        for (const [name, t] of said) {
+          addMessage({ args: [name, t] });
+        }
+        flush();
+        for (const row of [...log.children].slice(-said.length)) row.classList.add("cc-sample");
+        toBottom();
+      }
+      countTabs();
+      queueDepth();
+    },
+  };
 
   post("ready");
 })();
