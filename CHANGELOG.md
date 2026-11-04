@@ -2,6 +2,9 @@
 
 ## Unreleased
 
+- Input bar designs: `classic` (the original), `slim`, `pill` (`Config.Input`), selectable in `/editchat`.
+- Background opacity 20-100% for the message list and input bar (`Config.Opacity`), a slider in `/editchat`.
+
 - `/editchat`: a settings panel like concept_ui's `/editui`, with the chat as the live preview. Style, message mode, place, tabs, size, fade, rows and width. Save for me (KVP) or, for admins (`concept_chat.edit`), save for everyone to `chat_settings.json`. `Config.EditCommand`, `Config.EditPermission`, `Config.PlayerSettings`.
 - Styles for the message list: `classic`, `glass`, `depth`, `neon`, `minimal` (`Config.Style`). Players pick one with `/chatstyle`, saved per player (`Config.StyleCommand`). Exports `SetChatStyle` and `GetChatStyle`.
 - All / IC / OOC tabs above the messages while the chat is open, with counts (`Config.Tabs`). Ctrl+Tab or Tab on an empty box switches, a click too with `mouse = true`.

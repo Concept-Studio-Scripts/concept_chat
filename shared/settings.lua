@@ -4,12 +4,15 @@
 CC = CC or {}
 
 CC.TAB_NAMES = { 'all', 'ic', 'ooc' }
+-- how the box you type in looks: classic is the slanted tag in a framed bar, as it always was
+CC.INPUTS = { classic = true, slim = true, pill = true }
 
 local RANGES = {
     scale = { 0.6, 1.6 },
     fade = { 2, 60 },
     rows = { 4, 20 },
     width = { 360, 800 },
+    opacity = { 20, 100 }, -- percent of each style's own background
 }
 
 local function num(v, key)
@@ -26,6 +29,7 @@ function CC.CleanSettings(t)
     if CC.STYLES[t.style] then out.style = t.style end
     if CC.MODES[t.mode] then out.mode = t.mode end
     if CC.POSITIONS[t.position] then out.position = t.position end
+    if CC.INPUTS[t.input] then out.input = t.input end
     if type(t.tabs) == 'boolean' then out.tabs = t.tabs end
     if type(t.tabsMouse) == 'boolean' then out.tabsMouse = t.tabsMouse end
     if type(t.tabList) == 'table' then
@@ -50,6 +54,8 @@ function CC.DefaultSettings(cfg)
         style = CC.STYLES[cfg.Style] and cfg.Style or 'classic',
         mode = CC.MODES[cfg.Mode] and cfg.Mode or 'fade',
         position = CC.POSITIONS[cfg.Position] and cfg.Position or 'top-left',
+        input = CC.INPUTS[cfg.Input] and cfg.Input or 'classic',
+        opacity = cfg.Opacity or 100,
         tabs = tabs.enabled == true,
         tabsMouse = tabs.mouse == true,
         tabList = CC.TAB_NAMES,

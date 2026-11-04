@@ -89,6 +89,10 @@ The theme sets the colours, the style sets how the message list looks. `Config.S
 
 `Config.Tabs` puts All, IC and OOC tabs above the messages while the chat is open, each with its message count. A message is OOC when its name or text starts with a word in `Config.Tabs.ooc` (`OOC`, `LOOC`, `((` by default, so `/ooc` and `/looc` from `Config.Commands` land there), or when it was sent in a chat mode listed in `Config.Tabs.modes`. Everything else, server lines too, is IC. Ctrl+Tab, or Tab while the box is empty, goes to the next tab. With `Config.Tabs.mouse = true` the cursor shows while the chat is open and the tabs can be clicked. `enabled = false` removes the bar.
 
+## Input bar and background
+
+`Config.Input` picks the input bar: `classic` (the original bar with the slanted tag), `slim` (thin bar with an underline) or `pill` (round bar with a soft glow). It works with every style and with tabs. `Config.Opacity` (20 to 100, default 100) scales how strong the backgrounds of the message list and the input bar are. 100 is the normal look, lower values let the game show through. Players can change both in `/editchat` (Input bar and Background) and see it live.
+
 ## Chat editor
 
 `/editchat` opens a panel on the right, like concept_ui's `/editui`. It sets the style, the message mode, the place, tabs (on or off, which ones, clickable or not), size, fade time, rows and width. Every change shows on the chat at once, with a few sample lines. Esc or Cancel drops the changes, Reset goes back to the server's defaults (for admins, to config.lua).

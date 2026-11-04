@@ -10,6 +10,8 @@ const read = (p) => readFileSync(new URL("../" + p, import.meta.url), "utf8");
 test("cleanSettings keeps known values and caps numbers", () => {
   const c = C.cleanSettings({ style: "neon", mode: "nope", position: "middle-left", tabs: "yes", tabsMouse: true, tabList: ["ooc", "all", "x"], scale: 9, fade: 0.4, rows: "12", width: 555, extra: 1 });
   assert.deepEqual(c, { style: "neon", position: "middle-left", tabsMouse: true, tabList: ["all", "ooc"], scale: 1.6, fade: 2, rows: 12, width: 555 });
+  assert.deepEqual(C.cleanSettings({ input: "slim", opacity: 3 }), { input: "slim", opacity: 20 });
+  assert.deepEqual(C.cleanSettings({ input: "round", opacity: "72.6" }), { opacity: 73 });
   assert.deepEqual(C.cleanSettings(null), {});
   assert.deepEqual(C.cleanSettings({ rows: true, width: null, tabList: [] }), {});
 });
@@ -18,6 +20,7 @@ test("the Lua and JS rules agree on ranges and names", () => {
   const lua = read("shared/settings.lua");
   for (const [key, [lo, hi]] of Object.entries(C.SETTING_RANGES)) assert.match(lua, new RegExp(`${key} = \\{ ${lo}, ${hi} \\}`));
   const util = read("shared/util.lua");
+  for (const s of C.INPUT_NAMES) assert.match(lua, new RegExp(`CC.INPUTS = \\{[^}]*${s} = true`));
   for (const s of C.STYLE_NAMES) assert.match(util, new RegExp(`CC.STYLES = \\{[^}]*${s} = true`));
 });
 

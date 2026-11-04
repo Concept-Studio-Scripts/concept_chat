@@ -28,6 +28,8 @@ CC.Locales['hu'] = {
         mode = 'Üzenetek',
         rows = 'Sorok',
         width = 'Szélesség',
+        input = 'Beíró sáv',
+        opacity = 'Háttér',
         on = 'Be',
         off = 'Ki',
         reset = 'Visszaállítás',
@@ -40,5 +42,6 @@ CC.Locales['hu'] = {
         sample = 'Így néz ki a chated.',
         positions = { ['top-left'] = 'Fent', ['middle-left'] = 'Középen', ['bottom-left'] = 'Lent' },
         modes = { fade = 'Eltűnik', always = 'Mindig', hidden = 'Gépeléskor' },
+        inputs = { classic = 'Klasszikus', slim = 'Vékony', pill = 'Kerek' },
     },
 }

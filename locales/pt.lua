@@ -28,6 +28,8 @@ CC.Locales['pt'] = {
         mode = 'Mensagens',
         rows = 'Linhas',
         width = 'Largura',
+        input = 'Barra de escrita',
+        opacity = 'Fundo',
         on = 'Sim',
         off = 'Não',
         reset = 'Repor',
@@ -40,5 +42,6 @@ CC.Locales['pt'] = {
         sample = 'É assim que o teu chat fica.',
         positions = { ['top-left'] = 'Cima', ['middle-left'] = 'Meio', ['bottom-left'] = 'Baixo' },
         modes = { fade = 'Desaparece', always = 'Sempre', hidden = 'Ao escrever' },
+        inputs = { classic = 'Clássica', slim = 'Fina', pill = 'Pílula' },
     },
 }

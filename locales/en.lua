@@ -28,6 +28,8 @@ CC.Locales['en'] = {
         mode = 'Messages',
         rows = 'Rows',
         width = 'Width',
+        input = 'Input bar',
+        opacity = 'Background',
         on = 'On',
         off = 'Off',
         reset = 'Reset',
@@ -40,5 +42,6 @@ CC.Locales['en'] = {
         sample = 'This is how your chat looks.',
         positions = { ['top-left'] = 'Top', ['middle-left'] = 'Middle', ['bottom-left'] = 'Bottom' },
         modes = { fade = 'Fade', always = 'Always', hidden = 'While typing' },
+        inputs = { classic = 'Classic', slim = 'Slim', pill = 'Pill' },
     },
 }

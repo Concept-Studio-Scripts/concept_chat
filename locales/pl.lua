@@ -28,6 +28,8 @@ CC.Locales['pl'] = {
         mode = 'Wiadomości',
         rows = 'Wiersze',
         width = 'Szerokość',
+        input = 'Pasek pisania',
+        opacity = 'Tło',
         on = 'Wł.',
         off = 'Wył.',
         reset = 'Resetuj',
@@ -40,5 +42,6 @@ CC.Locales['pl'] = {
         sample = 'Tak wygląda twój czat.',
         positions = { ['top-left'] = 'Góra', ['middle-left'] = 'Środek', ['bottom-left'] = 'Dół' },
         modes = { fade = 'Znika', always = 'Zawsze', hidden = 'Przy pisaniu' },
+        inputs = { classic = 'Klasyczny', slim = 'Cienki', pill = 'Pigułka' },
     },
 }

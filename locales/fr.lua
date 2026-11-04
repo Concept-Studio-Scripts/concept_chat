@@ -28,6 +28,8 @@ CC.Locales['fr'] = {
         mode = 'Messages',
         rows = 'Lignes',
         width = 'Largeur',
+        input = 'Barre de saisie',
+        opacity = 'Fond',
         on = 'Oui',
         off = 'Non',
         reset = 'Réinitialiser',
@@ -40,5 +42,6 @@ CC.Locales['fr'] = {
         sample = 'Voici ton chat.',
         positions = { ['top-left'] = 'Haut', ['middle-left'] = 'Milieu', ['bottom-left'] = 'Bas' },
         modes = { fade = 'Disparaît', always = 'Toujours', hidden = 'En écrivant' },
+        inputs = { classic = 'Classique', slim = 'Fine', pill = 'Pilule' },
     },
 }

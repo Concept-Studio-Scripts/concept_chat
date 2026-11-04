@@ -30,6 +30,15 @@ Config.Style = 'classic'
 -- A quick way for players to switch their own style (saved per player, like /editchat). false = no command.
 Config.StyleCommand = 'chatstyle'
 
+-- The box you type in:
+--   classic  the slanted mode tag in a framed bar, the look it always had
+--   slim     no box, a thin line under the text and a small tag
+--   pill     a round bar with a soft glow in the main colour
+Config.Input = 'classic'
+-- How strong the styles' backgrounds are, 20 to 100 percent. 100 = as designed (neon's dark panel, glass,
+-- the row boxes, the input bar). Lower lets more of the game show through.
+Config.Opacity = 100
+
 -- /editchat: a panel to set the style, tabs, place, size, fade, rows and width, with the chat as the preview.
 -- Players save it for themselves. Admins (this ACE, or everyone with Config.Debug on) can also save it for
 -- everyone: it goes to chat_settings.json in this folder. `editchat reset` in the server console clears that.

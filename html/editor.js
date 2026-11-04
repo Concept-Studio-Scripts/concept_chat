@@ -59,6 +59,7 @@
     const s = state.settings;
     const pos = (state.text && state.text.positions) || {};
     const modes = (state.text && state.text.modes) || {};
+    const inputs = (state.text && state.text.inputs) || {};
     const tabNames = { all: "All", ic: "IC", ooc: "OOC" };
     panel.textContent = "";
     const card = el("div", "cc-ed-card");
@@ -67,6 +68,7 @@
     const onOff = (key) => chips([true, false], (v) => s[key] === v, (v) => set({ [key]: v }), (v) => (v ? t("on", "On") : t("off", "Off")));
     body.append(
       section(t("style", "Style"), chips(C.STYLE_NAMES, (v) => s.style === v, (v) => set({ style: v }))),
+      section(t("input", "Input bar"), chips(C.INPUT_NAMES, (v) => s.input === v, (v) => set({ input: v }), (v) => inputs[v] || v)),
       section(t("mode", "Messages"), chips(C.MODE_NAMES, (v) => s.mode === v, (v) => set({ mode: v }), (v) => modes[v] || v)),
       section(t("position", "Place"), chips(C.POSITIONS, (v) => s.position === v, (v) => set({ position: v }), (v) => pos[v] || v)),
       section(t("tabs", "Tabs"), onOff("tabs")),
@@ -83,6 +85,7 @@
     }
     body.append(
       section(t("scale", "Size"), slider("scale", 0.05, "")),
+      section(t("opacity", "Background"), slider("opacity", 5, "%")),
       section(t("fade", "Fade after (s)"), slider("fade", 1, " s")),
       section(t("rows", "Rows"), slider("rows", 1, "")),
       section(t("width", "Width"), slider("width", 10, " px")),

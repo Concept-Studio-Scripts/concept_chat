@@ -252,7 +252,8 @@
   }
 
   // /editchat's settings, the same rules as shared/settings.lua: unknown keys and values go, numbers stay in range
-  const SETTING_RANGES = { scale: [0.6, 1.6], fade: [2, 60], rows: [4, 20], width: [360, 800] };
+  const SETTING_RANGES = { scale: [0.6, 1.6], fade: [2, 60], rows: [4, 20], width: [360, 800], opacity: [20, 100] };
+  const INPUT_NAMES = ["classic", "slim", "pill"];
   const STYLE_NAMES = ["classic", "glass", "depth", "neon", "minimal"];
   const MODE_NAMES = ["fade", "always", "hidden"];
   const TAB_NAMES = ["all", "ic", "ooc"];
@@ -262,6 +263,7 @@
     if (STYLE_NAMES.includes(t.style)) out.style = t.style;
     if (MODE_NAMES.includes(t.mode)) out.mode = t.mode;
     if (POSITIONS.includes(t.position)) out.position = t.position;
+    if (INPUT_NAMES.includes(t.input)) out.input = t.input;
     if (typeof t.tabs === "boolean") out.tabs = t.tabs;
     if (typeof t.tabsMouse === "boolean") out.tabsMouse = t.tabsMouse;
     if (Array.isArray(t.tabList)) {
@@ -277,5 +279,5 @@
     return out;
   }
 
-  return { MAX_INPUT: 256, charLen, cutChars, POSITIONS, THEMES, position, theme, rgb, escapeHtml, colorSegments, colorHtml, formatTemplate, resolveTemplate, matchSuggestions, paramOptions, paramKind, helpOptions, tameMarks, WEATHER, onColour, lightPanel, cleanSettings, SETTING_RANGES, STYLE_NAMES, MODE_NAMES, TAB_NAMES };
+  return { MAX_INPUT: 256, charLen, cutChars, POSITIONS, THEMES, position, theme, rgb, escapeHtml, colorSegments, colorHtml, formatTemplate, resolveTemplate, matchSuggestions, paramOptions, paramKind, helpOptions, tameMarks, WEATHER, onColour, lightPanel, cleanSettings, SETTING_RANGES, STYLE_NAMES, MODE_NAMES, TAB_NAMES, INPUT_NAMES };
 });

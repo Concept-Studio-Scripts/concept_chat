@@ -25,6 +25,7 @@
     '<span class="cc-count"></span></div><div class="cc-sugg"></div>';
   document.body.appendChild(root);
   root.dataset.style = "classic";
+  root.dataset.input = "classic";
   root.dataset.tab = "all";
   const log = root.querySelector(".cc-log");
   root.classList.add("empty"); // countTabs keeps this in step with the log
@@ -484,6 +485,9 @@
     if (s.fade > 0) cfg.fadeMs = s.fade * 1000;
     if (s.rows > 0) doc.style.setProperty("--cc-rows", s.rows);
     if (s.width > 0) doc.style.setProperty("--cc-width", s.width);
+    root.dataset.input = C.INPUT_NAMES.includes(s.input) ? s.input : "classic";
+    // 100 = each style's own background, lower lets the game show through
+    root.style.setProperty("--cc-op", s.opacity > 0 ? s.opacity / 100 : 1);
     chatScale = s.scale > 0 ? s.scale : 1;
     applyScale();
     const list = TABS.filter((t) => Array.isArray(s.tabList) && s.tabList.includes(t));
