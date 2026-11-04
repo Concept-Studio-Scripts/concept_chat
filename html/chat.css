@@ -218,8 +218,15 @@ html, body {
   background: transparent;
   color: var(--cc-text);
   font: 600 calc(16px * var(--cc-scale)) "CC Body", sans-serif;
-  caret-color: rgb(var(--c));
+  caret-color: var(--cc-text);
 }
+/* empty box: a thick blinking bar, so it is clear where the text goes */
+.cc-input input:placeholder-shown:focus {
+  caret-color: transparent;
+  background: linear-gradient(var(--cc-text), var(--cc-text)) left center / 2px 60% no-repeat;
+  animation: cc-blink 1s steps(1) infinite;
+}
+@keyframes cc-blink { 50% { background-size: 0 60%; } }
 .cc-input input::placeholder { color: rgba(var(--cc-ink), 0.38); }
 .cc-count {
   flex: none;

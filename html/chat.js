@@ -238,7 +238,10 @@
   // open / close
 
   function setOpen(v) {
-    if (v === open) return;
+    if (v === open) {
+      if (v) keepFocus();
+      return;
+    }
     open = v;
     root.classList.toggle("open", v);
     if (v) {
@@ -252,7 +255,8 @@
         easing: SPRING,
       });
       log.scrollTop = log.scrollHeight;
-      setTimeout(() => input.focus(), 0);
+      // the page can get the keyboard a moment after SetNuiFocus, so try a few times
+      for (const ms of [0, 60, 200, 500]) setTimeout(keepFocus, ms);
     } else {
       input.blur();
       sugg.textContent = "";

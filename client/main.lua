@@ -325,6 +325,14 @@ AddEventHandler('concept_ui:hiddenChanged', function(isHidden)
     applyHidden()
 end)
 
+-- a script that hid the chat and then stopped (or restarted) would leave it hidden for good
+AddEventHandler('onClientResourceStop', function(res)
+    if hiddenBy[res] then
+        hiddenBy[res] = nil
+        applyHidden()
+    end
+end)
+
 -- position, and concept_hud
 
 local function position()
