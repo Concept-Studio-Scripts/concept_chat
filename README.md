@@ -26,15 +26,16 @@ Docs in other languages: [Magyar](docs/README.hu.md), [Deutsch](docs/README.de.m
    add_ace group.admin concept_chat.edit allow
    ```
 
-4. Join and type `/cchatdemo`.
+5. Join and type `/cchatdemo`.
    To test everything, type `/cchattest` (or `/cstest` with concept_ui) and send back `selftest_results.md` from this folder.
 5. The chat has its own colours, concept_ui's `/editui` does not change them. Start concept_ui before or after, it does not matter.
 
 ## Install
 
 1. Remove or stop the default `chat` from `server.cfg`.
-2. Put this folder in `resources` and name it `chat`, then `ensure chat`.
-3. If `server.cfg` has `set resources_useSystemChat true`, set it to `false`. With `true` the server loads the chat built into FiveM and skips the `chat` folder.
+2. Install concept_bridge and `ensure concept_bridge` above the chat.
+3. Put this folder in `resources` and name it `chat`, then `ensure chat`.
+4. If `server.cfg` has `set resources_useSystemChat true`, set it to `false`. With `true` the server loads the chat built into FiveM and skips the `chat` folder.
 
 You can also keep the folder name `concept_chat`. `provide 'chat'` then covers resources with `dependency 'chat'`, but `exports.chat:*` calls only work when the folder is called `chat`. If the default chat still runs next to it, concept_chat stays off and says so in the console.
 
@@ -82,11 +83,21 @@ A plain `RegisterCommand` sends nothing about its arguments. Describe those comm
 
 ## Names
 
-`Config.Names` picks what shows as the author of a player message: `character` (ESX, QBCore, Qbox or ox_core name), `player`, `both`, `id` or `anonymous`. `Config.Fallback` is the order to try when the first is missing, and `Config.NameFormat` wraps it, for example `'[{id}] {name}'`. Names are cached per player and refreshed when a character loads.
+`Config.Names` picks what shows as the author of a player message: `character` (the character name from concept_bridge: ox_core, Qbox, QBCore or ESX), `player`, `both`, `id` or `anonymous`. `Config.Fallback` is the order to try when the first is missing, and `Config.NameFormat` wraps it, for example `'[{id}] {name}'`. Names are cached per player and refreshed when a character loads.
+
+## Concept Bridge
+
+The chat needs [Concept Bridge](https://github.com/Concept-Studio-Scripts/concept_bridge) 1.0.0 or newer. Start it before the chat (`ensure concept_bridge` above `ensure chat`).
+
+- Character names come from the bridge's `Framework` module, so every framework the bridge supports works with `Config.Names = 'character'`.
+- The `item` suggestions come from the bridge's `Inventory` module, so they list the items of whatever inventory the bridge uses.
+- The startup line shows the framework the bridge found.
+
+FiveM cannot check versions in `dependency`, so an older bridge is not caught at start. Use 1.0.0 or newer. With ESX the name comes from the `firstName` and `lastName` the bridge reads; if your ESX keeps names elsewhere, the chat shows the next name in `Config.Fallback`.
 
 ## Optional commands
 
-`/me`, `/do`, `/ooc` and `/looc` are in `Config.Commands` and off by default, so a server's own versions keep working.
+`/me`, `/do`, `/ooc` and `/looc` are in `Config.Commands` and off by default, so a server's own versions keep working. Each has a `scope`: `'global'` reaches every player, `'local'` only the players within `distance` metres. `/ooc` is global and `/looc` local out of the box; give `/ooc` `scope = 'local'` if OOC should stay local on your server.
 
 ## Theme
 
@@ -109,11 +120,11 @@ The theme sets the colours, the style sets how the message list looks. `Config.S
 - Save for me: kept on the player's PC (KVP), only for them. `/chatmode` and `/chatstyle` change the same settings.
 - Save for everyone: admins only. Written to `chat_settings.json` in the resource folder and sent to every player at once. Players who saved their own settings keep theirs.
 
-Admins have the `concept_chat.edit` ACE (`add_ace group.admin concept_chat.edit allow`), or anyone while `Config.Debug` is on. `editchat reset` in the server console goes back to config.lua. `Config.EditCommand = false` removes the editor, `Config.PlayerSettings = false` lets only the server's settings count.
+Admins have the `concept_chat.edit` ACE (`add_ace group.admin concept_chat.edit allow`). `editchat reset` in the server console goes back to config.lua. `Config.EditCommand = false` removes the editor, `Config.PlayerSettings = false` lets only the server's settings count.
 
 ## Players
 
-T opens the chat (rebind under Settings, Key Bindings, FiveM). Tab completes a command or switches mode, Up and Down bring back earlier messages. `/chatmode` switches between fade, always and hidden, `/chatstyle` between the styles. Ctrl+Tab switches the tabs when they are on.
+T opens the chat (rebind under Settings, Key Bindings, FiveM). Tab completes a command or switches mode, Up and Down bring back earlier messages. `/chatmode` switches between fade, always and hidden, `/chatstyle` between the styles, `/clear` empties your own chat (`Config.ClearCommand`). Ctrl+Tab switches the tabs when they are on. The mouse wheel or PageUp / PageDown scrolls back through the history; a hint shows when new messages arrive below.
 
 ## Config
 
@@ -174,7 +185,7 @@ At start the server console gets one line:
 [concept_chat] 1.0.0 | running as: chat | framework: qbx_core | names: character | theme: default
 ```
 
-A warning shows when something will not work the way the config asks, for example character names with no framework running. Errors in another script's message hook or mode print in red with the script's name. `Config.Debug = true` adds a few notes; with it off nothing else is printed.
+A warning shows when something will not work the way the config asks, for example character names with no framework running. Errors in another script's message hook or mode print in red with the script's name. `Config.Debug = true` adds a few notes; with it off nothing else is printed. Player messages are printed too, like the default chat does (txAdmin keeps them in its log); `Config.ConsoleLog = false` turns that off.
 
 ## Troubleshooting
 
@@ -183,7 +194,7 @@ A warning shows when something will not work the way the config asks, for exampl
 - Messages have no name tag on Qbox or ESX: update to this version. qbx_chat_theme and esx_chat_theme may keep their stylesheet (it can change the font), but not the message row.
 - The console says another resource called chat is running: the default chat is still started. Remove `ensure chat` for it, or delete its folder, and name this one `chat`.
 - A script fails with "No such export addMessage in resource chat": this folder is still called `concept_chat`. Rename it to `chat`.
-- Names show the FiveM name instead of the character: the character is not loaded yet, or no supported framework runs. Check the startup line.
+- Names show the FiveM name instead of the character: the character is not loaded yet, or the bridge found no framework. Check the startup line (`framework:`) and start the framework before the bridge.
 - `/me` shows twice: another script already has it. Leave `Config.Commands.me.enabled = false`.
 - The chat colours do not change with `/editui`: on purpose, the chat has its own. Set them in `/editchat`, or with `Config.Accent` and the lines next to it.
 - The startup line never shows and scripts use the FiveM chat: `set resources_useSystemChat true` is in `server.cfg`. Set it to `false`.
@@ -192,6 +203,14 @@ A warning shows when something will not work the way the config asks, for exampl
 ## Tests
 
 `lua test/name_spec.lua`, `lua test/chat_spec.lua` and `node --test test/`. `tests/chat_compat` is an in-game test resource, not loaded by default; see `docs/CHAT_COMPAT.md`.
+
+## Release
+
+`tools/package-release.ps1` builds `dist/concept_chat-<version>.zip` with one `chat/` folder: the resource, `locales/`, the licences, README, CHANGELOG and the docs. Tests, CI, tools and files only meant for us stay out, and the script checks the zip before it finishes.
+
+```powershell
+powershell -ExecutionPolicy Bypass -File tools/package-release.ps1
+```
 
 ## License
 

@@ -11,9 +11,10 @@ do
     if ok and type(t) == 'table' and next(t) then saved = CC.CleanSettings(t) end
 end
 
--- with Config.Debug on everyone may save, like the demo
+-- only the console and the ACE may change it for everyone (Config.Debug does not open it up: debug is for
+-- console output, and a server left in debug would let any player restyle everyone's chat)
 local function allowed(src)
-    return src == 0 or Config.Debug == true or IsPlayerAceAllowed(src, Config.EditPermission or 'concept_chat.edit')
+    return src == 0 or IsPlayerAceAllowed(src, Config.EditPermission or 'concept_chat.edit')
 end
 
 RegisterNetEvent('concept_chat:settingsRequest', function()

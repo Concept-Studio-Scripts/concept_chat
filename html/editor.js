@@ -98,7 +98,7 @@
     const pos = (state.text && state.text.positions) || {};
     const modes = (state.text && state.text.modes) || {};
     const inputs = (state.text && state.text.inputs) || {};
-    const tabNames = { all: "All", ic: "IC", ooc: "OOC" };
+    const tabNames = Object.assign({ all: "All", ic: "IC", ooc: "OOC" }, state.tabs);
     panel.textContent = "";
     const card = el("div", "cc-ed-card");
     card.appendChild(el("div", "cc-ed-head", t("title", "Chat settings")));
@@ -193,7 +193,7 @@
       // the panel follows the screen only, so the Size slider moves just the chat
       const ratio = Math.min(innerWidth / 1920, innerHeight / 1080);
       document.documentElement.style.setProperty("--cc-ed-scale", Math.min(2, Math.max(0.5, 0.9 * Math.pow(ratio, 0.6))).toFixed(3));
-      state = { settings, start: settings, base: C.cleanSettings(m.base), admin: !!m.admin, personal: m.personal !== false, text: m.text || {} };
+      state = { settings, start: settings, base: C.cleanSettings(m.base), admin: !!m.admin, personal: m.personal !== false, text: m.text || {}, tabs: m.tabs || {} };
       panel.classList.add("show");
       apply();
       render();

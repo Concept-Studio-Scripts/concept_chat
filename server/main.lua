@@ -187,7 +187,7 @@ local function routeMessage(src, message, mode, fromConsole)
     else
         TriggerClientEvent('chat:addMessage', tonumber(target) or -1, outMessage)
     end
-    if not fromConsole then
+    if not fromConsole and Config.ConsoleLog ~= false then
         print(('%s^7%s: %s^7'):format(author, m and (' (' .. m.displayName .. ')') or '', message))
     end
 end
@@ -369,7 +369,7 @@ for cmd, build in pairs(COMMANDS) do
             if not text or rateLimited(src) then return end
             local msg = build(chatName(src), text)
             msg.color = c.color
-            local to = near(src, c.distance)
+            local to = near(src, CC.CommandReach(c))
             if type(to) == 'table' then
                 for _, p in ipairs(to) do TriggerClientEvent('chat:addMessage', p, msg) end
             else
@@ -484,7 +484,7 @@ local function started(name) return GetResourceState(name) == 'started' end
 
 -- the framework concept_bridge found, or nil
 local function framework()
-    local ok, name = pcall(function() return exports.concept_bridge:Framework().GetFrameworkName() end)
+    local ok, name = pcall(function() return exports.concept_bridge:Framework().GetResourceName() end)
     if ok and type(name) == 'string' and name ~= '' and name ~= 'none' and name ~= '_default' then return name end
 end
 

@@ -32,6 +32,7 @@ RegisterNetEvent('concept_chat:openEditor', function(isAdmin)
         admin = admin,
         personal = Config.PlayerSettings ~= false,
         text = CC.Text.editor,
+        tabs = CC.Text.tabs,
     })
     CreateThread(function()
         while editing do

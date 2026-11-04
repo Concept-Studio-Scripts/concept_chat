@@ -175,3 +175,13 @@ function CC.CleanText(text)
     text = CC.Cut((text:gsub('[%c]', ' '):gsub('^%s+', ''):gsub('%s+$', '')), 256)
     return text ~= '' and text or nil
 end
+
+--- How far an optional command (Config.Commands entry) reaches: 0 = every player, otherwise metres.
+--- scope 'global' or 'local' says it plainly; without a scope the old distance number decides.
+function CC.CommandReach(c)
+    if type(c) ~= 'table' then return 0 end
+    local distance = tonumber(c.distance)
+    if c.scope == 'global' then return 0 end
+    if c.scope == 'local' then return (distance and distance > 0) and distance or 20.0 end
+    return (distance and distance > 0) and distance or 0
+end

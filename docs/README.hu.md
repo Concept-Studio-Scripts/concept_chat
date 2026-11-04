@@ -35,7 +35,7 @@ A mappa maradhat `concept_chat` is. Ilyenkor a `provide 'chat'` lefedi a `depend
 
 ## Beállítás
 
-A `config.lua` elején: `Config.Locale` (en, hu, de, es, fr, it, pl, pt), `Config.Names` (`character`, `player`, `both`, `id`, `anonymous`), `Config.Theme`, `Config.Accent`, `Config.NameColor`, `Config.CommandColor`, `Config.TextColor`, `Config.Scale`, `Config.Debug`. Lejjebb: pozíció, gomb, elhalványulás, üzenetlimit és cooldown, `Config.Fallback` és `Config.NameFormat` (például `'[{id}] {name}'`), a `/me`, `/do`, `/ooc`, `/looc` parancsok (alapból kikapcsolva), parancs javaslatok (`Config.Suggestions`, `Config.SuggestValues`), chat_theme betöltés és txAdmin bejelentések.
+A `config.lua` elején: `Config.Locale` (en, hu, de, es, fr, it, pl, pt), `Config.Names` (`character`, `player`, `both`, `id`, `anonymous`), `Config.Theme`, `Config.Accent`, `Config.NameColor`, `Config.CommandColor`, `Config.TextColor`, `Config.Scale`, `Config.Debug`. Lejjebb: pozíció, gomb, elhalványulás, üzenetlimit és cooldown, `Config.Fallback` és `Config.NameFormat` (például `'[{id}] {name}'`), a `/me`, `/do`, `/ooc`, `/looc` parancsok (alapból kikapcsolva), parancs javaslatok (`Config.Suggestions`, `Config.SuggestValues`), chat_theme betöltés és txAdmin bejelentések. Az OOC hatóköre a `Config.Commands` `scope` mezőjével állítható: `'global'` mindenkinek szól, `'local'` csak a közelben lévőknek (`distance` méteren belül). A `/clear` kiüríti a saját chatedet (`Config.ClearCommand`). A játékosok üzenetei a szerver konzolba is bekerülnek, mint az alap chatnél; a `Config.ConsoleLog = false` ezt kikapcsolja.
 
 ## Stílus, fülek és szerkesztő
 

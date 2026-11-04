@@ -35,7 +35,7 @@ Der Ordner darf auch `concept_chat` heißen. Dann deckt `provide 'chat'` Resourc
 
 ## Konfiguration
 
-Oben in der `config.lua`: `Config.Locale` (en, hu, de, es, fr, it, pl, pt), `Config.Names` (`character`, `player`, `both`, `id`, `anonymous`), `Config.Theme`, `Config.Accent`, `Config.NameColor`, `Config.CommandColor`, `Config.TextColor`, `Config.Scale`, `Config.Debug`. Darunter: Position, Taste, Ausblenden, Nachrichtenlimit und Cooldown, `Config.Fallback` und `Config.NameFormat` (zum Beispiel `'[{id}] {name}'`), die Befehle `/me`, `/do`, `/ooc`, `/looc` (standardmäßig aus), Befehlsvorschläge (`Config.Suggestions`, `Config.SuggestValues`), chat_theme und txAdmin-Ankündigungen.
+Oben in der `config.lua`: `Config.Locale` (en, hu, de, es, fr, it, pl, pt), `Config.Names` (`character`, `player`, `both`, `id`, `anonymous`), `Config.Theme`, `Config.Accent`, `Config.NameColor`, `Config.CommandColor`, `Config.TextColor`, `Config.Scale`, `Config.Debug`. Darunter: Position, Taste, Ausblenden, Nachrichtenlimit und Cooldown, `Config.Fallback` und `Config.NameFormat` (zum Beispiel `'[{id}] {name}'`), die Befehle `/me`, `/do`, `/ooc`, `/looc` (standardmäßig aus), Befehlsvorschläge (`Config.Suggestions`, `Config.SuggestValues`), chat_theme und txAdmin-Ankündigungen. Ob OOC global oder lokal ist, stellt `scope` in `Config.Commands` ein: `'global'` erreicht alle, `'local'` nur Spieler in der Nähe (innerhalb von `distance` Metern). `/clear` leert den eigenen Chat (`Config.ClearCommand`). Spielernachrichten landen wie beim Standard-Chat auch in der Serverkonsole; `Config.ConsoleLog = false` schaltet das ab.
 
 ## Stil, Tabs und Editor
 

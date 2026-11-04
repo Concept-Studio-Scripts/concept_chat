@@ -67,6 +67,10 @@ Config.Tabs = {
 -- Extra console lines. Leave off on a live server.
 Config.Debug = false
 
+-- Every player message also goes to the server console (and so to txAdmin's log), like the default chat.
+-- false = keep the console free of chat.
+Config.ConsoleLog = true
+
 -- position
 
 -- Where the chat sits: top-left | middle-left | bottom-left
@@ -88,6 +92,9 @@ Config.FadeSeconds = 9
 Config.MaxMessages = 100
 Config.CooldownMs = 600                -- per player, between two messages (checked on the server)
 
+-- /clear empties the player's own chat (only on their screen, nobody else's). false = no command.
+Config.ClearCommand = 'clear'
+
 -- names, in more detail
 
 -- When the name is missing (no character loaded yet) these are tried in order: rp, player, id.
@@ -99,12 +106,13 @@ Config.NameFormat = '{name}'
 -- commands
 
 -- /me, /do, /ooc and /looc. Off by default so your own scripts for these keep working.
--- distance in metres, 0 = everyone on the server
+-- scope: 'global' = every player on the server, 'local' = only players within distance (metres).
+-- /ooc is global out of the box; set its scope to 'local' to make OOC local too.
 Config.Commands = {
-    me   = { enabled = false, distance = 20.0, color = { 194, 140, 255 } },
-    ['do'] = { enabled = false, distance = 20.0, color = { 120, 190, 255 } },
-    ooc  = { enabled = false, distance = 0, color = { 150, 156, 168 } },
-    looc = { enabled = false, distance = 20.0, color = { 150, 156, 168 } },
+    me   = { enabled = false, scope = 'local', distance = 20.0, color = { 194, 140, 255 } },
+    ['do'] = { enabled = false, scope = 'local', distance = 20.0, color = { 120, 190, 255 } },
+    ooc  = { enabled = false, scope = 'global', distance = 20.0, color = { 150, 156, 168 } },
+    looc = { enabled = false, scope = 'local', distance = 20.0, color = { 150, 156, 168 } },
 }
 
 -- Values the chat knows by itself, for arguments named like them (or typed so by ox_lib):

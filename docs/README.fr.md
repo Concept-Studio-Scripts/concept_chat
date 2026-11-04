@@ -35,7 +35,7 @@ Le dossier peut aussi garder le nom `concept_chat`. `provide 'chat'` couvre alor
 
 ## Configuration
 
-En haut de `config.lua` : `Config.Locale` (en, hu, de, es, fr, it, pl, pt), `Config.Names` (`character`, `player`, `both`, `id`, `anonymous`), `Config.Theme`, `Config.Accent`, `Config.NameColor`, `Config.CommandColor`, `Config.TextColor`, `Config.Scale`, `Config.Debug`. Plus bas : position, touche, fondu, limite de messages et cooldown, `Config.Fallback` et `Config.NameFormat` (par exemple `'[{id}] {name}'`), les commandes `/me`, `/do`, `/ooc`, `/looc` (désactivées par défaut), suggestions de commandes (`Config.Suggestions`, `Config.SuggestValues`), chat_theme et annonces txAdmin.
+En haut de `config.lua` : `Config.Locale` (en, hu, de, es, fr, it, pl, pt), `Config.Names` (`character`, `player`, `both`, `id`, `anonymous`), `Config.Theme`, `Config.Accent`, `Config.NameColor`, `Config.CommandColor`, `Config.TextColor`, `Config.Scale`, `Config.Debug`. Plus bas : position, touche, fondu, limite de messages et cooldown, `Config.Fallback` et `Config.NameFormat` (par exemple `'[{id}] {name}'`), les commandes `/me`, `/do`, `/ooc`, `/looc` (désactivées par défaut), suggestions de commandes (`Config.Suggestions`, `Config.SuggestValues`), chat_theme et annonces txAdmin. La portée du HRP se règle avec `scope` dans `Config.Commands` : `'global'` touche tout le serveur, `'local'` seulement les joueurs proches (dans un rayon de `distance` mètres). `/clear` vide votre propre chat (`Config.ClearCommand`). Les messages des joueurs s'affichent aussi dans la console du serveur, comme avec le chat par défaut ; `Config.ConsoleLog = false` le désactive.
 
 ## Style, onglets et éditeur
 
