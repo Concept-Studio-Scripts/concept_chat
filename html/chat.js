@@ -369,6 +369,16 @@
     if (m.text) Object.assign(cfg.text, m.text);
   }
 
+  // The chat is drawn for 1920x1080. --cc-scale is Config.Scale times how big the screen is next to that,
+  // so other resolutions keep the same proportions. The page gets a resize event when the resolution changes.
+  let userScale = 1;
+  function applyScale() {
+    const screen = Math.min(2.5, Math.max(0.5, Math.min(innerWidth / 1920, innerHeight / 1080)));
+    document.documentElement.style.setProperty("--cc-scale", (userScale * screen).toFixed(3));
+  }
+  addEventListener("resize", applyScale);
+  applyScale();
+
   // the shared theme (docs/THEMES.md): our own config, or concept_ui's look while it runs
   function applyTheme(m) {
     const doc = document.documentElement;
@@ -376,7 +386,8 @@
     const accent = C.rgb(m.accent);
     if (accent) doc.style.setProperty("--cc-accent", accent);
     else doc.style.removeProperty("--cc-accent");
-    if (m.scale > 0) doc.style.setProperty("--cc-scale", String(Math.min(2, Math.max(0.6, m.scale))));
+    if (m.scale > 0) userScale = Math.min(2, Math.max(0.6, m.scale));
+    applyScale();
     const colour = /^rgba?\(\s*[\d.]+\s*,\s*[\d.]+\s*,\s*[\d.]+\s*(,\s*[\d.]+\s*)?\)$/;
     for (const [name, v] of [["--cc-bg", m.background], ["--cc-bg-2", m.background2]]) {
       if (typeof v === "string" && colour.test(v)) doc.style.setProperty(name, v);

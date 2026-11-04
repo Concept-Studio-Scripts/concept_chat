@@ -67,7 +67,7 @@ html, body {
   flex-direction: column;
   gap: calc(4px * var(--cc-scale));
   max-height: min(calc(11 * 33px * var(--cc-scale)), 32vh);
-  padding-bottom: 4px; /* room for the hard shadows */
+  padding-bottom: calc(4px * var(--cc-scale)); /* room for the hard shadows */
   overflow-y: hidden;
   scrollbar-width: none;
   mask-image: linear-gradient(180deg, transparent 0, #000 calc(18px * var(--cc-scale)));
@@ -75,10 +75,10 @@ html, body {
 #cc-chat.open .cc-log { overflow-y: auto; }
 .cc-log::-webkit-scrollbar { display: none; }
 /* while typing: a thin bar shows there is more above (SCROLL_MARK) */
-#cc-chat.open .cc-log::-webkit-scrollbar { display: block; width: 4px; }
+#cc-chat.open .cc-log::-webkit-scrollbar { display: block; width: calc(4px * var(--cc-scale)); }
 #cc-chat.open .cc-log::-webkit-scrollbar-thumb { background: rgba(255, 255, 255, 0.35); border-radius: 2px; }
 #cc-chat.open .cc-log::-webkit-scrollbar-track { background: transparent; }
-.cc-more { display: none; align-self: flex-start; margin: 2px 0 4px; padding: 1px 8px; border-radius: 4px;
+.cc-more { display: none; align-self: flex-start; margin: 2px 0 calc(4px * var(--cc-scale)); padding: 1px calc(8px * var(--cc-scale)); border-radius: calc(4px * var(--cc-scale));
   background: rgba(17, 19, 27, 0.86); color: #fff; font-size: calc(12px * var(--cc-scale)); font-weight: 600; }
 #cc-chat.open .cc-more.show { display: block; }
 
@@ -107,7 +107,7 @@ html, body {
 }
 .cc-row.tpl { flex-wrap: wrap; padding: calc(3px * var(--cc-scale)) calc(12px * var(--cc-scale)) calc(3px * var(--cc-scale)) calc(3px * var(--cc-scale)); }
 /* old messages fade away while the chat is closed */
-.cc-row.old { opacity: 0; transform: translateX(-6px); }
+.cc-row.old { opacity: 0; transform: translateX(calc(-6px * var(--cc-scale))); }
 #cc-chat.open .cc-row.old,
 #cc-chat[data-mode="always"] .cc-row.old { opacity: 1; transform: none; transition-duration: 0.18s; }
 /* mode "hidden": messages only while typing */
