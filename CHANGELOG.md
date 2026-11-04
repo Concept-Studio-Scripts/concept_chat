@@ -2,8 +2,10 @@
 
 ## Unreleased
 
+- Fix: a `chat_theme` resource (qbx_chat_theme, esx_chat_theme, chat-theme-gtao) no longer replaces the built-in `default` message template, which hid the name tag in front of every message.
+
 - Input bar designs: `classic` (the original), `slim`, `pill` (`Config.Input`), selectable in `/editchat`.
-- Background opacity 20-100% for the message list and input bar (`Config.Opacity`), a slider in `/editchat`.
+- Background opacity 0-100% (0 = no panel at all, only the text and the accent line) for the message list and input bar (`Config.Opacity`), a slider in `/editchat`.
 
 - `/editchat`: a settings panel like concept_ui's `/editui`, with the chat as the live preview. Style, message mode, place, tabs, size, fade, rows and width. Save for me (KVP) or, for admins (`concept_chat.edit`), save for everyone to `chat_settings.json`. `Config.EditCommand`, `Config.EditPermission`, `Config.PlayerSettings`.
 - Styles for the message list: `classic`, `glass`, `depth`, `neon`, `minimal` (`Config.Style`). Players pick one with `/chatstyle`, saved per player (`Config.StyleCommand`). Exports `SetChatStyle` and `GetChatStyle`.

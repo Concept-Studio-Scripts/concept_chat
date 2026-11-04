@@ -252,7 +252,7 @@
   }
 
   // /editchat's settings, the same rules as shared/settings.lua: unknown keys and values go, numbers stay in range
-  const SETTING_RANGES = { scale: [0.6, 1.6], fade: [2, 60], rows: [4, 20], width: [360, 800], opacity: [20, 100] };
+  const SETTING_RANGES = { scale: [0.6, 1.6], fade: [2, 60], rows: [4, 20], width: [360, 800], opacity: [0, 100] };
   const INPUT_NAMES = ["classic", "slim", "pill"];
   const STYLE_NAMES = ["classic", "glass", "depth", "neon", "minimal"];
   const MODE_NAMES = ["fade", "always", "hidden"];

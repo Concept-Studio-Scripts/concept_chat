@@ -69,7 +69,7 @@ Most commands never say which values they take, so the chat also works them out 
 
 A plain `RegisterCommand` sends nothing about its arguments. Describe those commands in `Config.Suggestions` in `config.lua`. When a script does describe its command, its own text wins and the table only fills the gaps, such as the values of an argument.
 
-`chat_theme` metadata from other resources is read too, so existing chat themes load their stylesheet and templates (`Config.ChatThemes`).
+`chat_theme` metadata from other resources is read too, so existing chat themes load their stylesheet and templates (`Config.ChatThemes`). Their `default`, `defaultAlt` and `print` templates are left out, so a theme like qbx_chat_theme or esx_chat_theme cannot replace the normal message row and its name tag.
 
 ## Names
 
@@ -91,7 +91,7 @@ The theme sets the colours, the style sets how the message list looks. `Config.S
 
 ## Input bar and background
 
-`Config.Input` picks the input bar: `classic` (the original bar with the slanted tag), `slim` (thin bar with an underline) or `pill` (round bar with a soft glow). It works with every style and with tabs. `Config.Opacity` (20 to 100, default 100) scales how strong the backgrounds of the message list and the input bar are. 100 is the normal look, lower values let the game show through. Players can change both in `/editchat` (Input bar and Background) and see it live.
+`Config.Input` picks the input bar: `classic` (the original bar with the slanted tag), `slim` (thin bar with an underline) or `pill` (round bar with a soft glow). It works with every style and with tabs. `Config.Opacity` (0 to 100, default 100) scales how strong the backgrounds of the message list and the input bar are. 100 is the normal look, lower values let the game show through. 0 removes the panel completely (also neon's dark box and the glass blur), only the text, the tags and the accent line stay. Players can change both in `/editchat` (Input bar and Background) and see it live.
 
 ## Chat editor
 

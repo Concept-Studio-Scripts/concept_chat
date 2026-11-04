@@ -35,7 +35,7 @@ Config.StyleCommand = 'chatstyle'
 --   slim     no box, a thin line under the text and a small tag
 --   pill     a round bar with a soft glow in the main colour
 Config.Input = 'classic'
--- How strong the styles' backgrounds are, 20 to 100 percent. 100 = as designed (neon's dark panel, glass,
+-- How strong the styles' backgrounds are, 0 to 100 percent (0 = no panel at all). 100 = as designed (neon's dark panel, glass,
 -- the row boxes, the input bar). Lower lets more of the game show through.
 Config.Opacity = 100
 

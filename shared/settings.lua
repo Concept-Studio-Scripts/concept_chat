@@ -12,7 +12,7 @@ local RANGES = {
     fade = { 2, 60 },
     rows = { 4, 20 },
     width = { 360, 800 },
-    opacity = { 20, 100 }, -- percent of each style's own background
+    opacity = { 0, 100 }, -- percent of each style's own background
 }
 
 local function num(v, key)

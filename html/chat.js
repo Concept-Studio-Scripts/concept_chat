@@ -53,6 +53,7 @@
   const suggestions = new Map(); // name -> { name, help, params }
   // the default chat's built-in templates; "default" is the plain row, used when a hook wraps a message
   const BUILTIN_DEFAULT = '<span class="cc-author"><span class="cc-name">{0}</span></span><span class="cc-text">{1}</span>';
+  const BUILTIN = { default: 1, defaultAlt: 1, print: 1 };
   const templates = { default: BUILTIN_DEFAULT, defaultAlt: '<span class="cc-text">{0}</span>', print: '<span class="cc-print">{0}</span>' };
   // chat modes (the default chat's registerMode); Tab switches, "_global" is everyone
   const modes = [{ name: "_global", displayName: "", color: null }];
@@ -487,7 +488,9 @@
     if (s.width > 0) doc.style.setProperty("--cc-width", s.width);
     root.dataset.input = C.INPUT_NAMES.includes(s.input) ? s.input : "classic";
     // 100 = each style's own background, lower lets the game show through
-    root.style.setProperty("--cc-op", s.opacity > 0 ? s.opacity / 100 : 1);
+    const op = typeof s.opacity === "number" ? s.opacity / 100 : 1;
+    root.style.setProperty("--cc-op", op);
+    root.classList.toggle("bare", op === 0); // 0: no panel at all, only the text and the style's line
     chatScale = s.scale > 0 ? s.scale : 1;
     applyScale();
     const list = TABS.filter((t) => Array.isArray(s.tabList) && s.tabList.includes(t));
@@ -546,8 +549,13 @@
       link.href = m.css;
       document.head.appendChild(link);
     }
+    // A theme's own "default", "defaultAlt" and "print" are skipped: qbx_chat_theme and esx_chat_theme ship
+    // a "default" made for the old chat, and taking it put every message in their markup without our name tag.
+    // A script that really wants a new default still can with chat:addTemplate.
     if (m.templates && typeof m.templates === "object") {
-      for (const [id, html] of Object.entries(m.templates)) if (typeof html === "string") templates[id] = html;
+      for (const [id, html] of Object.entries(m.templates)) {
+        if (typeof html === "string" && !(id in BUILTIN)) templates[id] = html;
+      }
     }
   }
 
