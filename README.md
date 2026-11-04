@@ -129,7 +129,7 @@ Admins have the `concept_chat.edit` ACE (`add_ace group.admin concept_chat.edit 
 
 ## Players
 
-T opens the chat (rebind under Settings, Key Bindings, FiveM). Tab completes a command or switches mode, Up and Down bring back earlier messages. `/chatmode` switches between fade, always and hidden, `/chatstyle` between the styles. Ctrl+Tab switches the tabs when they are on.
+T opens the chat (rebind under Settings, Key Bindings, FiveM). Tab completes a command or switches mode, Up and Down bring back earlier messages. `/chatmode` switches between fade, always and hidden, `/chatstyle` between the styles. Ctrl+Tab switches the tabs when they are on. The mouse wheel or PageUp / PageDown scrolls back through the history; a hint shows when new messages arrive below.
 
 ## Config
 

@@ -38,6 +38,10 @@ No começo do `config.lua`: `Config.Locale` (en, hu, de, es, fr, it, pl, pt), `C
 
 O `pt` é português do Brasil, escrito para soar natural em Portugal também, quando possível.
 
+## Estilo, abas e editor
+
+A lista de mensagens tem cinco estilos: `classic`, `glass`, `depth`, `neon`, `minimal` (`Config.Style`); cada jogador troca com `/chatstyle`. `Config.Tabs` coloca as abas Tudo / IC / OOC acima das mensagens, Ctrl+Tab alterna. `Config.Input` escolhe a barra de digitação (`classic`, `slim`, `pill`) e `Config.Opacity` a força do fundo (0 = sem painel). `/editchat` ajusta tudo ao vivo: "Salvar para mim" vale só para o jogador, "Salvar para todos" exige o ACE `concept_chat.edit` (`chat_settings.json`; `editchat reset` no console volta ao config.lua). Rolagem: roda do mouse ou PageUp / PageDown.
+
 ## Concept Bridge
 
 Os nomes dos personagens vêm do módulo `Framework` do bridge e as sugestões de `item` do módulo `Inventory`, então funciona qualquer framework e inventário que o bridge suporte. A linha de início mostra qual framework o bridge encontrou. O `dependency` do FiveM não verifica versões, então use o bridge 1.0.0 ou mais recente. No ESX o nome vem de `firstName` e `lastName`; se o seu ESX guarda em outro lugar, o chat mostra o próximo nome de `Config.Fallback`.

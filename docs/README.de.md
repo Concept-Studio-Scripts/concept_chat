@@ -36,6 +36,10 @@ Der Ordner darf auch `concept_chat` heißen. Dann deckt `provide 'chat'` Resourc
 
 Oben in der `config.lua`: `Config.Locale` (en, hu, de, es, fr, it, pl, pt), `Config.Names` (`character`, `player`, `both`, `id`, `anonymous`), `Config.FollowUiTheme`, `Config.Theme`, `Config.Accent`, `Config.Scale`, `Config.Debug`. Darunter: Position, Taste, Ausblenden, Nachrichtenlimit und Cooldown, `Config.Fallback` und `Config.NameFormat` (zum Beispiel `'[{id}] {name}'`), die Befehle `/me`, `/do`, `/ooc`, `/looc` (standardmäßig aus), Befehlsvorschläge (`Config.Suggestions`, `Config.SuggestValues`), chat_theme und txAdmin-Ankündigungen.
 
+## Stil, Tabs und Editor
+
+Die Nachrichtenliste gibt es in fünf Stilen: `classic`, `glass`, `depth`, `neon`, `minimal` (`Config.Style`), Spieler wechseln mit `/chatstyle`. `Config.Tabs` setzt die Tabs Alle / IC / OOC über die Nachrichten, Strg+Tab wechselt. `Config.Input` wählt die Eingabeleiste (`classic`, `slim`, `pill`), `Config.Opacity` die Stärke des Hintergrunds (0 = kein Panel). `/editchat` stellt alles live ein: "Für mich speichern" gilt nur für den Spieler, "Für alle speichern" braucht die ACE `concept_chat.edit` (`chat_settings.json`, `editchat reset` in der Konsole setzt zurück). Scrollen: Mausrad oder Bild hoch / Bild runter.
+
 ## Concept Bridge
 
 Charakternamen kommen aus dem `Framework`-Modul der Bridge, die `item`-Vorschläge aus ihrem `Inventory`-Modul. So läuft jedes Framework und Inventar, das die Bridge kennt. Die Startzeile zeigt, welches Framework die Bridge gefunden hat. `dependency` in FiveM prüft keine Versionen, nimm also Bridge 1.0.0 oder neuer. Bei ESX kommt der Name aus `firstName` und `lastName`; speichert dein ESX ihn woanders, zeigt der Chat den nächsten Namen aus `Config.Fallback`.

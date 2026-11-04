@@ -36,6 +36,10 @@ A mappa maradhat `concept_chat` is. Ilyenkor a `provide 'chat'` lefedi a `depend
 
 A `config.lua` elején: `Config.Locale` (en, hu, de, es, fr, it, pl, pt), `Config.Names` (`character`, `player`, `both`, `id`, `anonymous`), `Config.FollowUiTheme`, `Config.Theme`, `Config.Accent`, `Config.Scale`, `Config.Debug`. Lejjebb: pozíció, gomb, elhalványulás, üzenetlimit és cooldown, `Config.Fallback` és `Config.NameFormat` (például `'[{id}] {name}'`), a `/me`, `/do`, `/ooc`, `/looc` parancsok (alapból kikapcsolva), parancs javaslatok (`Config.Suggestions`, `Config.SuggestValues`), chat_theme betöltés és txAdmin bejelentések.
 
+## Stílus, fülek és szerkesztő
+
+Az üzenetlista öt stílusban jelenhet meg: `classic`, `glass`, `depth`, `neon`, `minimal` (`Config.Style`), a játékos a `/chatstyle` paranccsal vált. A `Config.Tabs` Összes / IC / OOC füleket tesz az üzenetek fölé, Ctrl+Tab vált köztük. A `Config.Input` a beviteli sáv formája (`classic`, `slim`, `pill`), a `Config.Opacity` a háttér erőssége (0 = nincs panel). A `/editchat` panelen minden élőben állítható: "Mentés nekem" csak a játékosnak szól, "Mentés mindenkinek" a `concept_chat.edit` ACE-szal megy (`chat_settings.json`, a konzolban az `editchat reset` visszaállít). Görgetés: egérgörgő vagy PageUp / PageDown.
+
 ## Concept Bridge
 
 A karakternevek a bridge `Framework` moduljából jönnek, az `item` javaslatok az `Inventory` moduljából, így minden framework és inventory működik, amit a bridge ismer. Az indulási sor mutatja, melyik frameworköt találta a bridge. A FiveM `dependency` nem ellenőriz verziót, ezért 1.0.0 vagy újabb bridge kell. ESX-nél a név a `firstName` és `lastName` mezőkből jön; ha a te ESX-ed máshol tárolja, a chat a `Config.Fallback` következő nevét mutatja.
