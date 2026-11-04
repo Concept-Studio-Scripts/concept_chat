@@ -2,7 +2,9 @@
 
 ## 1.0.0 (2026-11-04)
 
-First release. The chat that used to live in concept_ui, now its own resource.
+First release. The chat that used to live in concept_ui, now its own resource. Free and open source (MIT).
+
+- Docs in Hungarian, German, Spanish, French, Italian, Polish and Portuguese (`docs/README.*.md`).
 
 - Needs concept_bridge: character names and the framework come from its Framework module, item suggestions from its Inventory module. `/cchattest` checks that it runs.
 

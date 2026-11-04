@@ -4,7 +4,9 @@ A chat for FiveM that takes the place of the default `chat` resource. Scripts wr
 
 This is an independent implementation. It shares no code with the default chat resource; only the public events and exports are the same, so other scripts can talk to it.
 
-Needs concept_bridge (1.0.0 or newer), which finds the framework and the inventory. Works with or without concept_ui and concept_hud.
+Needs concept_bridge (1.0.0 or newer), which finds the framework and the inventory. Works with or without concept_ui and concept_hud. Free and open source (MIT).
+
+Docs in other languages: [Magyar](docs/README.hu.md), [Deutsch](docs/README.de.md), [Español](docs/README.es.md), [Français](docs/README.fr.md), [Italiano](docs/README.it.md), [Polski](docs/README.pl.md), [Português](docs/README.pt.md). The event and export list is in English only.
 
 ## Requirements
 
@@ -134,7 +136,6 @@ A warning shows when something will not work the way the config asks, for exampl
 - After updating, the console shows `attempt to call a nil value` in `client/main.lua`: the server still uses the old file list. Run `refresh` and then `ensure chat` in the server console, or restart the server.
 - The chat stops at start and asks for concept_bridge: `ensure concept_bridge` before `ensure chat`.
 - Messages have no name tag on Qbox or ESX: update to this version. qbx_chat_theme and esx_chat_theme may keep their stylesheet (it can change the font), but not the message row.
-
 - The console says another resource called chat is running: the default chat is still started. Remove `ensure chat` for it, or delete its folder, and name this one `chat`.
 - A script fails with "No such export addMessage in resource chat": this folder is still called `concept_chat`. Rename it to `chat`.
 - Names show the FiveM name instead of the character: the character is not loaded yet, or no supported framework runs. Check the startup line.
