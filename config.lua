@@ -62,6 +62,10 @@ Config.Tabs = {
 -- Extra console lines. Leave off on a live server.
 Config.Debug = false
 
+-- Every player message also goes to the server console (and so to txAdmin's log), like the default chat.
+-- false = keep the console free of chat.
+Config.ConsoleLog = true
+
 -- position
 
 -- Where the chat sits: top-left | middle-left | bottom-left

@@ -187,7 +187,7 @@ local function routeMessage(src, message, mode, fromConsole)
     else
         TriggerClientEvent('chat:addMessage', tonumber(target) or -1, outMessage)
     end
-    if not fromConsole then
+    if not fromConsole and Config.ConsoleLog ~= false then
         print(('%s^7%s: %s^7'):format(author, m and (' (' .. m.displayName .. ')') or '', message))
     end
 end

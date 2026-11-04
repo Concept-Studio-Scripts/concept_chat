@@ -145,7 +145,7 @@ At start the server console gets one line:
 [concept_chat] 1.0.0 | running as: chat | framework: qbx_core | names: character | theme: from concept_ui
 ```
 
-A warning shows when something will not work the way the config asks, for example character names with no framework running. Errors in another script's message hook or mode print in red with the script's name. `Config.Debug = true` adds a few notes; with it off nothing else is printed.
+A warning shows when something will not work the way the config asks, for example character names with no framework running. Errors in another script's message hook or mode print in red with the script's name. `Config.Debug = true` adds a few notes; with it off nothing else is printed. Player messages are printed too, like the default chat does (txAdmin keeps them in its log); `Config.ConsoleLog = false` turns that off.
 
 ## Troubleshooting
 
