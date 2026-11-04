@@ -1,0 +1,123 @@
+/* /editchat, the same look as concept_ui's /editui panel */
+
+#cc-editor {
+  --s: var(--cc-ed-scale, 1);
+  position: fixed;
+  top: 50%;
+  right: calc(28px * var(--s));
+  z-index: 45;
+  display: none;
+  transform: translateY(-50%);
+}
+#cc-editor.show { display: block; animation: cc-ed-in 0.32s cubic-bezier(.16, 1.3, .32, 1); }
+@keyframes cc-ed-in { from { opacity: 0; transform: translate(30px, -50%); } to { opacity: 1; transform: translateY(-50%); } }
+
+.cc-ed-card {
+  display: flex;
+  flex-direction: column;
+  width: calc(400px * var(--s));
+  max-height: 92vh;
+  border-radius: var(--cc-radius);
+  background: var(--cc-bg);
+  box-shadow: var(--cc-shadow);
+  overflow: hidden;
+}
+.cc-ed-head {
+  padding: calc(12px * var(--s)) calc(18px * var(--s));
+  background: rgb(var(--cc-accent));
+  color: rgb(var(--cc-on-accent, 255, 255, 255));
+  font: 700 calc(17px * var(--s)) "CC Brand", sans-serif;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+}
+.cc-ed-body { padding: calc(6px * var(--s)) calc(18px * var(--s)) calc(10px * var(--s)); overflow-y: auto; }
+.cc-ed-body::-webkit-scrollbar { width: calc(4px * var(--s)); }
+.cc-ed-body::-webkit-scrollbar-thumb { background: rgba(var(--cc-accent), 0.7); }
+.cc-ed-sec { margin-top: calc(10px * var(--s)); }
+.cc-ed-label {
+  margin-bottom: calc(5px * var(--s));
+  color: var(--cc-dim);
+  font: calc(14px * var(--s)) "CC Label", sans-serif;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+}
+.cc-ed-chips { display: flex; flex-wrap: wrap; gap: calc(6px * var(--s)); }
+.cc-ed-chip, .cc-ed-btn {
+  border: 0;
+  cursor: pointer;
+  color: var(--cc-text);
+  transform: skewX(-8deg);
+}
+.cc-ed-chip {
+  padding: calc(5px * var(--s)) calc(11px * var(--s));
+  border-radius: calc(3px * var(--s));
+  background: var(--cc-bg-2);
+  font: 600 calc(14px * var(--s)) "CC Body", sans-serif;
+  text-transform: capitalize;
+}
+.cc-ed-chip:hover { background: rgba(var(--cc-accent), 0.35); }
+.cc-ed-chip.on { background: rgb(var(--cc-accent)); color: rgb(var(--cc-on-accent, 255, 255, 255)); }
+.cc-ed-slider { display: flex; align-items: center; gap: calc(10px * var(--s)); }
+.cc-ed-slider input { flex: 1; height: calc(18px * var(--s)); accent-color: rgb(var(--cc-accent)); cursor: pointer; }
+.cc-ed-value { min-width: calc(56px * var(--s)); text-align: right; font: 600 calc(14px * var(--s)) "CC Body", sans-serif; }
+.cc-ed-buttons {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: calc(8px * var(--s));
+  padding: calc(12px * var(--s)) calc(18px * var(--s)) calc(4px * var(--s));
+  border-top: 1px solid var(--cc-line);
+}
+.cc-ed-btn {
+  height: calc(40px * var(--s));
+  border-radius: calc(3px * var(--s));
+  font: 700 calc(14px * var(--s)) "CC Brand", sans-serif;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+}
+.cc-ed-btn.ghost { background: transparent; box-shadow: inset 0 0 0 2px var(--cc-line); }
+.cc-ed-btn.ghost:hover { box-shadow: inset 0 0 0 2px rgba(var(--cc-accent), 0.8); }
+.cc-ed-btn.solid { background: rgb(var(--cc-accent)); color: rgb(var(--cc-on-accent, 255, 255, 255)); }
+.cc-ed-btn.solid:hover { filter: brightness(1.12); }
+.cc-ed-hint {
+  padding: calc(6px * var(--s)) calc(18px * var(--s)) calc(10px * var(--s));
+  color: var(--cc-dim);
+  font: calc(13px * var(--s)) "CC Label", sans-serif;
+  text-align: center;
+}
+
+.cc-ed-colour { display: flex; align-items: center; gap: calc(10px * var(--s)); }
+.cc-ed-swatch { flex: none; width: calc(26px * var(--s)); height: calc(26px * var(--s)); border-radius: calc(3px * var(--s)); box-shadow: inset 0 0 0 2px var(--cc-line); }
+.cc-ed-colour input[type="range"] {
+  flex: 1;
+  height: calc(14px * var(--s));
+  border-radius: calc(7px * var(--s));
+  background: linear-gradient(90deg, #e63333, #e6e633, #33e633, #33e6e6, #3333e6, #e633e6, #e63333);
+  cursor: pointer;
+  -webkit-appearance: none;
+}
+.cc-ed-colour input[type="range"]::-webkit-slider-thumb {
+  width: calc(10px * var(--s));
+  height: calc(22px * var(--s));
+  border-radius: 2px;
+  background: #fff;
+  box-shadow: 0 0 0 2px rgba(0, 0, 0, 0.5);
+  -webkit-appearance: none;
+}
+.cc-ed-hex {
+  width: calc(84px * var(--s));
+  padding: calc(4px * var(--s)) calc(6px * var(--s));
+  border: 0;
+  border-radius: calc(3px * var(--s));
+  outline: none;
+  background: var(--cc-bg-2);
+  color: var(--cc-text);
+  font: 600 calc(14px * var(--s)) "CC Body", sans-serif;
+}
+.cc-ed-hex:focus { box-shadow: inset 0 0 0 2px rgb(var(--cc-accent)); }
+.cc-ed-dot { width: calc(26px * var(--s)); height: calc(26px * var(--s)); border: 0; border-radius: 50%; cursor: pointer; }
+.cc-ed-dot.on { box-shadow: 0 0 0 2px var(--cc-bg), 0 0 0 4px var(--cc-text); }
+.cc-ed-small { width: 100%; height: calc(32px * var(--s)); margin-top: calc(10px * var(--s)); }
+
+/* the chat while the editor shows it: nothing to type into */
+#cc-chat.preview .cc-input { pointer-events: none; }
+#cc-chat.preview .cc-sugg { display: none; }
