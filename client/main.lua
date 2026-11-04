@@ -117,6 +117,16 @@ local function setOpen(v)
     send(v and 'open' or 'close')
     if not v then return end
     -- after Alt-Tab the game can come back without the page's keyboard focus: take it again while the chat is open
+    -- the page has no cursor, so the mouse wheel is read here and sent on (SCROLL_MARK)
+    CreateThread(function()
+        while open do
+            Wait(0)
+            DisableControlAction(0, 14, true)
+            DisableControlAction(0, 15, true)
+            if IsDisabledControlJustPressed(0, 15) then send('scroll', { dir = -1 }) end
+            if IsDisabledControlJustPressed(0, 14) then send('scroll', { dir = 1 }) end
+        end
+    end)
     CreateThread(function()
         while open do
             Wait(250)

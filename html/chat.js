@@ -19,7 +19,7 @@
   const root = el("div");
   root.id = "cc-chat";
   root.innerHTML =
-    '<div class="cc-log"></div>' +
+    '<div class="cc-log"></div><div class="cc-more"></div>' + // SCROLL_MARK
     '<div class="cc-input"><span class="cc-mode"></span><input type="text" dir="auto" spellcheck="false" autocomplete="off"/>' +
     '<span class="cc-count"></span></div><div class="cc-sugg"></div>';
   document.body.appendChild(root);
@@ -29,6 +29,17 @@
   const mode = bar.querySelector(".cc-mode");
   const count = bar.querySelector(".cc-count");
   const sugg = root.querySelector(".cc-sugg");
+  const more = root.querySelector(".cc-more");
+  const atBottom = () => log.scrollTop + log.clientHeight >= log.scrollHeight - 8;
+  function toBottom() {
+    log.scrollTop = log.scrollHeight;
+    more.classList.remove("show");
+  }
+  function scrollLog(px) {
+    log.scrollTop += px;
+    if (atBottom()) more.classList.remove("show");
+  }
+  log.addEventListener("scroll", () => { if (atBottom()) more.classList.remove("show"); });
 
   const suggestions = new Map(); // name -> { name, help, params }
   // the default chat's built-in templates; "default" is the plain row, used when a hook wraps a message
@@ -120,7 +131,7 @@
     flushQueued = false;
     if (!incoming.length) return;
     const rows = incoming.splice(0, incoming.length);
-    const stick = log.scrollTop + log.clientHeight >= log.scrollHeight - 8;
+    const stick = atBottom();
     // a flood only keeps the last maxMessages rows: the ones before never touch the page
     const keep = rows.slice(-cfg.maxMessages);
     const frag = document.createDocumentFragment();
@@ -131,7 +142,11 @@
       clearTimeout(log.firstChild._fade);
       log.firstChild.remove();
     }
-    if (stick || !open) log.scrollTop = log.scrollHeight;
+    if (stick || !open) toBottom();
+    else {
+      more.textContent = "\u2193 new messages";
+      more.classList.add("show");
+    }
     const now = keep.slice(-FADE_ROWS);
     for (const row of now) {
       row.animate([{ opacity: 0, transform: "translateX(-16px)" }, { opacity: 1, transform: "none" }], {
@@ -254,14 +269,14 @@
         duration: 260,
         easing: SPRING,
       });
-      log.scrollTop = log.scrollHeight;
+      toBottom();
       // the page can get the keyboard a moment after SetNuiFocus, so try a few times
       for (const ms of [0, 60, 200, 500]) setTimeout(keepFocus, ms);
     } else {
       input.blur();
       sugg.textContent = "";
       sugg.classList.remove("has");
-      log.scrollTop = log.scrollHeight;
+      toBottom();
     }
   }
 
@@ -338,9 +353,11 @@
       input.value = histPos < 0 ? "" : history[histPos];
       update();
     } else if (e.key === "PageUp") {
-      log.scrollTop -= log.clientHeight * 0.8;
+      scrollLog(-log.clientHeight * 0.8);
     } else if (e.key === "PageDown") {
-      log.scrollTop += log.clientHeight * 0.8;
+      scrollLog(log.clientHeight * 0.8);
+    } else if (e.key === "End" && e.ctrlKey) {
+      toBottom();
     }
   });
 
@@ -435,6 +452,9 @@
         break;
       case "open":
         setOpen(true);
+        break;
+      case "scroll":
+        if (open) scrollLog(m.dir * 33 * 3);
         break;
       case "refocus":
         keepFocus();
