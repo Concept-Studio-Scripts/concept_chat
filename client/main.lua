@@ -449,21 +449,8 @@ RegisterNetEvent('concept_chat:demoNames', function(list)
     end
 end)
 
-RegisterNUICallback('ready', function(_, cb)
-    cb({})
-    if nuiReady then return end
-    nuiReady = true
-    for i = 1, #queue do SendNUIMessage(queue[i]) end
-    queue = {}
-end)
-
-CreateThread(function()
-    Wait(1000)
-    if otherChatRunning() then
-        CC.Log.warn('another resource called "chat" is running, so concept_chat stays off.')
-        return
-    end
-    active = true
+-- everything the page needs to show the chat; sent again when the page reloads
+local function sendState()
     send('config', {
         position = position(),
         fadeMs = (Config.FadeSeconds or 9) * 1000,
@@ -477,6 +464,36 @@ CreateThread(function()
     -- like the default chat: the server answers with the modes and commands this player may use
     TriggerServerEvent('chat:init')
     refreshClientCommands()
+end
+
+RegisterNUICallback('ready', function(_, cb)
+    cb({})
+    if nuiReady then
+        -- the page loaded again (a resolution or window change can reload it): it starts empty and hidden
+        if open then
+            open = false
+            SetNuiFocus(false, false)
+        end
+        valuesSent = false
+        if active then
+            sendState()
+            applyHidden()
+        end
+        return
+    end
+    nuiReady = true
+    for i = 1, #queue do SendNUIMessage(queue[i]) end
+    queue = {}
+end)
+
+CreateThread(function()
+    Wait(1000)
+    if otherChatRunning() then
+        CC.Log.warn('another resource called "chat" is running, so concept_chat stays off.')
+        return
+    end
+    active = true
+    sendState()
 
     -- the pause menu hides the chat; checked twice a second, nothing runs per frame
     while true do
