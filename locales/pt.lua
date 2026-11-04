@@ -15,6 +15,7 @@ CC.Locales['pt'] = {
         hidden = 'Chat: só ao escrever',
     },
     tabs = { all = 'Tudo', ic = 'IC', ooc = 'OOC' },
+    newMessages = 'novas mensagens',
     style = 'Estilo do chat: %s',
     editor = {
         title = 'Definições do chat',

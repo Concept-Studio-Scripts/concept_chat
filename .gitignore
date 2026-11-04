@@ -1,3 +1,5 @@
 node_modules/
 .DS_Store
 dist/
+# the server's chat settings saved with /editchat
+chat_settings.json

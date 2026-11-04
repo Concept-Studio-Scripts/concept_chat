@@ -20,7 +20,7 @@ $include = @(
     'client', 'server', 'shared', 'locales', 'html', 'docs'
 )
 # Never in the zip, even if it sits in an included folder.
-$forbidden = @('theme.json', '.git', 'node_modules', 'test', 'tests', '.github', 'tools', 'dist')
+$forbidden = @('theme.json', 'chat_settings.json', '.git', 'node_modules', 'test', 'tests', '.github', 'tools', 'dist')
 # Files in docs/ that are only for us.
 $devDocs = @('FORUM_POST.md', 'RELEASE.md', 'RELEASE_CHECKLIST.md', 'CHAT_COMPAT.md')
 $langs = 'hu', 'de', 'es', 'fr', 'it', 'pl', 'pt'

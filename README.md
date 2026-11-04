@@ -125,7 +125,7 @@ The theme sets the colours, the style sets how the message list looks. `Config.S
 - Save for me: kept on the player's PC (KVP), only for them. `/chatmode` and `/chatstyle` change the same settings.
 - Save for everyone: admins only. Written to `chat_settings.json` in the resource folder and sent to every player at once. Players who saved their own settings keep theirs.
 
-Admins have the `concept_chat.edit` ACE (`add_ace group.admin concept_chat.edit allow`), or anyone while `Config.Debug` is on. `editchat reset` in the server console goes back to config.lua. `Config.EditCommand = false` removes the editor, `Config.PlayerSettings = false` lets only the server's settings count.
+Admins have the `concept_chat.edit` ACE (`add_ace group.admin concept_chat.edit allow`). `editchat reset` in the server console goes back to config.lua. `Config.EditCommand = false` removes the editor, `Config.PlayerSettings = false` lets only the server's settings count.
 
 ## Players
 

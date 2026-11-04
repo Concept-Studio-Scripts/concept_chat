@@ -155,7 +155,7 @@
     }
     if (stick || !open) toBottom();
     else {
-      more.textContent = "\u2193 new messages";
+      more.textContent = "\u2193 " + (cfg.text.newMessages || "new messages");
       more.classList.add("show");
     }
     const now = keep.slice(-FADE_ROWS);
