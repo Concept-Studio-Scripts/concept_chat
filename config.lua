@@ -8,7 +8,7 @@ Config = {}
 Config.Locale = 'en'
 
 -- The name on a player's messages, always built on the server:
---   'character' the RP name (ox_core, QBCore, Qbox or ESX, through concept_bridge when it runs)
+--   'character' the RP name (ox_core, QBCore, Qbox or ESX, through concept_bridge)
 --   'player'    the FiveM name          'both'       "John Doe (Kristof)"
 --   'id'        "#12"                   'anonymous'  one word for everybody (from the language file)
 Config.Names = 'character'
@@ -105,7 +105,7 @@ Config.Commands = {
 
 -- Values the chat knows by itself, for arguments named like them (or typed so by ox_lib):
 --   players   target, player, playerId, or an id whose help says player: the online players, id and name
---   items     item: the items of ox_inventory or QBCore
+--   items     item: the items of the inventory concept_bridge uses
 --   vehicles  model, vehicle, car: the game's vehicle models
 --   weather   weather: the weather types
 -- Choices written in an argument's help ("on | off", "poly, box, sphere") become values too.

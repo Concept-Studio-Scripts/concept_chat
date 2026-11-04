@@ -1,6 +1,10 @@
 # Changelog
 
-## Unreleased
+## 1.0.0 (2026-11-04)
+
+First release. The chat that used to live in concept_ui, now its own resource.
+
+- Needs concept_bridge: character names and the framework come from its Framework module, item suggestions from its Inventory module. `/cchattest` checks that it runs.
 
 - Fix: a `chat_theme` resource (qbx_chat_theme, esx_chat_theme, chat-theme-gtao) no longer replaces the built-in `default` message template, which hid the name tag in front of every message.
 
@@ -10,10 +14,6 @@
 - `/editchat`: a settings panel like concept_ui's `/editui`, with the chat as the live preview. Style, message mode, place, tabs, size, fade, rows and width. Save for me (KVP) or, for admins (`concept_chat.edit`), save for everyone to `chat_settings.json`. `Config.EditCommand`, `Config.EditPermission`, `Config.PlayerSettings`.
 - Styles for the message list: `classic`, `glass`, `depth`, `neon`, `minimal` (`Config.Style`). Players pick one with `/chatstyle`, saved per player (`Config.StyleCommand`). Exports `SetChatStyle` and `GetChatStyle`.
 - All / IC / OOC tabs above the messages while the chat is open, with counts (`Config.Tabs`). Ctrl+Tab or Tab on an empty box switches, a click too with `mouse = true`.
-
-## 1.0.0
-
-First release. The chat that used to live in concept_ui, now its own resource.
 
 - `/cchattest` (and `/cstest` together with concept_ui): tests every chat feature and what other scripts use (exports, hooks that change or cancel a message, suggestions, `chat:clear`, the `chatMessage` event, the name cache), asks a few yes / no questions and writes `selftest_results.md` and `.json`. Nothing reaches other players. Settings in `Config.Selftest`.
 - One theme with concept_ui: while it runs the chat follows its look (`Config.FollowUiTheme`), docs/THEMES.md lists the values.

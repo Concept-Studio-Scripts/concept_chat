@@ -2,7 +2,7 @@
 
 What scripts written for FiveM's default chat usually do, and what concept_chat should show. Most of it runs in one go with the test resource in `tests/chat_compat`: copy that folder into `resources`, `ensure chat_compat` after the chat, then `/chatcompat` in game (`/chatcompatclear` empties the chat). Write the date and the result next to each line.
 
-TODO Kristof: run it once with the folder named `chat` (default chat removed) and once with the folder named `concept_chat` while the default chat still runs.
+Run it twice: once with the folder named `chat` (default chat removed) and once with the folder named `concept_chat` while the default chat still runs. concept_bridge has to be started first both times.
 
 ## Start and names
 

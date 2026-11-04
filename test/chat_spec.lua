@@ -167,8 +167,17 @@ for name, fn in pairs(exported) do
 end
 exports = setmetatable({}, {
     __call = function(_, name, fn) exported[name] = fn end,
-    __index = function() return setmetatable({}, { __index = function(_, k) return function(_, ...) return exported[k](...) end end }) end,
+    __index = function(_, res)
+        if res == 'concept_bridge' then return bridge end
+        return setmetatable({}, { __index = function(_, k) return function(_, ...) return exported[k](...) end end })
+    end,
 })
+-- a concept_bridge that runs, with the two modules the chat asks for
+bridge = {
+    Framework = function() return { GetPlayerName = function() return nil end, GetFrameworkName = function() return 'qbx_core' end } end,
+    Inventory = function() return { Items = function() return {} end } end,
+}
+GetResourceState = function(res) return res == 'concept_bridge' and 'started' or 'missing' end
 dofile('shared/selftest.lua')
 dofile('server/selftest.lua')
 

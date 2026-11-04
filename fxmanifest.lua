@@ -4,7 +4,7 @@ lua54 'yes'
 
 name 'concept_chat'
 author 'Concept Studio'
-description 'A chat for FiveM that takes the default chat\'s place. Same events and exports, so other scripts need no changes.'
+description 'A chat for FiveM that takes the place of the default chat. Same events and exports, so other scripts need no changes. Needs concept_bridge.'
 version '1.0.0'
 repository 'https://github.com/Concept-Studio-Scripts/concept_chat'
 
@@ -12,6 +12,9 @@ repository 'https://github.com/Concept-Studio-Scripts/concept_chat'
 provide 'chat'
 -- lets this resource tell itself apart from another chat when both are installed
 concept_chat 'yes'
+
+-- names and item suggestions come from concept_bridge (1.0.0 or newer)
+dependency 'concept_bridge'
 
 ui_page 'html/index.html'
 

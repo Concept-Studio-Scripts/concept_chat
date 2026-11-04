@@ -4,17 +4,24 @@ A chat for FiveM that takes the place of the default `chat` resource. Scripts wr
 
 This is an independent implementation. It shares no code with the default chat resource; only the public events and exports are the same, so other scripts can talk to it.
 
-Standalone. Works with or without concept_ui and concept_hud, and with any framework.
+Needs concept_bridge (1.0.0 or newer), which finds the framework and the inventory. Works with or without concept_ui and concept_hud.
+
+## Requirements
+
+- concept_bridge, started before the chat. Without it FiveM does not start the chat and names the missing dependency in the console.
+- Any framework concept_bridge supports (ox_core, Qbox, QBCore, ESX). Optional: concept_ui (shared theme), concept_hud (position).
 
 ## Quick start
 
-1. Take `ensure chat` out of `server.cfg` (or stop the default chat).
+1. Take `ensure chat` out of `server.cfg` (or stop the default chat). Make sure `ensure concept_bridge` comes first.
 2. Put this folder in `resources` and rename it to `chat`.
 3. Add:
 
    ```cfg
+   ensure concept_bridge
    ensure chat
    add_ace group.admin concept_chat.demo allow
+   add_ace group.admin concept_chat.edit allow
    ```
 
 4. Join and type `/cchatdemo`.
@@ -62,7 +69,7 @@ TriggerEvent('chat:addSuggestion', '/fhfake', 'Counterfeit places: list, or plac
 Most commands never say which values they take, so the chat also works them out by itself (`Config.SuggestValues`):
 
 - an argument named `target`, `player` or `playerId`, an ox_lib `playerId` argument, or an `id` whose help says player: the online players, id and name
-- `item`: the items of ox_inventory or QBCore
+- `item`: the items of the inventory concept_bridge uses
 - `model`, `vehicle` or `car`: the game's vehicle models
 - `weather`: the weather types
 - choices written in the help, like `on | off` or `poly, box, sphere`
@@ -123,6 +130,10 @@ At start the server console gets one line:
 A warning shows when something will not work the way the config asks, for example character names with no framework running. Errors in another script's message hook or mode print in red with the script's name. `Config.Debug = true` adds a few notes; with it off nothing else is printed.
 
 ## Troubleshooting
+
+- After updating, the console shows `attempt to call a nil value` in `client/main.lua`: the server still uses the old file list. Run `refresh` and then `ensure chat` in the server console, or restart the server.
+- The chat stops at start and asks for concept_bridge: `ensure concept_bridge` before `ensure chat`.
+- Messages have no name tag on Qbox or ESX: update to this version. qbx_chat_theme and esx_chat_theme may keep their stylesheet (it can change the font), but not the message row.
 
 - The console says another resource called chat is running: the default chat is still started. Remove `ensure chat` for it, or delete its folder, and name this one `chat`.
 - A script fails with "No such export addMessage in resource chat": this folder is still called `concept_chat`. Rename it to `chat`.
