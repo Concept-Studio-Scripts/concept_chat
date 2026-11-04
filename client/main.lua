@@ -253,10 +253,21 @@ exports('GetChatMode', function() return mode end)
 
 -- Open with T (players can rebind it under Settings > Key Bindings > FiveM) --
 
+local pageOk = false  -- the page answered a ping since the last resolution change (WATCHDOG_MARK)
+local resync         -- set further down
+
 RegisterCommand('concept_chat', function()
-    if not active or open then return end
-    -- never open over the pause menu, a hidden UI, or another script's NUI that has focus
-    if IsPauseMenuActive() or next(hiddenBy) or IsNuiFocused() then return end
+    if not active or open or IsPauseMenuActive() or next(hiddenBy) or IsNuiFocused() then
+        -- never open over the pause menu, a hidden UI, or another script's NUI that has focus
+        CC.Log.debug('T ignored: active=%s open=%s pause=%s hidden=%s nuiFocused=%s ready=%s pageOk=%s', tostring(active),
+            tostring(open), tostring(IsPauseMenuActive()), tostring(next(hiddenBy)), tostring(IsNuiFocused()), tostring(nuiReady), tostring(pageOk))
+        return
+    end
+    if not pageOk and resync then
+        -- the page may have been rebuilt (resolution change): give it everything before it opens
+        CC.Log.debug('T: page not confirmed, sending the state first')
+        resync()
+    end
     setOpen(true)
 end, false)
 RegisterKeyMapping('concept_chat', CC.Text.openKey or 'Open chat', 'keyboard', Config.Key or 't')
@@ -484,6 +495,62 @@ RegisterNUICallback('ready', function(_, cb)
     nuiReady = true
     for i = 1, #queue do SendNUIMessage(queue[i]) end
     queue = {}
+end)
+
+-- Watchdog: after a resolution change the page can come back empty, or miss what was sent while the
+-- game rebuilt its screen. The page answers 'ping'; until it does, the state is sent again.
+local pingId = 0
+
+RegisterNUICallback('pong', function(data, cb)
+    cb({})
+    if type(data) == 'table' and data.id == pingId then
+        if not pageOk then CC.Log.debug('page answered ping %d', pingId) end
+        pageOk = true
+    end
+end)
+
+resync = function()
+    nuiReady = true
+    for i = 1, #queue do SendNUIMessage(queue[i]) end
+    queue = {}
+    valuesSent = false
+    sendState()
+    applyHidden()
+end
+
+local function checkPage(reason)
+    pageOk = false
+    if open then setOpen(false) end
+    CC.Log.debug('checking the chat page (%s)', reason)
+    CreateThread(function()
+        for try = 1, 10 do
+            pingId = pingId + 1
+            send('ping', { id = pingId })
+            Wait(500)
+            if pageOk then return end
+            CC.Log.debug('no answer from the page (try %d), sending the state again', try)
+            resync()
+            if try == 6 then send('reset') end -- last resort: the page reloads and says ready again
+        end
+        CC.Log.warn('the chat page does not answer; try restart chat or reconnect')
+    end)
+end
+
+CreateThread(function()
+    while not active do Wait(500) end
+    Wait(2000)
+    if not pageOk then checkPage('start') end
+    local w, h = GetActiveScreenResolution()
+    while true do
+        Wait(1000)
+        local nw, nh = GetActiveScreenResolution()
+        if nw ~= w or nh ~= h then
+            CC.Log.debug('resolution changed %dx%d -> %dx%d', w, h, nw, nh)
+            w, h = nw, nh
+            Wait(1000) -- let the game finish the video mode change
+            checkPage('resolution')
+        end
+    end
 end)
 
 CreateThread(function()

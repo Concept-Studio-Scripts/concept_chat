@@ -456,6 +456,12 @@
       case "scroll":
         if (open) scrollLog(m.dir * 33 * 3);
         break;
+      case "ping": // WATCHDOG_MARK: Lua checks that the page is alive
+        post("pong", { id: m.id });
+        break;
+      case "reset":
+        location.reload();
+        break;
       case "refocus":
         keepFocus();
         break;
