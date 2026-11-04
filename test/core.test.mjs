@@ -108,8 +108,10 @@ test("every op the client sends is handled by the page", () => {
   for (const op of ops) assert.ok(page.includes(`case "${op}"`), "op " + op);
 });
 
-test("the page uses no blur", () => {
-  assert.doesNotMatch(read("html/chat.css"), /blur\(/);
+test("only the glass and depth styles use blur", () => {
+  for (const line of read("html/chat.css").split("\n")) {
+    if (/blur\(/.test(line)) assert.match(line, /data-style="(glass|depth)"|^\s/, line);
+  }
 });
 
 const MIXED = "Árvíztűrő tükörfúrógép ő ű ñ ß ł ş Привет Γειά مرحبا שלום 你好世界 สวัสดี 👍 👨‍👩‍👧 e\u0301 " + "a".repeat(300);

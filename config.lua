@@ -20,6 +20,27 @@ Config.Theme = 'default'               -- default | midnight | light
 Config.Accent = '#0055c4'
 Config.Scale = 1.0
 
+-- How the message list looks, on top of the theme above:
+--   classic  the rows as they always were, the oldest fades out at the top
+--   glass    a frosted glass panel behind the rows (blur: costs a few frames on weak PCs)
+--   depth    older rows on top get smaller and softer
+--   neon     one dark panel with a glowing line in the main colour
+--   minimal  no boxes, a coloured line next to each name, a dotted top edge
+Config.Style = 'classic'
+-- Players pick their own style with this command (saved per player). false = everyone gets Config.Style.
+Config.StyleCommand = 'chatstyle'
+
+-- Tabs above the messages while the chat is open: All, IC and OOC.
+-- Switch with a click (only with mouse = true), Ctrl+Tab, or Tab while the box is empty.
+-- A message counts as OOC when its name or its text starts with one of the words in ooc
+-- (colour codes are ignored), or when it was sent in one of the chat modes in modes. Everything else is IC.
+Config.Tabs = {
+    enabled = true,
+    mouse = false,                     -- true shows the cursor while the chat is open, so tabs can be clicked
+    ooc = { 'OOC', 'LOOC', '((' },
+    modes = {},                        -- e.g. { 'ooc' } for a registerMode('ooc', ...) from another script
+}
+
 -- Extra console lines. Leave off on a live server.
 Config.Debug = false
 

@@ -14,4 +14,6 @@ CC.Locales['pl'] = {
         always = 'Czat: zawsze widoczny',
         hidden = 'Czat: tylko podczas pisania',
     },
+    tabs = { all = 'Wszystko', ic = 'IC', ooc = 'OOC' },
+    style = 'Styl czatu: %s',
 }

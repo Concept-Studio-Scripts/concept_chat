@@ -14,4 +14,6 @@ CC.Locales['hu'] = {
         always = 'Chat: mindig látszik',
         hidden = 'Chat: csak írás közben',
     },
+    tabs = { all = 'Összes', ic = 'IC', ooc = 'OOC' },
+    style = 'Chat stílus: %s',
 }

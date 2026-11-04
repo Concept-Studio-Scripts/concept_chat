@@ -109,11 +109,13 @@ AddEventHandler('onClientResourceStart', function(res)
     if res == 'ox_inventory' or res == 'qb-core' then valuesSent = false end
 end)
 
+local tabsMouse = type(Config.Tabs) == 'table' and Config.Tabs.enabled and Config.Tabs.mouse == true
+
 local function setOpen(v)
     if v == open then return end
     open = v
     if v then sendValues() end
-    SetNuiFocus(v, false)
+    SetNuiFocus(v, v and tabsMouse)
     send(v and 'open' or 'close')
     if not v then return end
     -- after Alt-Tab the game can come back without the page's keyboard focus: take it again while the chat is open
@@ -131,7 +133,7 @@ local function setOpen(v)
         while open do
             Wait(250)
             if open and not IsNuiFocused() then
-                SetNuiFocus(true, false)
+                SetNuiFocus(true, tabsMouse)
                 send('refocus')
             end
         end
@@ -235,6 +237,39 @@ if Config.ModeCommand then
     end, false)
 end
 
+-- style: classic / glass / depth / neon / minimal, saved per player (Config.StyleCommand)
+
+local STYLE_KVP = 'concept_chat:style'
+local style = CC.STYLES[Config.Style] and Config.Style or 'classic'
+
+local function applyStyle()
+    send('style', { style = style })
+end
+
+local function setStyle(s, save)
+    if not CC.STYLES[s] then return false end
+    style = s
+    if save then SetResourceKvp(STYLE_KVP, s) end
+    applyStyle()
+    return true
+end
+
+if Config.StyleCommand then
+    local saved = GetResourceKvpString(STYLE_KVP)
+    if CC.STYLES[saved] then style = saved end
+    local order = { 'classic', 'glass', 'depth', 'neon', 'minimal' }
+    RegisterCommand(Config.StyleCommand, function(_, args)
+        local wanted = args[1] and args[1]:lower()
+        if not CC.STYLES[wanted] then
+            for i, s in ipairs(order) do
+                if s == style then wanted = order[i % #order + 1] break end
+            end
+        end
+        setStyle(wanted, true)
+        addMessage({ args = { '^5' .. (CC.Text.style or 'Chat style: %s'):format(wanted) } })
+    end, false)
+end
+
 -- exports
 
 -- the default chat's export names
@@ -250,6 +285,9 @@ exports('CloseChat', function() setOpen(false) end)
 --- Change the chat mode for this player: 'fade', 'always' or 'hidden'. save = remember it.
 exports('SetChatMode', function(m, save) return setMode(m, save) end)
 exports('GetChatMode', function() return mode end)
+--- Change the chat style for this player: classic, glass, depth, neon or minimal. save = remember it.
+exports('SetChatStyle', function(s, save) return setStyle(s, save) end)
+exports('GetChatStyle', function() return style end)
 
 -- Open with T (players can rebind it under Settings > Key Bindings > FiveM) --
 
@@ -478,10 +516,16 @@ local function sendState()
         fadeMs = (Config.FadeSeconds or 9) * 1000,
         maxMessages = Config.MaxMessages or 100,
         text = CC.Text,
+        tabs = type(Config.Tabs) == 'table' and {
+            enabled = Config.Tabs.enabled == true,
+            ooc = Config.Tabs.ooc,
+            modes = Config.Tabs.modes,
+        } or nil,
     })
     pullUiTheme()
     send('enabled', { enabled = true })
     applyMode()
+    applyStyle()
     loadThemes()
     -- like the default chat: the server answers with the modes and commands this player may use
     TriggerServerEvent('chat:init')
