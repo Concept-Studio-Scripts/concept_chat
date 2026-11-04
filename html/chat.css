@@ -37,7 +37,7 @@ html, body {
   height: 100%;
   overflow: hidden;
   background: transparent;
-  font-family: "CC Body", "Segoe UI", sans-serif;
+  font-family: "CC Body", "Segoe UI", sans-serif; --cc-ff: "CC Body", "Segoe UI", sans-serif;
   font-weight: 500;
   color: var(--cc-text);
   -webkit-font-smoothing: antialiased;
@@ -124,7 +124,7 @@ html, body {
   border-radius: calc(3px * var(--cc-scale));
   background: rgb(var(--a));
   color: rgb(var(--a-on, var(--cc-on-accent, 255, 255, 255)));
-  font-family: "CC Head", sans-serif;
+  font-family: "CC Head", sans-serif; --cc-ff: "CC Head", sans-serif;
   font-style: italic; /* other scripts (Cyrillic, Greek...) slant the same way */
   font-size: calc(17px * var(--cc-scale));
   text-transform: uppercase;
@@ -161,13 +161,13 @@ html, body {
   border-radius: calc(3px * var(--cc-scale));
   background: rgba(var(--a, var(--cc-accent)), 0.85);
   color: rgb(var(--a-on, var(--cc-on-accent, 255, 255, 255)));
-  font-family: "CC Label", sans-serif;
+  font-family: "CC Label", sans-serif; --cc-ff: "CC Label", sans-serif;
   font-size: calc(13px * var(--cc-scale));
   letter-spacing: 0.06em;
   text-transform: uppercase;
 }
 .cc-mode[style*="--c"] { background: rgb(var(--c)); }
-.cc-print { font-family: ui-monospace, Consolas, monospace; font-size: 0.9em; white-space: pre-wrap; }
+.cc-print { font-family: ui-monospace, Consolas, monospace; --cc-ff: ui-monospace, Consolas, monospace; font-size: 0.9em; white-space: pre-wrap; }
 /* templates from older chat themes (the class names many server scripts use) */
 #cc-chat .chat-message { display: block; padding: 2px 0; }
 #cc-chat .chat-message b, #cc-chat .chat-message strong { font-weight: 700; }
@@ -206,7 +206,7 @@ html, body {
   border-radius: calc(3px * var(--cc-scale));
   background: rgb(var(--c));
   color: rgb(var(--c-on, 255, 255, 255));
-  font-family: "CC Head", sans-serif;
+  font-family: "CC Head", sans-serif; --cc-ff: "CC Head", sans-serif;
   font-style: italic; /* other scripts (Cyrillic, Greek...) slant the same way */
   font-size: calc(18px * var(--cc-scale));
   line-height: calc(34px * var(--cc-scale));
@@ -237,7 +237,7 @@ html, body {
 .cc-input input::placeholder { color: rgba(var(--cc-ink), 0.38); }
 .cc-count {
   flex: none;
-  font-family: "CC Head", sans-serif;
+  font-family: "CC Head", sans-serif; --cc-ff: "CC Head", sans-serif;
   font-style: italic; /* other scripts (Cyrillic, Greek...) slant the same way */
   font-size: calc(15px * var(--cc-scale));
   color: var(--cc-dim);
@@ -269,7 +269,7 @@ html, body {
   gap: calc(6px * var(--cc-scale));
 }
 .cc-s-top b {
-  font-family: "CC Brand", sans-serif;
+  font-family: "CC Brand", sans-serif; --cc-ff: "CC Brand", sans-serif;
   font-weight: 700;
   font-size: calc(13px * var(--cc-scale));
   letter-spacing: 0.08em;
@@ -280,7 +280,7 @@ html, body {
   border-radius: calc(3px * var(--cc-scale));
   background: rgba(var(--cc-ink), 0.1);
   color: var(--cc-dim);
-  font-family: "CC Label", sans-serif;
+  font-family: "CC Label", sans-serif; --cc-ff: "CC Label", sans-serif;
   font-size: calc(13px * var(--cc-scale));
   line-height: calc(20px * var(--cc-scale));
   text-transform: uppercase;
@@ -343,3 +343,7 @@ html, body {
 
 /* Arabic or Hebrew lines pick their own direction, LTR stays as it was */
 .cc-row, .cc-author, .cc-text, .cc-tag, .cc-s, .cc-input input { unicode-bidi: plaintext; }
+
+/* Other resources' chat_theme stylesheets (e.g. qbx_chat_theme: "* { font-family: var(--font-family) !important }")
+   get loaded into this page. Keep our fonts: every element uses the --cc-ff of its nearest styled ancestor. */
+:root body, :root body * { font-family: var(--cc-ff, "CC Body", "Segoe UI", sans-serif) !important; }
