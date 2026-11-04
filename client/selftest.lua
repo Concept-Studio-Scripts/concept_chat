@@ -222,13 +222,13 @@ local function stepStates()
     Wait(300)
     p = probe()
     rec.check('close', 'CloseChat closes it and lets go of the cursor', p and p.open == false and not IsNuiFocused() and not exports[RES]:IsChatOpen())
-    C.applyTheme({ preset = 'light', scale = 1.2 })
+    C.previewSettings({ theme = 'light', scale = 1.2 })
     Wait(100)
     p = probe()
-    rec.check('theme', 'a theme from concept_ui applies', p and p.theme == 'light', p and p.theme)
+    rec.check('theme', 'the light theme applies', p and p.theme == 'light', p and p.theme)
     line('Light theme at size 1.2 ' .. ST.STRINGS.hu)
     Wait(1500)
-    C.pullUiTheme()
+    C.applySettings()
     C.setMode(savedMode, false)
 end
 
@@ -261,9 +261,7 @@ end
 local function stepLook()
     step('Your eyes')
     ask('look', 'chat looks right', 'Colours, the template, the TEST tag, the unicode lines and the long word all look right in the chat?')
-    if GetResourceState('concept_ui') == 'started' then
-        ask('look-theme', 'theme follows concept_ui', 'Did the chat switch to the light theme for a moment and back?')
-    end
+    ask('look-theme', 'light theme', 'Did the chat switch to the light theme for a moment and back?')
 end
 
 local function stepClear()
@@ -316,7 +314,7 @@ local function restore()
     pcall(function()
         C.setOpen(false)
         exports[RES]:SetHidden(false, 'selftest')
-        C.pullUiTheme()
+        C.applySettings()
     end)
 end
 

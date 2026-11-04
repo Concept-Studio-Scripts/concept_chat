@@ -17,6 +17,14 @@ test("cleanSettings keeps known values and caps numbers", () => {
   assert.deepEqual(C.cleanSettings({ rows: true, width: null, tabList: [] }), {});
 });
 
+test("colours are kept as #rrggbb, the theme by name", () => {
+  assert.deepEqual(C.cleanSettings({ theme: "light", accent: "#ABC", nameColor: "red", cmdColor: "#ffbe1e", textColor: "" }), { theme: "light", accent: "#aabbcc", cmdColor: "#ffbe1e", textColor: "" });
+  assert.deepEqual(C.cleanSettings({ theme: "pink", accent: [1, 2, 3] }), {});
+  assert.equal(C.hueHex(0), "#e61919");
+  assert.equal(C.hexHue(C.hueHex(200)), 200);
+  assert.equal(C.hexHue("#808080"), 0);
+});
+
 test("the Lua and JS rules agree on ranges and names", () => {
   const lua = read("shared/settings.lua");
   for (const [key, [lo, hi]] of Object.entries(C.SETTING_RANGES)) assert.match(lua, new RegExp(`${key} = \\{ ${lo}, ${hi} \\}`));

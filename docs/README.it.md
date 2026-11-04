@@ -9,7 +9,7 @@ Una chat per FiveM che prende il posto della resource `chat` predefinita. Gli sc
 - [concept_bridge](https://github.com/Concept-Studio-Scripts/concept_bridge) 1.0.0 o successivo, avviato prima della chat. Il manifest lo dichiara come dipendenza, senza di esso la chat non parte.
 - Cosa chiede il bridge: artifact del server 6116 o successivi, OneSync, ox_lib e oxmysql (dal bridge 1.1.0).
 - Il framework è facoltativo. Senza framework, `Config.Names = 'character'` mostra la voce successiva di `Config.Fallback`.
-- Facoltativi: concept_ui (tema condiviso), concept_hud (posizione).
+- Facoltativi: concept_ui, concept_hud (posizione).
 
 ## Installazione
 
@@ -35,7 +35,7 @@ La cartella può anche chiamarsi `concept_chat`. In quel caso `provide 'chat'` c
 
 ## Configurazione
 
-All'inizio di `config.lua`: `Config.Locale` (en, hu, de, es, fr, it, pl, pt), `Config.Names` (`character`, `player`, `both`, `id`, `anonymous`), `Config.FollowUiTheme`, `Config.Theme`, `Config.Accent`, `Config.Scale`, `Config.Debug`. Più sotto: posizione, tasto, dissolvenza, limite dei messaggi e cooldown, `Config.Fallback` e `Config.NameFormat` (per esempio `'[{id}] {name}'`), i comandi `/me`, `/do`, `/ooc`, `/looc` (spenti di default), suggerimenti dei comandi (`Config.Suggestions`, `Config.SuggestValues`), chat_theme e annunci di txAdmin.
+All'inizio di `config.lua`: `Config.Locale` (en, hu, de, es, fr, it, pl, pt), `Config.Names` (`character`, `player`, `both`, `id`, `anonymous`), `Config.Theme`, `Config.Accent`, `Config.NameColor`, `Config.CommandColor`, `Config.TextColor`, `Config.Scale`, `Config.Debug`. Più sotto: posizione, tasto, dissolvenza, limite dei messaggi e cooldown, `Config.Fallback` e `Config.NameFormat` (per esempio `'[{id}] {name}'`), i comandi `/me`, `/do`, `/ooc`, `/looc` (spenti di default), suggerimenti dei comandi (`Config.Suggestions`, `Config.SuggestValues`), chat_theme e annunci di txAdmin.
 
 ## Stile, schede ed editor
 
@@ -58,9 +58,11 @@ Ogni impostazione di `config.lua`. I commenti nel file la spiegano meglio.
 |---|---|---|
 | `Config.Locale` | `'en'` | Lingua (en, hu, de, fr, es, it, pl, pt) |
 | `Config.Names` | `'character'` | Nome sui messaggi: character, player, both, id, anonymous |
-| `Config.FollowUiTheme` | `true` | Tema, colore e dimensione da concept_ui |
 | `Config.Theme` | `'default'` | default, midnight o light |
-| `Config.Accent` | `'#0055c4'` | Colore principale |
+| `Config.Accent` | `'#0055c4'` | Colore principale: barre, etichette, la linea neon |
+| `Config.NameColor` | `'#0055c4'` | Etichetta del nome dei giocatori |
+| `Config.CommandColor` | `'#ffbe1e'` | Etichetta CMD mentre scrivi un /comando |
+| `Config.TextColor` | `''` | Testo dei messaggi; '' = quello del tema |
 | `Config.Scale` | `1.0` | Dimensione chat |
 | `Config.Style` | `'classic'` | Stile della lista: classic, glass, depth, neon, minimal |
 | `Config.StyleCommand` | `'chatstyle'` | Comando per lo stile personale; false = nessuno |
@@ -80,7 +82,6 @@ Ogni impostazione di `config.lua`. I commenti nel file la spiegano meglio.
 | `Config.FadeSeconds` | `9` | Secondi prima della dissolvenza |
 | `Config.MaxMessages` | `100` | Messaggi tenuti nella lista |
 | `Config.CooldownMs` | `600` | Ms minimi tra due messaggi (server) |
-| `Config.AuthorColor` | `{ 0, 85, 196 }` | Colore del nome dei giocatori (RGB) |
 | `Config.Fallback` | `{ 'rp', 'player' }` | Nomi di riserva se manca il principale |
 | `Config.NameFormat` | `'{name}'` | Modello: {name}, {id}, {rp}, {player}, {steam} |
 | `Config.Commands` | `me, do, ooc, looc (off)` | /me /do /ooc /looc integrati con distanza e colore |
@@ -100,7 +101,7 @@ Ogni impostazione di `config.lua`. I commenti nel file la spiegano meglio.
 - Uno script dà `No such export addMessage in resource chat`: la cartella si chiama ancora `concept_chat`. Rinominala `chat`.
 - Si vede il nome FiveM invece del personaggio: il personaggio non è ancora caricato o il bridge non ha trovato un framework. Controlla `framework:` nella riga di avvio e avvia il framework prima del bridge.
 - `/me` compare due volte: un altro script lo ha già. Lascia `Config.Commands.me.enabled = false`.
-- La chat ignora `Config.Theme`: concept_ui è attivo e la chat lo segue. `Config.FollowUiTheme = false`.
+- `/editui` non cambia i colori della chat: di proposito, la chat ha i suoi. Si cambiano in `/editchat` o con `Config.Accent` e le righe vicine.
 - La riga di avvio non compare mai: nel `server.cfg` c'è `set resources_useSystemChat true`. Mettilo a `false`.
 - `/cchatdemo` dice che non hai accesso: `add_ace group.admin concept_chat.demo allow` oppure `Config.Demo.permission = false`.
 - Dopo un aggiornamento la console mostra `attempt to call a nil value` in `client/main.lua`: il server usa ancora la vecchia lista dei file. Esegui `refresh` e poi `ensure chat` nella console del server, oppure riavvia il server.

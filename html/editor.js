@@ -8,6 +8,10 @@
   panel.id = "cc-editor";
   document.body.appendChild(panel);
 
+  // quick picks: main colour and name tag together
+  const PRESETS = ["#0055c4", "#e11d48", "#16a34a", "#7c3aed", "#ea580c", "#0d9488", "#db2777", "#64748b"];
+  const LOOK_KEYS = ["theme", ...C.COLOR_KEYS];
+
   let state = null; // { settings, base, start, admin, personal, text }
   const t = (key, fallback) => (state.text && state.text[key]) || fallback;
 
@@ -44,6 +48,40 @@
     return row;
   }
 
+  // one colour: a swatch, a hue slider and the hex code. canClear: an empty code means the theme's colour
+  function colour(key, canClear) {
+    const value = state.settings[key] || "";
+    const row = el("div", "cc-ed-colour");
+    const swatch = el("span", "cc-ed-swatch");
+    swatch.style.background = value || "var(--cc-text)";
+    const hue = el("input");
+    Object.assign(hue, { type: "range", min: 0, max: 359, step: 1, value: C.hexHue(value) });
+    hue.addEventListener("input", () => (swatch.style.background = C.hueHex(Number(hue.value))));
+    hue.addEventListener("change", () => set({ [key]: C.hueHex(Number(hue.value)) }));
+    const code = el("input", "cc-ed-hex");
+    Object.assign(code, { type: "text", maxLength: 7, spellcheck: false, value, placeholder: canClear ? t("themeText", "Theme") : "#rrggbb" });
+    code.addEventListener("change", () => {
+      const v = code.value.trim();
+      if (canClear && v === "") set({ [key]: "" });
+      else if (C.hex(v)) set({ [key]: C.hex(v) });
+      else code.value = value;
+    });
+    row.append(swatch, hue, code);
+    return row;
+  }
+
+  function presets() {
+    const row = el("div", "cc-ed-chips");
+    for (const p of PRESETS) {
+      const b = el("button", "cc-ed-dot");
+      b.style.background = p;
+      b.classList.toggle("on", state.settings.accent === p && state.settings.nameColor === p);
+      b.addEventListener("click", () => set({ accent: p, nameColor: p }));
+      row.appendChild(b);
+    }
+    return row;
+  }
+
   function set(change) {
     state.settings = C.cleanSettings({ ...state.settings, ...change });
     apply();
@@ -65,6 +103,18 @@
     const card = el("div", "cc-ed-card");
     card.appendChild(el("div", "cc-ed-head", t("title", "Chat settings")));
     const body = el("div", "cc-ed-body");
+    const themes = (state.text && state.text.themes) || {};
+    const resetLook = el("button", "cc-ed-btn ghost cc-ed-small", t("resetColours", "Reset colours"));
+    resetLook.addEventListener("click", () => set(Object.fromEntries(LOOK_KEYS.map((k) => [k, state.base[k] ?? ""]))));
+    body.append(
+      section(t("theme", "Theme"), chips(C.THEMES, (v) => s.theme === v, (v) => set({ theme: v }), (v) => themes[v] || v)),
+      section(t("presets", "Presets"), presets()),
+      section(t("accent", "Main colour"), colour("accent")),
+      section(t("nameColor", "Name tag"), colour("nameColor")),
+      section(t("cmdColor", "Command tag"), colour("cmdColor")),
+      section(t("textColor", "Text"), colour("textColor", true)),
+      resetLook,
+    );
     const onOff = (key) => chips([true, false], (v) => s[key] === v, (v) => set({ [key]: v }), (v) => (v ? t("on", "On") : t("off", "Off")));
     body.append(
       section(t("style", "Style"), chips(C.STYLE_NAMES, (v) => s.style === v, (v) => set({ style: v }))),

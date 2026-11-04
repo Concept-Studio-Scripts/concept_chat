@@ -130,7 +130,7 @@ end)
 local function buildMessage(src, message, mode)
     local author = chatName(src)
     local outMessage = {
-        color = Config.AuthorColor or { 255, 255, 255 },
+        player = true, -- the page colours the name tag (Config.NameColor, /editchat)
         multiline = true,
         args = { message },
         mode = mode,
@@ -496,10 +496,9 @@ CreateThread(function()
     end
     Wait(2000)
     local fw = framework()
-    local ui = Config.FollowUiTheme ~= false and started('concept_ui')
     CC.Log.always('%s | running as: %s | framework: %s | names: %s | theme: %s',
         GetResourceMetadata(RES, 'version', 0) or '?', RES, fw or 'none', tostring(Config.Names or 'character'),
-        ui and 'from concept_ui' or tostring(Config.Theme or 'default'))
+        tostring(Config.Theme or 'default'))
 
     local wantsRp = Config.Names == nil or Config.Names == 'character' or Config.Names == 'both'
     if wantsRp and not fw then
@@ -507,8 +506,5 @@ CreateThread(function()
     end
     if RES ~= 'chat' then
         CC.Log.debug('running as "%s": dependency \'chat\' works, exports.chat:* only when the folder is called chat.', RES)
-    end
-    if not started('concept_ui') then
-        CC.Log.debug('concept_ui not running, using Config.Theme.')
     end
 end)

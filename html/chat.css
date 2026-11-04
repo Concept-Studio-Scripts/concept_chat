@@ -181,6 +181,8 @@ html, body {
 #cc-chat .c8 { color: #c2414f; }
 #cc-chat .c9 { color: #ff6fae; }
 #cc-chat .b { font-weight: 700; }
+/* a player's name tag: the colour from /editchat (Config.NameColor) */
+.cc-author.player { --a: var(--cc-name, var(--cc-accent)); --a-on: var(--cc-on-name, 255, 255, 255); }
 /* colour codes inside a name tag stay white on the solid tag */
 #cc-chat .cc-author span { color: inherit; }
 
@@ -218,7 +220,7 @@ html, body {
   clip-path: polygon(0 0, 100% 0, calc(100% - 7px * var(--cc-scale)) 100%, 0 100%);
   transition: background 0.12s;
 }
-.cc-input.cmd .cc-mode { background: rgb(var(--cc-warning)); color: #241a00; text-shadow: none; }
+.cc-input.cmd .cc-mode { background: rgb(var(--cc-warning)); color: rgb(var(--cc-on-warning, 36, 26, 0)); text-shadow: none; }
 .cc-input input {
   flex: 1;
   min-width: 0;
@@ -423,6 +425,7 @@ html, body {
   --cc-shadow: 0 calc(8px * var(--cc-scale)) calc(24px * var(--cc-scale)) rgba(10, 14, 25, 0.22);
 }
 /* dark text on a light panel: the light theme, or a light colour picked in concept_ui's editor */
+:root[data-ink="dark"] #cc-editor,
 :root[data-ink="dark"] .cc-input,
 :root[data-ink="dark"] .cc-sugg {
   --cc-text: #1b1e25;

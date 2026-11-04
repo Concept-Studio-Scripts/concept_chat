@@ -1,4 +1,4 @@
--- Chat editor (/editchat): style, tabs, place, size, fade, rows and width, with the real chat as the preview.
+-- Chat editor (/editchat): theme and colours, style, tabs, place, size, fade, rows and width, with the real chat as the preview.
 -- Works like concept_ui's /editui: "Save for me" keeps it on this PC, "Save for everyone" (admins) goes to
 -- the server's chat_settings.json. Esc or Cancel drops the changes.
 

@@ -1,55 +1,36 @@
-# Themes shared by concept_ui and concept_chat
+# Chat themes and colours
 
-Both resources use the same theme names and the same values, so one setting changes both. This file is the same in both repos.
+concept_chat has its own look. It does not read concept_ui's colours, and `/editui` does not change the chat, so both can look different. To make them match, set the same values in both.
 
-## How the chat picks its look
+## Where the look comes from
 
-1. concept_ui runs and `Config.FollowUiTheme = true` in concept_chat (the default): the chat uses concept_ui's look, including what admins save with `/editui` and a player's own look. It follows changes live.
-2. concept_ui is not running, or `Config.FollowUiTheme = false`: the chat uses its own `Config.Theme`, `Config.Accent` and `Config.Scale`.
+Later layers win, key by key:
 
-If concept_ui stops, the chat goes back to its own config. If it starts again, the chat follows it again.
+1. `config.lua`: `Config.Theme`, `Config.Accent`, `Config.NameColor`, `Config.CommandColor`, `Config.TextColor`, `Config.Scale`
+2. the server's defaults, saved with "Save for everyone" in `/editchat` (`chat_settings.json`)
+3. the player's own, saved with "Save for me" in `/editchat`
 
 ## Presets
 
 | Name | Look |
 | --- | --- |
-| `default` | flat dark panels, hard shadows, Concept blue |
+| `default` | flat dark panels, hard shadows |
 | `midnight` | black panels, thin outlines in the main colour, square corners |
 | `light` | white panels, soft shadows, round corners |
 
-## Values
+concept_ui has presets with the same names.
 
-| Key | Type | Range | Notes |
+## Colours
+
+| Setting | Config | Default | Used for |
 | --- | --- | --- | --- |
-| `preset` | string | one of the presets above | unknown names fall back to `default` |
-| `accent` | hex string | `#rrggbb` or `#rgb` | the main colour |
-| `background` | hex string | `#rrggbb` | panel colour, optional |
-| `opacity` | number | 0.3 to 1 | panel opacity, optional |
-| `radius` | number | 0 to 20 px | corners, optional |
-| `scale` | number | 0.6 to 2 | size, optional |
+| `accent` | `Config.Accent` | `#0055c4` | bars, mode tags, the input frame, the neon line |
+| `nameColor` | `Config.NameColor` | `#0055c4` | the name tag on player messages |
+| `cmdColor` | `Config.CommandColor` | `#ffbe1e` | the CMD tag while typing a /command |
+| `textColor` | `Config.TextColor` | `''` | message text, `''` = the theme's |
 
-There is no blur in any preset, on purpose (it costs frames in game).
-
-## What concept_ui sends
-
-concept_ui fires a client event whenever the look changes (start, `/editui`, `SetTheme`), and the same table comes from an export:
-
-```lua
-AddEventHandler('concept_ui:themeChanged', function(t) end)
-local t = exports.concept_ui:GetSharedTheme()
--- t = { preset, accent, background, background2, radius, light, scale }
-```
-
-`background` and `background2` are ready CSS colours (`rgba(...)`) with the opacity already applied, `radius` is in px before scaling, `light` is true for light panels.
+Colours are `#rrggbb` (`#rgb` works too). Text on a light colour turns dark by itself. A colour a script sends with a message (`color = { r, g, b }`) still wins over `nameColor`.
 
 ## CSS variables
 
-| Meaning | concept_ui | concept_chat |
-| --- | --- | --- |
-| main colour (r, g, b) | `--cn-accent` | `--cc-accent` |
-| panel | `--cn-bg` | `--cc-bg` |
-| raised panel | `--cn-bg-2` | `--cc-bg-2` |
-| text | `--cn-text` | `--cc-text` |
-| dim text | `--cn-dim` | `--cc-dim` |
-| size | `--cn-scale` | `--cc-scale` |
-| preset | `data-theme` on `<html>` | `data-theme` on `<html>` |
+For chat_theme stylesheets: `--cc-accent`, `--cc-name`, `--cc-warning` (r, g, b), `--cc-text`, `--cc-dim`, `--cc-bg`, `--cc-bg-2`, `--cc-scale`, and `data-theme` on `<html>`.

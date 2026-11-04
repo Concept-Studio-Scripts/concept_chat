@@ -47,7 +47,7 @@ GetResourceMetadata = GetResourceMetadata or function() return '1.0.0' end
 GetResourceState = GetResourceState or function() return 'missing' end
 
 function GetCurrentResourceName() return 'chat' end
-Config = { CooldownMs = 600, AuthorColor = { 0, 85, 196 }, Names = 'player', NameFormat = '{name}', Commands = {} }
+Config = { CooldownMs = 600, Names = 'player', NameFormat = '{name}', Commands = {} }
 dofile('shared/util.lua')
 dofile('shared/log.lua')
 CC.Text = { anonymous = 'Anonymous', unknownCommand = 'Unknown command' }
@@ -68,7 +68,7 @@ eq(out[1].event, 'chat:addMessage', 'sent as chat:addMessage')
 eq(out[1].target, -1, 'to everyone')
 eq(out[1].payload.args[1], 'Kristof', 'author from the server')
 eq(out[1].payload.args[2], 'hello', 'text')
-eq(out[1].payload.color[3], 196, 'author colour from config')
+eq(out[1].payload.player, true, 'player message, the page colours the name tag')
 
 -- commands and control characters
 eq(#say(1, '/kill'), 0, 'a command is not a message')

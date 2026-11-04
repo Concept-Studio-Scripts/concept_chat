@@ -11,7 +11,7 @@ Docs in other languages: [Magyar](docs/README.hu.md), [Deutsch](docs/README.de.m
 ## Requirements
 
 - concept_bridge, started before the chat. Without it FiveM does not start the chat and names the missing dependency in the console.
-- Any framework concept_bridge supports (ox_core, Qbox, QBCore, ESX). Optional: concept_ui (shared theme), concept_hud (position).
+- Any framework concept_bridge supports (ox_core, Qbox, QBCore, ESX). Optional: concept_ui, concept_hud (position).
 
 ## Quick start
 
@@ -28,7 +28,7 @@ Docs in other languages: [Magyar](docs/README.hu.md), [Deutsch](docs/README.de.m
 
 4. Join and type `/cchatdemo`.
    To test everything, type `/cchattest` (or `/cstest` with concept_ui) and send back `selftest_results.md` from this folder.
-5. With concept_ui on the server the chat takes its theme by itself. Start concept_ui before or after, it does not matter.
+5. The chat has its own colours, concept_ui's `/editui` does not change them. Start concept_ui before or after, it does not matter.
 
 ## Install
 
@@ -90,7 +90,7 @@ A plain `RegisterCommand` sends nothing about its arguments. Describe those comm
 
 ## Theme
 
-The chat uses the same theme names and values as concept_ui. While concept_ui runs, the chat follows its look, also changes made with `/editui`. Without it, or with `Config.FollowUiTheme = false`, `Config.Theme`, `Config.Accent` and `Config.Scale` apply. The full list is in [docs/THEMES.md](docs/THEMES.md).
+The chat has its own theme and colours, apart from concept_ui: `Config.Theme`, `Config.Accent`, `Config.NameColor`, `Config.CommandColor`, `Config.TextColor` and `Config.Scale`, and in game `/editchat`. The theme names are the same as concept_ui's, so to match the two, set both the same. The full list is in [docs/THEMES.md](docs/THEMES.md).
 
 ## Style and tabs
 
@@ -104,7 +104,7 @@ The theme sets the colours, the style sets how the message list looks. `Config.S
 
 ## Chat editor
 
-`/editchat` opens a panel on the right, like concept_ui's `/editui`. It sets the style, the message mode, the place, tabs (on or off, which ones, clickable or not), size, fade time, rows and width. Every change shows on the chat at once, with a few sample lines. Esc or Cancel drops the changes, Reset goes back to the server's defaults (for admins, to config.lua).
+`/editchat` opens a panel on the right, like concept_ui's `/editui`. It sets the style, the message mode, the place, tabs (on or off, which ones, clickable or not), size, fade time, rows and width. Every change shows on the chat at once, with a few sample lines. Esc or Cancel drops the changes, Reset goes back to the server's defaults (for admins, to config.lua). `/editchat` also has the chat's own colours: theme, main colour, name tag, CMD tag and text, with quick colours, a hue slider, a hex field and Reset colours. They are saved like the rest of the panel and have nothing to do with concept_ui's `/editui`.
 
 - Save for me: kept on the player's PC (KVP), only for them. `/chatmode` and `/chatstyle` change the same settings.
 - Save for everyone: admins only. Written to `chat_settings.json` in the resource folder and sent to every player at once. Players who saved their own settings keep theirs.
@@ -130,9 +130,11 @@ Every setting in `config.lua`. The comments in the file say the same in more det
 |---|---|---|
 | `Config.Locale` | `'en'` | Language (en, hu, de, fr, es, it, pl, pt) |
 | `Config.Names` | `'character'` | Name on messages: character, player, both, id, anonymous |
-| `Config.FollowUiTheme` | `true` | Take theme, colour and size from concept_ui |
 | `Config.Theme` | `'default'` | default, midnight or light |
-| `Config.Accent` | `'#0055c4'` | Main colour |
+| `Config.Accent` | `'#0055c4'` | Main colour: bars, tags, the neon line |
+| `Config.NameColor` | `'#0055c4'` | Name tag on player messages |
+| `Config.CommandColor` | `'#ffbe1e'` | CMD tag while typing a /command |
+| `Config.TextColor` | `''` | Message text; '' = the theme's |
 | `Config.Scale` | `1.0` | Chat size |
 | `Config.Style` | `'classic'` | Message list style: classic, glass, depth, neon, minimal |
 | `Config.StyleCommand` | `'chatstyle'` | Command for a player's own style; false = none |
@@ -152,7 +154,6 @@ Every setting in `config.lua`. The comments in the file say the same in more det
 | `Config.FadeSeconds` | `9` | Seconds before new messages fade |
 | `Config.MaxMessages` | `100` | Messages kept in the list |
 | `Config.CooldownMs` | `600` | Minimum ms between two messages per player (server) |
-| `Config.AuthorColor` | `{ 0, 85, 196 }` | Name tag colour on player messages (RGB) |
 | `Config.Fallback` | `{ 'rp', 'player' }` | Names tried when the main one is missing |
 | `Config.NameFormat` | `'{name}'` | Name template: {name}, {id}, {rp}, {player}, {steam} |
 | `Config.Commands` | `me, do, ooc, looc (off)` | Built-in /me /do /ooc /looc with distance and colour |
@@ -170,7 +171,7 @@ Every setting in `config.lua`. The comments in the file say the same in more det
 At start the server console gets one line:
 
 ```
-[concept_chat] 1.0.0 | running as: chat | framework: qbx_core | names: character | theme: from concept_ui
+[concept_chat] 1.0.0 | running as: chat | framework: qbx_core | names: character | theme: default
 ```
 
 A warning shows when something will not work the way the config asks, for example character names with no framework running. Errors in another script's message hook or mode print in red with the script's name. `Config.Debug = true` adds a few notes; with it off nothing else is printed.
@@ -184,7 +185,7 @@ A warning shows when something will not work the way the config asks, for exampl
 - A script fails with "No such export addMessage in resource chat": this folder is still called `concept_chat`. Rename it to `chat`.
 - Names show the FiveM name instead of the character: the character is not loaded yet, or no supported framework runs. Check the startup line.
 - `/me` shows twice: another script already has it. Leave `Config.Commands.me.enabled = false`.
-- The chat ignores `Config.Theme`: concept_ui is running and the chat follows it. Set `Config.FollowUiTheme = false`.
+- The chat colours do not change with `/editui`: on purpose, the chat has its own. Set them in `/editchat`, or with `Config.Accent` and the lines next to it.
 - The startup line never shows and scripts use the FiveM chat: `set resources_useSystemChat true` is in `server.cfg`. Set it to `false`.
 - `/cchatdemo` says no access: add `add_ace group.admin concept_chat.demo allow`, or set `Config.Demo.permission = false`.
 

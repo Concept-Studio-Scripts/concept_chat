@@ -9,7 +9,7 @@ Chat FiveM-re, ami az alap `chat` resource helyére lép. Az alap chatre írt sc
 - [concept_bridge](https://github.com/Concept-Studio-Scripts/concept_bridge) 1.0.0 vagy újabb, a chat előtt elindítva. A manifest függőségként jelöli, nélküle a chat nem indul.
 - Amit a bridge kér: 6116-os vagy újabb szerver artifact, OneSync, ox_lib és oxmysql (bridge 1.1.0-tól).
 - Framework nem kötelező. Framework nélkül a `Config.Names = 'character'` a `Config.Fallback` következő elemét mutatja.
-- Opcionális: concept_ui (közös téma), concept_hud (pozíció).
+- Opcionális: concept_ui, concept_hud (pozíció).
 
 ## Telepítés
 
@@ -35,7 +35,7 @@ A mappa maradhat `concept_chat` is. Ilyenkor a `provide 'chat'` lefedi a `depend
 
 ## Beállítás
 
-A `config.lua` elején: `Config.Locale` (en, hu, de, es, fr, it, pl, pt), `Config.Names` (`character`, `player`, `both`, `id`, `anonymous`), `Config.FollowUiTheme`, `Config.Theme`, `Config.Accent`, `Config.Scale`, `Config.Debug`. Lejjebb: pozíció, gomb, elhalványulás, üzenetlimit és cooldown, `Config.Fallback` és `Config.NameFormat` (például `'[{id}] {name}'`), a `/me`, `/do`, `/ooc`, `/looc` parancsok (alapból kikapcsolva), parancs javaslatok (`Config.Suggestions`, `Config.SuggestValues`), chat_theme betöltés és txAdmin bejelentések.
+A `config.lua` elején: `Config.Locale` (en, hu, de, es, fr, it, pl, pt), `Config.Names` (`character`, `player`, `both`, `id`, `anonymous`), `Config.Theme`, `Config.Accent`, `Config.NameColor`, `Config.CommandColor`, `Config.TextColor`, `Config.Scale`, `Config.Debug`. Lejjebb: pozíció, gomb, elhalványulás, üzenetlimit és cooldown, `Config.Fallback` és `Config.NameFormat` (például `'[{id}] {name}'`), a `/me`, `/do`, `/ooc`, `/looc` parancsok (alapból kikapcsolva), parancs javaslatok (`Config.Suggestions`, `Config.SuggestValues`), chat_theme betöltés és txAdmin bejelentések.
 
 ## Stílus, fülek és szerkesztő
 
@@ -58,9 +58,11 @@ A `config.lua` minden beállítása. A fájlban lévő megjegyzések részletese
 |---|---|---|
 | `Config.Locale` | `'en'` | Nyelv (en, hu, de, fr, es, it, pl, pt) |
 | `Config.Names` | `'character'` | Név az üzeneteken: character, player, both, id, anonymous |
-| `Config.FollowUiTheme` | `true` | Téma, szín és méret a concept_ui-ból |
 | `Config.Theme` | `'default'` | default, midnight vagy light |
-| `Config.Accent` | `'#0055c4'` | Fő szín |
+| `Config.Accent` | `'#0055c4'` | Fő szín: sávok, címkék, a neon csík |
+| `Config.NameColor` | `'#0055c4'` | Névcímke a játékos üzeneteken |
+| `Config.CommandColor` | `'#ffbe1e'` | CMD címke /parancs gépelésekor |
+| `Config.TextColor` | `''` | Üzenet szöveg; '' = a témáé |
 | `Config.Scale` | `1.0` | Chat méret |
 | `Config.Style` | `'classic'` | Üzenetlista stílus: classic, glass, depth, neon, minimal |
 | `Config.StyleCommand` | `'chatstyle'` | Parancs a saját stílushoz; false = nincs |
@@ -80,7 +82,6 @@ A `config.lua` minden beállítása. A fájlban lévő megjegyzések részletese
 | `Config.FadeSeconds` | `9` | Másodperc, mielőtt az új üzenet elhalványul |
 | `Config.MaxMessages` | `100` | Megőrzött üzenetek száma |
 | `Config.CooldownMs` | `600` | Minimum ms két üzenet között játékosonként (szerver) |
-| `Config.AuthorColor` | `{ 0, 85, 196 }` | Névcímke színe a játékos üzeneteken (RGB) |
 | `Config.Fallback` | `{ 'rp', 'player' }` | Tartalék nevek, ha a fő hiányzik |
 | `Config.NameFormat` | `'{name}'` | Név sablon: {name}, {id}, {rp}, {player}, {steam} |
 | `Config.Commands` | `me, do, ooc, looc (off)` | Beépített /me /do /ooc /looc távolsággal és színnel |
@@ -100,7 +101,7 @@ A `config.lua` minden beállítása. A fájlban lévő megjegyzések részletese
 - Egy script `No such export addMessage in resource chat` hibát dob: a mappa még `concept_chat`. Nevezd át `chat`-re.
 - Karakternév helyett a FiveM név látszik: a karakter még nincs betöltve, vagy a bridge nem talált frameworköt. Nézd meg az indulási sorban a `framework:` részt, és a framework induljon a bridge előtt.
 - A `/me` kétszer jelenik meg: egy másik script már adja. Hagyd `Config.Commands.me.enabled = false` értéken.
-- A chat nem veszi figyelembe a `Config.Theme`-et: a concept_ui fut, és a chat azt követi. `Config.FollowUiTheme = false`.
+- Az `/editui` nem változtatja a chat színeit: szándékosan, a chatnek saját színei vannak. Az `/editchat`-ben, vagy a `Config.Accent` és a mellette lévő sorokkal állíthatók.
 - Az indulási sor meg sem jelenik: `set resources_useSystemChat true` van a `server.cfg`-ben. Írd `false`-ra.
 - A `/cchatdemo` szerint nincs jogod: `add_ace group.admin concept_chat.demo allow`, vagy `Config.Demo.permission = false`.
 - Frissítés után a konzol `attempt to call a nil value` hibát ír a `client/main.lua`-ban: a szerver még a régi fájllistát használja. A szerver konzolban futtasd a `refresh`, majd az `ensure chat` parancsot, vagy indítsd újra a szervert.

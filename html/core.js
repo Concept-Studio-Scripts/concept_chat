@@ -62,12 +62,6 @@
     return luminance(c) > 0.179 ? "17, 19, 27" : "255, 255, 255";
   }
 
-  /** Does dark text read better on this panel colour ("rgba(r, g, b, a)")? null when it is not a colour. */
-  function lightPanel(css) {
-    const m = String(css || "").match(/^rgba?\(\s*([\d.]+)\s*,\s*([\d.]+)\s*,\s*([\d.]+)/);
-    return m ? luminance([+m[1], +m[2], +m[3]]) > 0.179 : null;
-  }
-
   /** At most 3 accent marks on one letter: "zalgo" text piles hundreds up and covers the rows around it.
    *  Three still fits Vietnamese and Thai, which stack two or three. */
   function tameMarks(s) {
@@ -257,6 +251,32 @@
   const STYLE_NAMES = ["classic", "glass", "depth", "neon", "minimal"];
   const MODE_NAMES = ["fade", "always", "hidden"];
   const TAB_NAMES = ["all", "ic", "ooc"];
+  const COLOR_KEYS = ["accent", "nameColor", "cmdColor", "textColor"];
+  /** "#abc" or "#AABBCC" -> "#aabbcc", anything else -> null. */
+  function hex(v) {
+    if (typeof v !== "string" || !rgb(v)) return null;
+    return "#" + rgb(v).split(", ").map((n) => Number(n).toString(16).padStart(2, "0")).join("");
+  }
+  /** 0-359 -> a strong colour of that hue, for the editor's slider. */
+  function hueHex(h) {
+    const f = (n) => {
+      const k = (n + h / 30) % 12;
+      const v = 0.5 - 0.4 * Math.max(-1, Math.min(k - 3, 9 - k, 1));
+      return Math.round(v * 255).toString(16).padStart(2, "0");
+    };
+    return "#" + f(0) + f(8) + f(4);
+  }
+  /** The hue (0-359) of "#rrggbb", 0 when it has none. */
+  function hexHue(v) {
+    const c = rgb(v);
+    if (!c) return 0;
+    const [r, g, b] = c.split(",").map((n) => Number(n) / 255);
+    const max = Math.max(r, g, b);
+    const d = max - Math.min(r, g, b);
+    if (!d) return 0;
+    const h = max === r ? ((g - b) / d) % 6 : max === g ? (b - r) / d + 2 : (r - g) / d + 4;
+    return Math.round(h * 60 + 360) % 360;
+  }
   function cleanSettings(t) {
     const out = {};
     if (!t || typeof t !== "object") return out;
@@ -264,6 +284,11 @@
     if (MODE_NAMES.includes(t.mode)) out.mode = t.mode;
     if (POSITIONS.includes(t.position)) out.position = t.position;
     if (INPUT_NAMES.includes(t.input)) out.input = t.input;
+    if (THEMES.includes(t.theme)) out.theme = t.theme;
+    for (const key of COLOR_KEYS) {
+      if (hex(t[key])) out[key] = hex(t[key]);
+    }
+    if (t.textColor === "") out.textColor = "";
     if (typeof t.tabs === "boolean") out.tabs = t.tabs;
     if (typeof t.tabsMouse === "boolean") out.tabsMouse = t.tabsMouse;
     if (Array.isArray(t.tabList)) {
@@ -279,5 +304,5 @@
     return out;
   }
 
-  return { MAX_INPUT: 256, charLen, cutChars, POSITIONS, THEMES, position, theme, rgb, escapeHtml, colorSegments, colorHtml, formatTemplate, resolveTemplate, matchSuggestions, paramOptions, paramKind, helpOptions, tameMarks, WEATHER, onColour, lightPanel, cleanSettings, SETTING_RANGES, STYLE_NAMES, MODE_NAMES, TAB_NAMES, INPUT_NAMES };
+  return { MAX_INPUT: 256, charLen, cutChars, POSITIONS, THEMES, position, theme, rgb, escapeHtml, colorSegments, colorHtml, formatTemplate, resolveTemplate, matchSuggestions, paramOptions, paramKind, helpOptions, tameMarks, WEATHER, onColour, hex, hueHex, hexHue, cleanSettings, COLOR_KEYS, SETTING_RANGES, STYLE_NAMES, MODE_NAMES, TAB_NAMES, INPUT_NAMES };
 });

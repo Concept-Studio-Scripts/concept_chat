@@ -49,6 +49,7 @@ local function addMessage(msg)
     send('message', { msg = {
         args = args,
         color = type(msg.color) == 'table' and msg.color or nil,
+        player = msg.player == true or nil,
         template = type(msg.template) == 'string' and CC.Cut(msg.template, 2000) or nil,
         templateId = type(msg.templateId) == 'string' and msg.templateId or nil,
         params = params,
@@ -466,43 +467,6 @@ local function loadThemes()
     end
 end
 
--- theme: concept_ui's look while it runs (Config.FollowUiTheme), our own config otherwise.
--- The values are the same in both, see docs/THEMES.md.
-
-local function following()
-    return Config.FollowUiTheme ~= false and GetResourceState('concept_ui') == 'started'
-end
-
-local function applyTheme(t)
-    if type(t) ~= 'table' then
-        t = { preset = Config.Theme, accent = Config.Accent, scale = Config.Scale or 1.0 }
-    end
-    send('theme', {
-        theme = t.preset,
-        accent = t.accent,
-        scale = t.scale,
-        background = t.background,
-        background2 = t.background2,
-        radius = t.radius,
-    })
-end
-
-local function pullUiTheme()
-    if not following() then return applyTheme(nil) end
-    -- an older concept_ui has no GetSharedTheme: use our own config then
-    local ok, t = pcall(function() return exports.concept_ui:GetSharedTheme() end)
-    if not ok then CC.Log.debug('could not read the theme from concept_ui: %s', t) end
-    applyTheme(ok and t or nil)
-end
-
-AddEventHandler('concept_ui:themeChanged', function(t)
-    if Config.FollowUiTheme ~= false then applyTheme(t) end
-end)
-
-AddEventHandler('onClientResourceStop', function(res)
-    if res == 'concept_ui' then applyTheme(nil) end
-end)
-
 -- demo (/cchatdemo, or concept_ui's /cuidemo). Only shows lines to this player, nothing is sent.
 
 local demoRunning = false
@@ -542,6 +506,7 @@ local function sendState()
         fadeMs = (Config.FadeSeconds or 9) * 1000,
         maxMessages = Config.MaxMessages or 100,
         text = CC.Text,
+        scale = Config.Scale or 1.0,
         tabs = type(Config.Tabs) == 'table' and {
             enabled = Config.Tabs.enabled == true,
             ooc = Config.Tabs.ooc,
@@ -549,7 +514,6 @@ local function sendState()
             routeByTab = Config.Tabs.routeByTab ~= false,
         } or nil,
     })
-    pullUiTheme()
     send('enabled', { enabled = true })
     applySettings()
     loadThemes()
@@ -673,6 +637,6 @@ CC.Client = {
     getPlayerSettings = function() return playerSettings end,
     setPlayerSettings = setPlayerSettings,
     applySettings = applySettings,
-    applyTheme = applyTheme,
-    pullUiTheme = pullUiTheme,
+    -- the selftest shows a look for a moment; applySettings() puts the real one back
+    previewSettings = function(t) send('settings', { settings = CC.MergeSettings(effective(), t), position = position() }) end,
 }

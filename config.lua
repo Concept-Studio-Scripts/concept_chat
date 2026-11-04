@@ -13,11 +13,13 @@ Config.Locale = 'en'
 --   'id'        "#12"                   'anonymous'  one word for everybody (from the language file)
 Config.Names = 'character'
 
--- Look. While concept_ui runs the chat takes its theme, colour and size (and follows /editui).
--- Set FollowUiTheme = false to always use the three lines below. Names and values: docs/THEMES.md
-Config.FollowUiTheme = true
+-- Look: the chat's own theme and colours, apart from concept_ui's /editui. Players and admins change them
+-- in /editchat too. Colours are '#rrggbb'. Names and values: docs/THEMES.md
 Config.Theme = 'default'               -- default | midnight | light
-Config.Accent = '#0055c4'
+Config.Accent = '#0055c4'              -- main colour: bars, tags, the neon line
+Config.NameColor = '#0055c4'           -- name tag on player messages
+Config.CommandColor = '#ffbe1e'        -- the CMD tag while typing a /command
+Config.TextColor = ''                  -- message text, '' = the theme's
 Config.Scale = 1.0
 
 -- How the message list looks, on top of the theme above:
@@ -39,7 +41,7 @@ Config.Input = 'classic'
 -- the row boxes, the input bar). Lower lets more of the game show through.
 Config.Opacity = 100
 
--- /editchat: a panel to set the style, tabs, place, size, fade, rows and width, with the chat as the preview.
+-- /editchat: a panel to set the colours, style, tabs, place, size, fade, rows and width, with the chat as the preview.
 -- Players save it for themselves. Admins (this ACE, or everyone with Config.Debug on) can also save it for
 -- everyone: it goes to chat_settings.json in this folder. `editchat reset` in the server console clears that.
 --   add_ace group.admin concept_chat.edit allow
@@ -85,7 +87,6 @@ Config.ModeCommand = 'chatmode'
 Config.FadeSeconds = 9
 Config.MaxMessages = 100
 Config.CooldownMs = 600                -- per player, between two messages (checked on the server)
-Config.AuthorColor = { 0, 85, 196 }    -- name tag colour on player messages
 
 -- names, in more detail
 

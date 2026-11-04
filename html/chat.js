@@ -104,6 +104,8 @@
         if (rgb) {
           author.style.setProperty("--a", rgb);
           author.style.setProperty("--a-on", C.onColour(rgb)); // a light name colour gets dark text
+        } else if (msg.player) {
+          author.classList.add("player"); // the name tag colour from /editchat
         }
         row.appendChild(author);
       }
@@ -472,6 +474,7 @@
   });
 
   function applyConfig(m) {
+    if (m.scale > 0) userScale = Math.min(2, Math.max(0.6, m.scale));
     const doc = document.documentElement;
     root.dataset.pos = C.position(m.position);
     if (m.fadeMs > 0) cfg.fadeMs = m.fadeMs;
@@ -492,6 +495,20 @@
     if (!s || typeof s !== "object") return;
     const doc = document.documentElement;
     setStyle(s.style);
+    // the chat's own theme and colours, nothing from concept_ui
+    doc.dataset.theme = C.theme(s.theme);
+    doc.dataset.ink = doc.dataset.theme === "light" ? "dark" : "light";
+    const accent = C.rgb(s.accent) || "0, 85, 196";
+    const name = C.rgb(s.nameColor) || accent;
+    const cmd = C.rgb(s.cmdColor) || "255, 190, 30";
+    doc.style.setProperty("--cc-accent", accent);
+    doc.style.setProperty("--cc-on-accent", C.onColour(accent));
+    doc.style.setProperty("--cc-name", name);
+    doc.style.setProperty("--cc-on-name", C.onColour(name));
+    doc.style.setProperty("--cc-warning", cmd);
+    doc.style.setProperty("--cc-on-warning", C.onColour(cmd));
+    if (C.rgb(s.textColor)) doc.style.setProperty("--cc-text", s.textColor);
+    else doc.style.removeProperty("--cc-text");
     root.dataset.mode = ["fade", "always", "hidden"].includes(s.mode) ? s.mode : "fade";
     if (s.position) root.dataset.pos = C.position(s.position);
     if (s.fade > 0) cfg.fadeMs = s.fade * 1000;
@@ -528,29 +545,6 @@
     queueDepth();
   });
   applyScale();
-
-  // the shared theme (docs/THEMES.md): our own config, or concept_ui's look while it runs
-  function applyTheme(m) {
-    const doc = document.documentElement;
-    doc.dataset.theme = C.theme(m.theme);
-    const accent = C.rgb(m.accent);
-    if (accent) doc.style.setProperty("--cc-accent", accent);
-    else doc.style.removeProperty("--cc-accent");
-    if (m.scale > 0) userScale = Math.min(2, Math.max(0.6, m.scale));
-    applyScale();
-    const colour = /^rgba?\(\s*[\d.]+\s*,\s*[\d.]+\s*,\s*[\d.]+\s*(,\s*[\d.]+\s*)?\)$/;
-    for (const [name, v] of [["--cc-bg", m.background], ["--cc-bg-2", m.background2]]) {
-      if (typeof v === "string" && colour.test(v)) doc.style.setProperty(name, v);
-      else doc.style.removeProperty(name);
-    }
-    if (Number.isFinite(m.radius)) doc.style.setProperty("--cc-radius", `calc(${Math.max(0, Math.min(20, m.radius))}px * var(--cc-scale))`);
-    else doc.style.removeProperty("--cc-radius");
-    // the input box and suggestions: text follows the panel's real brightness (a light colour picked in
-    // concept_ui's /editui on the default theme gets dark text), and text on the main colour turns dark when it is light
-    const light = C.lightPanel(m.background);
-    doc.dataset.ink = (light === null ? doc.dataset.theme === "light" : light) ? "dark" : "light";
-    doc.style.setProperty("--cc-on-accent", C.onColour(accent || "0, 85, 196"));
-  }
 
   // chat_theme from other resources: their stylesheet goes in as a <link>, their templates get registered
   function addChatTheme(m) {
@@ -602,9 +596,6 @@
     switch (m.op) {
       case "config":
         applyConfig(m);
-        break;
-      case "theme":
-        applyTheme(m);
         break;
       case "style":
         setStyle(m.style);

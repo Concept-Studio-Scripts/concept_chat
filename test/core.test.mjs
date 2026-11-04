@@ -141,7 +141,4 @@ test("every page script parses", () => {
 test("text on a fill and on the panel follows the real colour", () => {
   assert.equal(C.onColour("245, 197, 24"), "17, 19, 27");
   assert.equal(C.onColour("0, 85, 196"), "255, 255, 255");
-  assert.equal(C.lightPanel("rgba(242, 242, 242, 0.95)"), true);
-  assert.equal(C.lightPanel("rgba(32, 36, 44, 0.97)"), false);
-  assert.equal(C.lightPanel("nope"), null);
 });

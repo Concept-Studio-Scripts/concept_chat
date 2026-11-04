@@ -6,6 +6,9 @@ CC = CC or {}
 CC.TAB_NAMES = { 'all', 'ic', 'ooc' }
 -- how the box you type in looks: classic is the slanted tag in a framed bar, as it always was
 CC.INPUTS = { classic = true, slim = true, pill = true }
+CC.THEMES = { default = true, midnight = true, light = true }
+-- the chat's own colours, '#rrggbb'. textColor may also be '' (the theme's text colour)
+CC.COLOR_KEYS = { 'accent', 'nameColor', 'cmdColor', 'textColor' }
 
 local RANGES = {
     scale = { 0.6, 1.6 },
@@ -22,6 +25,16 @@ local function num(v, key)
     return math.min(r[2], math.max(r[1], v))
 end
 
+--- '#abc' or '#aabbcc' as '#aabbcc' in lower case, nil for anything else
+local function hex(v)
+    if type(v) ~= 'string' then return nil end
+    v = v:lower()
+    if v:match('^#%x%x%x$') then
+        v = '#' .. v:sub(2, 2):rep(2) .. v:sub(3, 3):rep(2) .. v:sub(4, 4):rep(2)
+    end
+    return v:match('^#%x%x%x%x%x%x$') and v or nil
+end
+
 --- Only the keys and values the chat knows; anything else is dropped. Returns a new table.
 function CC.CleanSettings(t)
     local out = {}
@@ -30,6 +43,9 @@ function CC.CleanSettings(t)
     if CC.MODES[t.mode] then out.mode = t.mode end
     if CC.POSITIONS[t.position] then out.position = t.position end
     if CC.INPUTS[t.input] then out.input = t.input end
+    if CC.THEMES[t.theme] then out.theme = t.theme end
+    for _, key in ipairs(CC.COLOR_KEYS) do out[key] = hex(t[key]) end
+    if t.textColor == '' then out.textColor = '' end
     if type(t.tabs) == 'boolean' then out.tabs = t.tabs end
     if type(t.tabsMouse) == 'boolean' then out.tabsMouse = t.tabsMouse end
     if type(t.tabList) == 'table' then
@@ -55,6 +71,11 @@ function CC.DefaultSettings(cfg)
         mode = CC.MODES[cfg.Mode] and cfg.Mode or 'fade',
         position = CC.POSITIONS[cfg.Position] and cfg.Position or 'top-left',
         input = CC.INPUTS[cfg.Input] and cfg.Input or 'classic',
+        theme = CC.THEMES[cfg.Theme] and cfg.Theme or 'default',
+        accent = hex(cfg.Accent) or '#0055c4',
+        nameColor = hex(cfg.NameColor) or '#0055c4',
+        cmdColor = hex(cfg.CommandColor) or '#ffbe1e',
+        textColor = hex(cfg.TextColor) or '',
         opacity = cfg.Opacity or 100,
         tabs = tabs.enabled == true,
         tabsMouse = tabs.mouse == true,

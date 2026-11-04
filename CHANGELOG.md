@@ -19,7 +19,7 @@ First release. The chat that used to live in concept_ui, now its own resource. F
 - All / IC / OOC tabs above the messages while the chat is open, with counts (`Config.Tabs`). Ctrl+Tab or Tab on an empty box switches, a click too with `mouse = true`.
 
 - `/cchattest` (and `/cstest` together with concept_ui): tests every chat feature and what other scripts use (exports, hooks that change or cancel a message, suggestions, `chat:clear`, the `chatMessage` event, the name cache), asks a few yes / no questions and writes `selftest_results.md` and `.json`. Nothing reaches other players. Settings in `Config.Selftest`.
-- One theme with concept_ui: while it runs the chat follows its look (`Config.FollowUiTheme`), docs/THEMES.md lists the values.
+- Own colours, apart from concept_ui: theme, main colour, name tag, CMD tag and text colour (`Config.Theme`, `Config.Accent`, `Config.NameColor`, `Config.CommandColor`, `Config.TextColor`), also in `/editchat` with quick colours, a hue slider, a hex field and Reset colours. Saved like the other chat settings (config.lua, chat_settings.json, the player's own).
 - `/cchatdemo` (colours, templates, modes, suggestions, names), ACE in `Config.Demo`. concept_ui's `/cuidemo` plays it too.
 - A startup line in the server console, a small logger, warnings for setups that cannot work, and `Config.Debug`.
 - Quick start and Troubleshooting in the README.
