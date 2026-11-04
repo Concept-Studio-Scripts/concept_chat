@@ -27,8 +27,17 @@ Config.Scale = 1.0
 --   neon     one dark panel with a glowing line in the main colour
 --   minimal  no boxes, a coloured line next to each name, a dotted top edge
 Config.Style = 'classic'
--- Players pick their own style with this command (saved per player). false = everyone gets Config.Style.
+-- A quick way for players to switch their own style (saved per player, like /editchat). false = no command.
 Config.StyleCommand = 'chatstyle'
+
+-- /editchat: a panel to set the style, tabs, place, size, fade, rows and width, with the chat as the preview.
+-- Players save it for themselves. Admins (this ACE, or everyone with Config.Debug on) can also save it for
+-- everyone: it goes to chat_settings.json in this folder. `editchat reset` in the server console clears that.
+--   add_ace group.admin concept_chat.edit allow
+Config.EditCommand = 'editchat'   -- false = no editor
+Config.EditPermission = 'concept_chat.edit'
+-- false = players can't keep their own settings (editor, /chatmode, /chatstyle); only the server's count
+Config.PlayerSettings = true
 
 -- Tabs above the messages while the chat is open: All, IC and OOC.
 -- Switch with a click (only with mouse = true), Ctrl+Tab, or Tab while the box is empty.

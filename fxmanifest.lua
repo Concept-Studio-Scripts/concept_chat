@@ -25,6 +25,7 @@ files {
 shared_scripts {
     'config.lua',
     'shared/util.lua',
+    'shared/settings.lua',
     'shared/log.lua',
     'locales/*.lua',
     'shared/text.lua',
@@ -34,9 +35,11 @@ shared_scripts {
 client_scripts {
     'client/main.lua',
     'client/selftest.lua',
+    'client/editor.lua',
 }
 
 server_scripts {
     'server/main.lua',
     'server/selftest.lua',
+    'server/editor.lua',
 }
