@@ -3,6 +3,7 @@ CC = CC or {}
 CC.Locales = CC.Locales or {}
 CC.Locales['pt'] = {
     placeholder = 'Escreva uma mensagem ou / para comandos',
+    placeholderOoc = 'OOC: escreva uma mensagem ou / para comandos',
     say = 'CHAT',
     command = 'COMANDO',
     unknownCommand = 'Comando desconhecido',

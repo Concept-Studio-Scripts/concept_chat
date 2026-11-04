@@ -70,6 +70,7 @@ Chaque réglage de `config.lua`. Les commentaires du fichier donnent plus de dé
 | `Config.EditPermission` | `'concept_chat.edit'` | ACE qui enregistre les réglages pour tous |
 | `Config.PlayerSettings` | `true` | Réglages propres aux joueurs ; false = serveur seul |
 | `Config.Tabs` | `enabled, mouse, ooc, modes` | Onglets All, IC, OOC et ce qui compte comme OOC |
+| `Config.Tabs.routeByTab` | `true` | Un message normal dans l'onglet OOC part en OOC, dans IC en IC |
 | `Config.Debug` | `false` | Plus de lignes console |
 | `Config.Position` | `'top-left'` | top-left, middle-left ou bottom-left |
 | `Config.HudPosition` | `'middle-left'` | Position avec concept_hud ; false = garder Position |

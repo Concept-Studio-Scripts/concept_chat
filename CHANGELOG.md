@@ -4,6 +4,7 @@
 
 First release. The chat that used to live in concept_ui, now its own resource. Free and open source (MIT).
 
+- Tabs pick the channel: a plain message in the OOC tab goes out as OOC (the first chat mode in `Config.Tabs.modes`, else the /ooc look), in the IC tab as IC (`Config.Tabs.routeByTab`).
 - Docs in Hungarian, German, Spanish, French, Italian, Polish and Portuguese (`docs/README.*.md`).
 
 - Needs concept_bridge: character names and the framework come from its Framework module, item suggestions from its Inventory module. `/cchattest` checks that it runs.

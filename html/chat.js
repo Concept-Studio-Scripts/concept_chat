@@ -173,7 +173,7 @@
   // tabs (Config.Tabs): every row is "ic" or "ooc", the tab hides the other kind with CSS
 
   const TABS = ["all", "ic", "ooc"];
-  const tabs = { enabled: false, ooc: ["OOC", "LOOC", "(("], modes: [], current: "all", list: TABS };
+  const tabs = { enabled: false, routeByTab: true, ooc: ["OOC", "LOOC", "(("], modes: [], current: "all", list: TABS };
 
   function channelOf(msg, args) {
     if (msg.mode && tabs.modes.includes(msg.mode)) return "ooc";
@@ -190,8 +190,18 @@
     tabs.current = tabs.list.includes(name) ? name : tabs.list[0];
     root.dataset.tab = tabs.enabled ? tabs.current : "all";
     for (const b of head.children) b.classList.toggle("on", b.dataset.tab === tabs.current);
+    if (open) input.placeholder = placeholder();
     toBottom();
     queueDepth();
+  }
+
+  // the OOC tab writes OOC, so the empty box says so
+  function writesOoc() {
+    return tabs.enabled && tabs.routeByTab && tabs.current === "ooc";
+  }
+
+  function placeholder() {
+    return writesOoc() ? cfg.text.placeholderOoc || "OOC: " + cfg.text.placeholder : cfg.text.placeholder;
   }
 
   function nextTab(back) {
@@ -359,7 +369,7 @@
     queueDepth();
     if (v) {
       input.value = "";
-      input.placeholder = cfg.text.placeholder;
+      input.placeholder = placeholder();
       histPos = -1;
       pick = 0;
       update();
@@ -399,7 +409,7 @@
     const text = input.value.trim();
     remember(text);
     setOpen(false);
-    post("chatSubmit", { text, mode: (modes[modeIndex] || modes[0]).name });
+    post("chatSubmit", { text, mode: (modes[modeIndex] || modes[0]).name, tab: writesOoc() ? "ooc" : tabs.current });
   }
 
   input.addEventListener("input", () => {
@@ -471,6 +481,7 @@
       tabs.enabled = !!m.tabs.enabled;
       if (Array.isArray(m.tabs.ooc)) tabs.ooc = m.tabs.ooc.map(String);
       if (Array.isArray(m.tabs.modes)) tabs.modes = m.tabs.modes.map(String);
+      tabs.routeByTab = m.tabs.routeByTab !== false;
       for (const row of log.children) row.dataset.ch = row.dataset.ch || "ic";
       buildTabs();
     }

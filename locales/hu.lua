@@ -3,6 +3,7 @@ CC = CC or {}
 CC.Locales = CC.Locales or {}
 CC.Locales['hu'] = {
     placeholder = 'Írj valamit, vagy / a parancsokhoz',
+    placeholderOoc = 'OOC: írj valamit, vagy / a parancsokhoz',
     say = 'CHAT',
     command = 'PARANCS',
     unknownCommand = 'Ismeretlen parancs',

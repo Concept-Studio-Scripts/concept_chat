@@ -70,6 +70,7 @@ A `config.lua` minden beállítása. A fájlban lévő megjegyzések részletese
 | `Config.EditPermission` | `'concept_chat.edit'` | ACE, amivel mindenkinek menthető a szerkesztő |
 | `Config.PlayerSettings` | `true` | A játékosok saját beállításai; false = csak a szerveré |
 | `Config.Tabs` | `enabled, mouse, ooc, modes` | All, IC és OOC fülek, és mi számít OOC-nak |
+| `Config.Tabs.routeByTab` | `true` | Az OOC fülön írt sima üzenet OOC-ként megy ki, az IC fülön IC-ként |
 | `Config.Debug` | `false` | Több konzol sor |
 | `Config.Position` | `'top-left'` | top-left, middle-left vagy bottom-left |
 | `Config.HudPosition` | `'middle-left'` | Hely amíg a concept_hud fut; false = Position marad |

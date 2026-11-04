@@ -359,7 +359,8 @@ RegisterNUICallback('chatSubmit', function(data, cb)
     lastSend = now
     -- same arguments as the default chat; the server builds the name itself and ignores these two
     local mode = type(data.mode) == 'string' and data.mode or '_global'
-    TriggerServerEvent('_chat:messageEntered', GetPlayerName(PlayerId()), { 0, 0x99, 255 }, text, mode)
+    local tab = data.tab == 'ooc' and 'ooc' or nil
+    TriggerServerEvent('_chat:messageEntered', GetPlayerName(PlayerId()), { 0, 0x99, 255 }, text, mode, tab)
 end)
 
 -- Client commands as suggestions (server commands come from server/main.lua).
@@ -545,6 +546,7 @@ local function sendState()
             enabled = Config.Tabs.enabled == true,
             ooc = Config.Tabs.ooc,
             modes = Config.Tabs.modes,
+            routeByTab = Config.Tabs.routeByTab ~= false,
         } or nil,
     })
     pullUiTheme()

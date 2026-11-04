@@ -96,7 +96,7 @@ The chat uses the same theme names and values as concept_ui. While concept_ui ru
 
 The theme sets the colours, the style sets how the message list looks. `Config.Style` is the server default: `classic` (the rows as before), `glass` (frosted panel, the blur costs a few frames on weak PCs), `depth` (older rows on top shrink and soften), `neon` (one dark panel with a glowing line in the main colour) or `minimal` (no boxes, a dotted top edge). Players change it with `/chatstyle` or `/chatstyle neon` (saved per player), or in `/editchat`. `Config.StyleCommand = false` removes the command. The style does not depend on concept_ui and works with every theme.
 
-`Config.Tabs` puts All, IC and OOC tabs above the messages while the chat is open, each with its message count. A message is OOC when its name or text starts with a word in `Config.Tabs.ooc` (`OOC`, `LOOC`, `((` by default, so `/ooc` and `/looc` from `Config.Commands` land there), or when it was sent in a chat mode listed in `Config.Tabs.modes`. Everything else, server lines too, is IC. Ctrl+Tab, or Tab while the box is empty, goes to the next tab. With `Config.Tabs.mouse = true` the cursor shows while the chat is open and the tabs can be clicked. `enabled = false` removes the bar.
+`Config.Tabs` puts All, IC and OOC tabs above the messages while the chat is open, each with its message count. A message is OOC when its name or text starts with a word in `Config.Tabs.ooc` (`OOC`, `LOOC`, `((` by default, so `/ooc` and `/looc` from `Config.Commands` land there), or when it was sent in a chat mode listed in `Config.Tabs.modes`. Everything else, server lines too, is IC. Ctrl+Tab, or Tab while the box is empty, goes to the next tab. The open tab also decides where a plain message goes (`Config.Tabs.routeByTab`, on by default): typed in the OOC tab it goes out as OOC, in the IC tab as a normal IC message, in All as before. The empty box shows "OOC:" while it writes OOC. Commands with `/` work the same in every tab. With `Config.Tabs.mouse = true` the cursor shows while the chat is open and the tabs can be clicked. `enabled = false` removes the bar.
 
 ## Input bar and background
 
@@ -142,6 +142,7 @@ Every setting in `config.lua`. The comments in the file say the same in more det
 | `Config.EditPermission` | `'concept_chat.edit'` | ACE that may save editor settings for everyone |
 | `Config.PlayerSettings` | `true` | Players keep their own settings; false = server only |
 | `Config.Tabs` | `enabled, mouse, ooc, modes` | All, IC and OOC tabs and what counts as OOC |
+| `Config.Tabs.routeByTab` | `true` | A plain message in the OOC tab goes out as OOC, in the IC tab as IC |
 | `Config.Debug` | `false` | Extra console lines |
 | `Config.Position` | `'top-left'` | top-left, middle-left or bottom-left |
 | `Config.HudPosition` | `'middle-left'` | Position while concept_hud runs; false = keep Position |

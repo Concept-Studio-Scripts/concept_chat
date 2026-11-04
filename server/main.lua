@@ -205,12 +205,21 @@ local function rateLimited(src)
     return false
 end
 
+local sendOoc -- set below, next to the /ooc command
+
+local function routeByTab()
+    local t = Config.Tabs
+    return type(t) == 'table' and t.enabled == true and t.routeByTab ~= false
+end
+
 -- The client sends its own name and colour like the default chat does; both are ignored here.
-RegisterNetEvent('_chat:messageEntered', function(_, _, message, mode)
+-- tab is 'ooc' when the player wrote with the OOC tab open.
+RegisterNetEvent('_chat:messageEntered', function(_, _, message, mode, tab)
     local src = source
     if otherChatRunning() then return end
     message = cleanText(message)
     if not message or message:sub(1, 1) == '/' or rateLimited(src) then return end
+    if tab == 'ooc' and routeByTab() then return sendOoc(src, message) end
     routeMessage(src, message, type(mode) == 'string' and mode ~= '_global' and mode or nil)
 end)
 
@@ -368,6 +377,25 @@ for cmd, build in pairs(COMMANDS) do
             end
         end, false)
     end
+end
+
+-- A message from the OOC tab: into the first OOC chat mode when a script registered one,
+-- otherwise in the /ooc look (Commands.ooc distance and colour, everyone when it has none).
+sendOoc = function(src, text)
+    local list = type(Config.Tabs.modes) == 'table' and Config.Tabs.modes or {}
+    for _, name in ipairs(list) do
+        if modes[name] then return routeMessage(src, text, name) end
+    end
+    local c = type(Config.Commands) == 'table' and Config.Commands.ooc or {}
+    local msg = COMMANDS.ooc(chatName(src), text)
+    msg.color = c.color or { 150, 156, 168 }
+    local to = near(src, c.distance or 0)
+    if type(to) == 'table' then
+        for _, p in ipairs(to) do TriggerClientEvent('chat:addMessage', p, msg) end
+    else
+        TriggerClientEvent('chat:addMessage', -1, msg)
+    end
+    print(('%s^7 (OOC tab): %s^7'):format(chatName(src), text))
 end
 
 -- txAdmin shows announcements in its own window; this also puts them in the chat when asked to

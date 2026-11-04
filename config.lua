@@ -57,6 +57,9 @@ Config.Tabs = {
     mouse = false,                     -- true shows the cursor while the chat is open, so tabs can be clicked
     ooc = { 'OOC', 'LOOC', '((' },
     modes = {},                        -- e.g. { 'ooc' } for a registerMode('ooc', ...) from another script
+    -- true: a message typed (no /) while the OOC tab is open goes out as OOC, in the IC tab as a normal IC message.
+    -- OOC uses the first chat mode in modes when one is registered, else the /ooc format and Commands.ooc distance and colour.
+    routeByTab = true,
 }
 
 -- Extra console lines. Leave off on a live server.
