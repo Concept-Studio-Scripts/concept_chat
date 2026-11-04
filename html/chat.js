@@ -27,6 +27,7 @@
   root.dataset.style = "classic";
   root.dataset.tab = "all";
   const log = root.querySelector(".cc-log");
+  root.classList.add("empty"); // countTabs keeps this in step with the log
   const bar = root.querySelector(".cc-input");
   const input = bar.querySelector("input");
   const mode = bar.querySelector(".cc-mode");
@@ -215,6 +216,7 @@
   }
 
   function countTabs() {
+    root.classList.toggle("empty", !log.children.length); // a styled panel with no rows is not drawn
     if (!tabs.enabled) return;
     let ooc = 0;
     for (const row of log.children) if (row.dataset.ch === "ooc") ooc++;

@@ -418,3 +418,8 @@ html, body {
 /* Other resources' chat_theme stylesheets (e.g. qbx_chat_theme: "* { font-family: var(--font-family) !important }")
    get loaded into this page. Keep our fonts: every element uses the --cc-ff of its nearest styled ancestor. */
 :root body, :root body * { font-family: var(--cc-ff, "CC Body", "Segoe UI", sans-serif) !important; }
+
+/* no rows yet (fresh start, after a restart or /clear): the closed chat draws no panel or line in any style */
+#cc-chat.empty:not(.open) .cc-box { padding: 0; background: none; backdrop-filter: none; }
+#cc-chat.empty:not(.open) .cc-box::before,
+#cc-chat.empty:not(.open) .cc-box::after { display: none; }
