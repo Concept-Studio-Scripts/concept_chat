@@ -291,6 +291,12 @@ if Config.ModeCommand then
     end, false)
 end
 
+-- /clear: empties this player's chat, like the chat:clear event other scripts use
+if Config.ClearCommand then
+    RegisterCommand(Config.ClearCommand, function() send('clear') end, false)
+    TriggerEvent('chat:addSuggestion', '/' .. Config.ClearCommand, CC.Text.clearHelp or 'Clear your chat')
+end
+
 -- /chatstyle: a shortcut, the same style /editchat sets
 if Config.StyleCommand then
     RegisterCommand(Config.StyleCommand, function(_, args)

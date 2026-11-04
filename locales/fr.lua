@@ -16,6 +16,7 @@ CC.Locales['fr'] = {
     },
     tabs = { all = 'Tout', ic = 'IC', ooc = 'HRP' },
     newMessages = 'nouveaux messages',
+    clearHelp = 'Vide votre chat (seulement chez vous)',
     style = 'Style du chat : %s',
     editor = {
         title = 'Réglages du chat',

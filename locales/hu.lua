@@ -16,6 +16,7 @@ CC.Locales['hu'] = {
     },
     tabs = { all = 'Összes', ic = 'IC', ooc = 'OOC' },
     newMessages = 'új üzenetek',
+    clearHelp = 'Kiüríti a chatedet (csak nálad)',
     style = 'Chat stílus: %s',
     editor = {
         title = 'Chat beállítások',

@@ -22,6 +22,7 @@ First release. The chat that used to live in concept_ui, now its own resource.
 - Lighter under load: messages that arrive together go in once per frame (one layout and scroll, only the rows on screen slide in), and typing a command reuses the command list and argument values instead of rebuilding them on every key. 1000 messages at once went from about 2.5 s of page work to 8 ms; typing a vehicle argument from 0.34 to 0.18 ms per key.
 - After Alt-Tab the open chat takes its caret back, so typing goes on.
 - `/ooc` (and the other optional commands) take `scope = 'global'` or `'local'` in `Config.Commands`, so OOC can be local or server wide.
+- `/clear` empties the player's own chat (`Config.ClearCommand`, false removes it).
 - `Config.ConsoleLog = false` keeps player messages out of the server console (on by default, like the default chat).
 - The chat keeps focus when it opens, with a blinking caret in the empty box, and no hide stays stuck after a script that hid it stops or the pause menu closes.
 - Scroll the history with the mouse wheel or PageUp / PageDown; a hint shows when new messages arrive below.

@@ -16,6 +16,7 @@ CC.Locales['pl'] = {
     },
     tabs = { all = 'Wszystko', ic = 'IC', ooc = 'OOC' },
     newMessages = 'nowe wiadomości',
+    clearHelp = 'Czyści twój czat (tylko u ciebie)',
     style = 'Styl czatu: %s',
     editor = {
         title = 'Ustawienia czatu',
