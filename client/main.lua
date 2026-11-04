@@ -179,9 +179,10 @@ RegisterNetEvent('chat:removeMode', function(name)
     send('removeMode', { name = name })
 end)
 
--- the default chat's old print event
-AddEventHandler('__cfx_internal:serverPrint', function(text)
-    if type(text) == 'string' and text ~= '' then addMessage({ args = { text }, templateId = 'print' }) end
+-- server output for this player (e.g. a server command run from the chat). It comes over the network,
+-- so it has to be registered as a net event, and like the default chat it goes to the F8 console
+RegisterNetEvent('__cfx_internal:serverPrint', function(text)
+    if type(text) == 'string' and text ~= '' then print(text) end
 end)
 
 -- mode: fade / always / hidden, saved per player
