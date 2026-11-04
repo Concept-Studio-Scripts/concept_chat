@@ -165,7 +165,7 @@ Config.Selftest = { enabled = true }
 bridge = {
     Framework = function() return {
         GetPlayerName = function(src) if src == 2 then return 'John', 'Doe' end end,
-        GetFrameworkName = function() return 'qbx_core' end,
+        GetResourceName = function() return 'qbx_core' end,
     } end,
     Inventory = function() return { Items = function() return { water = { label = 'Water' } } end } end,
 }

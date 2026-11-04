@@ -456,7 +456,7 @@ local function started(name) return GetResourceState(name) == 'started' end
 
 -- the framework concept_bridge found, or nil
 local function framework()
-    local ok, name = pcall(function() return exports.concept_bridge:Framework().GetFrameworkName() end)
+    local ok, name = pcall(function() return exports.concept_bridge:Framework().GetResourceName() end)
     if ok and type(name) == 'string' and name ~= '' and name ~= 'none' and name ~= '_default' then return name end
 end
 
