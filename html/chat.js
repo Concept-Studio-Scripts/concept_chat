@@ -169,8 +169,8 @@
 
   // tabs (Config.Tabs): every row is "ic" or "ooc", the tab hides the other kind with CSS
 
-  const tabs = { enabled: false, ooc: ["OOC", "LOOC", "(("], modes: [], current: "all" };
   const TABS = ["all", "ic", "ooc"];
+  const tabs = { enabled: false, ooc: ["OOC", "LOOC", "(("], modes: [], current: "all", list: TABS };
 
   function channelOf(msg, args) {
     if (msg.mode && tabs.modes.includes(msg.mode)) return "ooc";
@@ -184,7 +184,7 @@
   }
 
   function setTab(name) {
-    tabs.current = TABS.includes(name) ? name : "all";
+    tabs.current = tabs.list.includes(name) ? name : tabs.list[0];
     root.dataset.tab = tabs.enabled ? tabs.current : "all";
     for (const b of head.children) b.classList.toggle("on", b.dataset.tab === tabs.current);
     toBottom();
@@ -192,14 +192,15 @@
   }
 
   function nextTab(back) {
-    const i = TABS.indexOf(tabs.current);
-    setTab(TABS[(i + (back ? TABS.length - 1 : 1)) % TABS.length]);
+    const list = tabs.list;
+    const i = list.indexOf(tabs.current);
+    setTab(list[(i + (back ? list.length - 1 : 1)) % list.length]);
   }
 
   function buildTabs() {
     head.textContent = "";
     root.classList.toggle("tabs", tabs.enabled);
-    for (const name of TABS) {
+    for (const name of tabs.list) {
       const b = el("span", "cc-tab", (cfg.text.tabs && cfg.text.tabs[name]) || name.toUpperCase());
       b.dataset.tab = name;
       b.appendChild(el("i"));
@@ -471,16 +472,36 @@
     }
   }
 
+  // /editchat's settings (shared/settings.lua): the server's, then the player's, or the editor's preview
+  function applySettings(s) {
+    if (!s || typeof s !== "object") return;
+    const doc = document.documentElement;
+    setStyle(s.style);
+    root.dataset.mode = ["fade", "always", "hidden"].includes(s.mode) ? s.mode : "fade";
+    if (s.position) root.dataset.pos = C.position(s.position);
+    if (s.fade > 0) cfg.fadeMs = s.fade * 1000;
+    if (s.rows > 0) doc.style.setProperty("--cc-rows", s.rows);
+    if (s.width > 0) doc.style.setProperty("--cc-width", s.width);
+    chatScale = s.scale > 0 ? s.scale : 1;
+    applyScale();
+    const list = TABS.filter((t) => Array.isArray(s.tabList) && s.tabList.includes(t));
+    tabs.list = list.length ? list : TABS;
+    tabs.enabled = !!s.tabs;
+    buildTabs();
+    queueDepth();
+  }
+
   // The chat is drawn for 1920x1080. --cc-scale is Config.Scale times how big the screen is next to that,
   // so other resolutions look alike. The page gets a resize event when the resolution changes.
   // BASE_SIZE: the size at 1080p. SCREEN_CURVE below 1 grows it gently: 1440p ~1.07, 4K ~1.36, 900p ~0.76.
   const BASE_SIZE = 0.9;
   const SCREEN_CURVE = 0.6;
   let userScale = 1;
+  let chatScale = 1; // /editchat's size, on top of the theme's
   function applyScale() {
     const ratio = Math.min(innerWidth / 1920, innerHeight / 1080);
     const screen = Math.min(2, Math.max(0.5, BASE_SIZE * Math.pow(ratio, SCREEN_CURVE)));
-    document.documentElement.style.setProperty("--cc-scale", (userScale * screen).toFixed(3));
+    document.documentElement.style.setProperty("--cc-scale", (userScale * chatScale * screen).toFixed(3));
   }
   addEventListener("resize", () => {
     applyScale();
@@ -562,6 +583,13 @@
         break;
       case "style":
         setStyle(m.style);
+        break;
+      case "settings":
+        applySettings(m.settings);
+        root.dataset.pos = C.position(m.position);
+        break;
+      case "editor":
+        if (window.CCEditor) window.CCEditor.handle(m);
         break;
       case "position":
         root.dataset.pos = C.position(m.position);
@@ -646,6 +674,31 @@
         break;
     }
   });
+
+  // for editor.js: the preview runs on the real chat
+  window.CCChat = {
+    applySettings,
+    post,
+    el,
+    root,
+    preview(on, text) {
+      root.classList.toggle("preview", on);
+      root.classList.toggle("open", on || open);
+      if (on) input.placeholder = cfg.text.placeholder;
+      for (const row of log.querySelectorAll(".cc-sample")) row.remove();
+      if (on) {
+        const said = [["Sam", text || "This is how your chat looks."], ["OOC Alex", "(( brb ))"], ["Mia", "See you at the garage"]];
+        for (const [name, t] of said) {
+          addMessage({ args: [name, t] });
+        }
+        flush();
+        for (const row of [...log.children].slice(-said.length)) row.classList.add("cc-sample");
+        toBottom();
+      }
+      countTabs();
+      queueDepth();
+    },
+  };
 
   post("ready");
 })();

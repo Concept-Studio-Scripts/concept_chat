@@ -109,13 +109,15 @@ AddEventHandler('onClientResourceStart', function(res)
     if res == 'ox_inventory' or res == 'qb-core' then valuesSent = false end
 end)
 
-local tabsMouse = type(Config.Tabs) == 'table' and Config.Tabs.enabled and Config.Tabs.mouse == true
+-- the settings in use (see settings below); clickable tabs need the cursor
+local current = CC.DefaultSettings(Config)
+local function tabsMouse() return current.tabs and current.tabsMouse end
 
 local function setOpen(v)
     if v == open then return end
     open = v
     if v then sendValues() end
-    SetNuiFocus(v, v and tabsMouse)
+    SetNuiFocus(v, v and tabsMouse())
     send(v and 'open' or 'close')
     if not v then return end
     -- after Alt-Tab the game can come back without the page's keyboard focus: take it again while the chat is open
@@ -133,7 +135,7 @@ local function setOpen(v)
         while open do
             Wait(250)
             if open and not IsNuiFocused() then
-                SetNuiFocus(true, tabsMouse)
+                SetNuiFocus(true, tabsMouse())
                 send('refocus')
             end
         end
@@ -197,74 +199,111 @@ RegisterNetEvent('__cfx_internal:serverPrint', function(text)
     if type(text) == 'string' and text ~= '' then print(text) end
 end)
 
--- mode: fade / always / hidden, saved per player
+-- settings: config.lua, then the server's defaults (/editchat, chat_settings.json), then the player's own
+-- (/editchat, /chatmode, /chatstyle, kept on their PC with KVP), then what a script set until the player rejoins
 
-local MODE_KVP = 'concept_chat:mode'
-local mode = nil
+local SETTINGS_KVP = 'concept_chat:settings'
+local serverSettings = nil
+local playerSettings = nil
+local scriptSettings = {}
 
-local function applyMode()
-    send('mode', { mode = mode })
+do
+    local ok, t = pcall(json.decode, GetResourceKvpString(SETTINGS_KVP) or '')
+    if ok and type(t) == 'table' then playerSettings = CC.CleanSettings(t) end
+    -- older versions kept only these two
+    local m, s = GetResourceKvpString('concept_chat:mode'), GetResourceKvpString('concept_chat:style')
+    if not playerSettings and (CC.MODES[m] or CC.STYLES[s]) then playerSettings = CC.CleanSettings({ mode = m, style = s }) end
 end
+
+local function serverLook()
+    return CC.MergeSettings(CC.DefaultSettings(Config), serverSettings)
+end
+
+local function mine()
+    return Config.PlayerSettings ~= false and playerSettings or nil
+end
+
+local function effective()
+    return CC.MergeSettings(serverLook(), mine(), scriptSettings)
+end
+
+-- concept_hud moves the chat out of its way, unless the server or the player picked a place in /editchat
+local function position()
+    local picked = (mine() and mine().position) or (serverSettings and serverSettings.position)
+    if not picked and Config.HudPosition and GetResourceState('concept_hud') == 'started' then
+        return CC.POSITIONS[Config.HudPosition] and Config.HudPosition or 'top-left'
+    end
+    return current.position
+end
+
+local function applySettings()
+    current = effective()
+    send('settings', { settings = current, position = position() })
+end
+
+local function setPlayerSettings(s)
+    playerSettings = type(s) == 'table' and next(s) and CC.CleanSettings(s) or nil
+    if playerSettings then
+        SetResourceKvp(SETTINGS_KVP, json.encode(playerSettings))
+    else
+        DeleteResourceKvp(SETTINGS_KVP)
+    end
+    applySettings()
+end
+
+-- one value for this player; save = remember it, otherwise it lasts until they rejoin
+local function setOne(key, value, save)
+    if save and Config.PlayerSettings ~= false then
+        scriptSettings[key] = nil
+        local s = CC.MergeSettings(playerSettings)
+        s[key] = value
+        return setPlayerSettings(s)
+    end
+    scriptSettings[key] = value
+    applySettings()
+end
+
+RegisterNetEvent('concept_chat:settings', function(s)
+    serverSettings = type(s) == 'table' and CC.CleanSettings(s) or nil
+    applySettings()
+end)
 
 ---@param m 'fade'|'always'|'hidden'
 ---@param save boolean|nil remember it for this player
 local function setMode(m, save)
     if not CC.MODES[m] then return false end
-    mode = m
-    if save then SetResourceKvp(MODE_KVP, m) end
-    applyMode()
+    setOne('mode', m, save)
     return true
 end
 
-do
-    local saved = GetResourceKvpString(MODE_KVP)
-    mode = CC.MODES[saved] and saved or (CC.MODES[Config.Mode] and Config.Mode or 'fade')
+local function setStyle(s, save)
+    if not CC.STYLES[s] then return false end
+    setOne('style', s, save)
+    return true
+end
+
+local function nextOf(order, now)
+    for i, v in ipairs(order) do
+        if v == now then return order[i % #order + 1] end
+    end
+    return order[1]
 end
 
 if Config.ModeCommand then
-    local order = { 'fade', 'always', 'hidden' }
     RegisterCommand(Config.ModeCommand, function(_, args)
         local wanted = args[1] and args[1]:lower()
-        if not CC.MODES[wanted] then
-            -- no argument: go to the next mode
-            for i, m in ipairs(order) do
-                if m == mode then wanted = order[i % #order + 1] break end
-            end
-        end
+        if not CC.MODES[wanted] then wanted = nextOf({ 'fade', 'always', 'hidden' }, current.mode) end
         setMode(wanted, true)
         local labels = CC.Text.modes or {}
         addMessage({ args = { '^5' .. (labels[wanted] or wanted) } })
     end, false)
 end
 
--- style: classic / glass / depth / neon / minimal, saved per player (Config.StyleCommand)
-
-local STYLE_KVP = 'concept_chat:style'
-local style = CC.STYLES[Config.Style] and Config.Style or 'classic'
-
-local function applyStyle()
-    send('style', { style = style })
-end
-
-local function setStyle(s, save)
-    if not CC.STYLES[s] then return false end
-    style = s
-    if save then SetResourceKvp(STYLE_KVP, s) end
-    applyStyle()
-    return true
-end
-
+-- /chatstyle: a shortcut, the same style /editchat sets
 if Config.StyleCommand then
-    local saved = GetResourceKvpString(STYLE_KVP)
-    if CC.STYLES[saved] then style = saved end
-    local order = { 'classic', 'glass', 'depth', 'neon', 'minimal' }
     RegisterCommand(Config.StyleCommand, function(_, args)
         local wanted = args[1] and args[1]:lower()
-        if not CC.STYLES[wanted] then
-            for i, s in ipairs(order) do
-                if s == style then wanted = order[i % #order + 1] break end
-            end
-        end
+        if not CC.STYLES[wanted] then wanted = nextOf({ 'classic', 'glass', 'depth', 'neon', 'minimal' }, current.style) end
         setStyle(wanted, true)
         addMessage({ args = { '^5' .. (CC.Text.style or 'Chat style: %s'):format(wanted) } })
     end, false)
@@ -284,10 +323,10 @@ exports('IsChatOpen', function() return open end)
 exports('CloseChat', function() setOpen(false) end)
 --- Change the chat mode for this player: 'fade', 'always' or 'hidden'. save = remember it.
 exports('SetChatMode', function(m, save) return setMode(m, save) end)
-exports('GetChatMode', function() return mode end)
+exports('GetChatMode', function() return current.mode end)
 --- Change the chat style for this player: classic, glass, depth, neon or minimal. save = remember it.
 exports('SetChatStyle', function(s, save) return setStyle(s, save) end)
-exports('GetChatStyle', function() return style end)
+exports('GetChatStyle', function() return current.style end)
 
 -- Open with T (players can rebind it under Settings > Key Bindings > FiveM) --
 
@@ -404,13 +443,7 @@ AddEventHandler('onClientResourceStop', function(res)
     end
 end)
 
--- position, and concept_hud
-
-local function position()
-    local hud = Config.HudPosition and GetResourceState('concept_hud') == 'started'
-    local p = hud and Config.HudPosition or Config.Position
-    return CC.POSITIONS[p] and p or 'top-left'
-end
+-- concept_hud starting or stopping can move the chat (see position above)
 
 AddEventHandler('onClientResourceStart', function(res)
     if res == 'concept_hud' then send('position', { position = position() }) end
@@ -524,8 +557,7 @@ local function sendState()
     })
     pullUiTheme()
     send('enabled', { enabled = true })
-    applyMode()
-    applyStyle()
+    applySettings()
     loadThemes()
     -- like the default chat: the server answers with the modes and commands this player may use
     TriggerServerEvent('chat:init')
@@ -541,6 +573,7 @@ RegisterNUICallback('ready', function(_, cb)
             SetNuiFocus(false, false)
         end
         valuesSent = false
+        if CC.Client.onPageReload then CC.Client.onPageReload() end
         if active then
             sendState()
             applyHidden()
@@ -617,6 +650,7 @@ CreateThread(function()
     end
     active = true
     sendState()
+    TriggerServerEvent('concept_chat:settingsRequest')
 
     -- the pause menu hides the chat; checked twice a second, nothing runs per frame
     while true do
@@ -637,8 +671,14 @@ CC.Client = {
     setOpen = setOpen,
     isOpen = function() return open end,
     isActive = function() return active end,
-    getMode = function() return mode end,
+    getMode = function() return current.mode end,
     setMode = setMode,
+    effective = effective,
+    serverLook = serverLook,
+    defaults = function() return CC.DefaultSettings(Config) end,
+    getPlayerSettings = function() return playerSettings end,
+    setPlayerSettings = setPlayerSettings,
+    applySettings = applySettings,
     applyTheme = applyTheme,
     pullUiTheme = pullUiTheme,
 }

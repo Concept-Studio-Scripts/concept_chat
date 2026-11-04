@@ -251,5 +251,31 @@
     return { list: list.slice(0, max), param: -1, options: [], word: "" };
   }
 
-  return { MAX_INPUT: 256, charLen, cutChars, POSITIONS, THEMES, position, theme, rgb, escapeHtml, colorSegments, colorHtml, formatTemplate, resolveTemplate, matchSuggestions, paramOptions, paramKind, helpOptions, tameMarks, WEATHER, onColour, lightPanel };
+  // /editchat's settings, the same rules as shared/settings.lua: unknown keys and values go, numbers stay in range
+  const SETTING_RANGES = { scale: [0.6, 1.6], fade: [2, 60], rows: [4, 20], width: [360, 800] };
+  const STYLE_NAMES = ["classic", "glass", "depth", "neon", "minimal"];
+  const MODE_NAMES = ["fade", "always", "hidden"];
+  const TAB_NAMES = ["all", "ic", "ooc"];
+  function cleanSettings(t) {
+    const out = {};
+    if (!t || typeof t !== "object") return out;
+    if (STYLE_NAMES.includes(t.style)) out.style = t.style;
+    if (MODE_NAMES.includes(t.mode)) out.mode = t.mode;
+    if (POSITIONS.includes(t.position)) out.position = t.position;
+    if (typeof t.tabs === "boolean") out.tabs = t.tabs;
+    if (typeof t.tabsMouse === "boolean") out.tabsMouse = t.tabsMouse;
+    if (Array.isArray(t.tabList)) {
+      const list = TAB_NAMES.filter((n) => t.tabList.includes(n));
+      if (list.length) out.tabList = list;
+    }
+    for (const [key, [lo, hi]] of Object.entries(SETTING_RANGES)) {
+      const v = Number(t[key]);
+      if (!["number", "string"].includes(typeof t[key]) || t[key] === "" || !Number.isFinite(v)) continue;
+      const c = Math.min(hi, Math.max(lo, v));
+      out[key] = key === "scale" ? Math.round(c * 100) / 100 : Math.round(c);
+    }
+    return out;
+  }
+
+  return { MAX_INPUT: 256, charLen, cutChars, POSITIONS, THEMES, position, theme, rgb, escapeHtml, colorSegments, colorHtml, formatTemplate, resolveTemplate, matchSuggestions, paramOptions, paramKind, helpOptions, tameMarks, WEATHER, onColour, lightPanel, cleanSettings, SETTING_RANGES, STYLE_NAMES, MODE_NAMES, TAB_NAMES };
 });

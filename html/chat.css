@@ -53,7 +53,7 @@ html, body {
   position: fixed;
   top: calc(var(--cc-edge) + 1vh);
   left: calc(var(--cc-edge) + 0.5vw);
-  width: min(calc(540px * var(--cc-scale)), 38vw);
+  width: min(calc(var(--cc-width, 540) * 1px * var(--cc-scale)), calc(var(--cc-width, 540) / 540 * 38vw));
   display: none;
   flex-direction: column;
   z-index: 20;
@@ -66,7 +66,7 @@ html, body {
   display: flex;
   flex-direction: column;
   gap: calc(4px * var(--cc-scale));
-  max-height: min(calc(11 * 33px * var(--cc-scale)), 32vh);
+  max-height: min(calc(var(--cc-rows, 11) * 33px * var(--cc-scale)), calc(var(--cc-rows, 11) * 2.9vh));
   padding-bottom: calc(4px * var(--cc-scale)); /* room for the hard shadows */
   overflow-y: hidden;
   scrollbar-width: none;
