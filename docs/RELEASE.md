@@ -15,7 +15,7 @@ fivem, fivem-script, fivem-resource, gta5, lua, nui, chat, ox-core, qbox, qbcore
 ## Done in the release/1.0.0 branch
 
 - [x] `dependency 'concept_bridge'` in fxmanifest.lua; the package script refuses to build without it.
-- [x] README in English, plus docs/README.hu/de/es/fr/it/pl/pt.md with the same install steps.
+- [x] README in English.
 - [x] CHANGELOG 1.0.0 lists the bridge requirement.
 - [x] `powershell -ExecutionPolicy Bypass -File tools/package-release.ps1` builds `dist/concept_chat-1.0.0.zip` and checks it: LICENSE, THIRD_PARTY_LICENSES.md, README, CHANGELOG, every language file and README, no dev files (tests, tools, .git, dev docs).
 - [x] Lua syntax, Lua specs and the JavaScript tests pass.
