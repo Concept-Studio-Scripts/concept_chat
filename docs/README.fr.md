@@ -2,7 +2,7 @@
 
 Un chat gratuit pour FiveM par Concept Studio qui remplace la ressource `chat` par défaut. Les scripts écrits pour le chat par défaut continuent de marcher : mêmes événements, exports, modèles, suggestions et modes. En plus, cinq styles, des onglets IC et OOC, des suggestions de commandes qui montrent leurs valeurs et un éditeur en jeu pour tout le style.
 
-![Concept Chat : valeurs des commandes, styles, l'éditeur /editchat et le style enregistré](images/preview.jpg)
+https://github.com/user-attachments/assets/dbb6b869-61c5-4e4a-b4bd-451a37d9d092
 
 [English](../README.md) · [Magyar](README.hu.md) · [Deutsch](README.de.md) · [Español](README.es.md) · Français · [Italiano](README.it.md) · [Polski](README.pl.md) · [Português](README.pt.md)
 

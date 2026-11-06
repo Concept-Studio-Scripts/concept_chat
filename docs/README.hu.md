@@ -2,7 +2,7 @@
 
 Ingyenes chat FiveM-re a Concept Studiotól, ami az alap `chat` resource helyére lép. Az alap chatre írt scriptek változtatás nélkül működnek: ugyanazok az események, exportok, template-ek, javaslatok és módok. Ezen felül öt stílus, IC és OOC fülek, gépelés közben értékeket mutató parancsjavaslatok és játékon belüli szerkesztő a teljes kinézethez.
 
-![Concept Chat: parancs értékek, stílusok, a /editchat szerkesztő és a mentett kinézet](images/preview.jpg)
+https://github.com/user-attachments/assets/dbb6b869-61c5-4e4a-b4bd-451a37d9d092
 
 [English](../README.md) · Magyar · [Deutsch](README.de.md) · [Español](README.es.md) · [Français](README.fr.md) · [Italiano](README.it.md) · [Polski](README.pl.md) · [Português](README.pt.md)
 

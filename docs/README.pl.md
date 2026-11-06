@@ -2,7 +2,7 @@
 
 Darmowy czat do FiveM od Concept Studio, który zastępuje domyślny zasób `chat`. Skrypty pisane pod domyślny czat działają dalej: te same eventy, eksporty, szablony, podpowiedzi i tryby. Do tego pięć stylów, karty IC i OOC, podpowiedzi komend pokazujące ich wartości i edytor w grze dla całego wyglądu.
 
-![Concept Chat: wartości komend, style, edytor /editchat i zapisany wygląd](images/preview.jpg)
+https://github.com/user-attachments/assets/dbb6b869-61c5-4e4a-b4bd-451a37d9d092
 
 [English](../README.md) · [Magyar](README.hu.md) · [Deutsch](README.de.md) · [Español](README.es.md) · [Français](README.fr.md) · [Italiano](README.it.md) · Polski · [Português](README.pt.md)
 
