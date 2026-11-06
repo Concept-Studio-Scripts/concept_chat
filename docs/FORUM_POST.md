@@ -1,5 +1,3 @@
-> Note for Kristof: this is a draft. Rewrite it in your own words before posting, and post it yourself. The Cfx rules allow links to Discord (support only), Tebex, YouTube and the public GitHub repo as the download. Make the repo public and publish the v1.0.0 release with the zip before posting. Cfx allows one release post every 48 hours, so post this one at least two days after Concept UI (or the other way round). Delete this note.
-
 # [FREE] Concept Chat: a drop-in replacement for the default chat
 
 Concept Chat is a free, open-source chat for FiveM by Concept Studio. It takes the place of the default `chat` resource, and scripts written for the default chat keep working with no changes. MIT licensed, no build step.
@@ -8,9 +6,9 @@ Questions, ideas or help: our Discord, https://discord.com/invite/HPTZzHHwe6. Yo
 
 ## Preview
 
-TODO Kristof: upload the chat GIFs here (messages, suggestions with values, themes, modes).
+TODO: upload the chat GIFs here (messages, suggestions with values, themes, modes).
 
-Full showcase video: TODO Kristof: YouTube link
+Full showcase video: TODO: YouTube link
 
 ## What's in it
 
@@ -52,7 +50,7 @@ The README is in English, Hungarian, German, Spanish, French, Italian, Polish an
 
 ## Performance
 
-TODO Kristof: resmon numbers, idle and with the chat open.
+TODO: resmon numbers, idle and with the chat open.
 
 | State | resmon |
 | --- | --- |
@@ -75,5 +73,5 @@ Support: https://discord.com/invite/HPTZzHHwe6
 
 ## More from Concept Studio
 
-- Concept UI, notifications, menus and dialogs in the same look, also free: TODO Kristof: link to the Concept UI forum post. Download: https://github.com/Concept-Studio-Scripts/concept_ui/releases/latest
+- Concept UI, notifications, menus and dialogs in the same look, also free: TODO: link to the Concept UI forum post. Download: https://github.com/Concept-Studio-Scripts/concept_ui/releases/latest
 - Concept HUD and more on the store: https://store.conceptstudio.store

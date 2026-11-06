@@ -20,7 +20,7 @@ fivem, fivem-script, fivem-resource, gta5, lua, nui, chat, ox-core, qbox, qbcore
 - [x] `powershell -ExecutionPolicy Bypass -File tools/package-release.ps1` builds `dist/concept_chat-1.0.0.zip` and checks it: LICENSE, THIRD_PARTY_LICENSES.md, README, CHANGELOG, every language file and README, no dev files (tests, tools, .git, dev docs).
 - [x] Lua syntax, Lua specs and the JavaScript tests pass.
 
-## Before you publish (Kristof)
+## Before you publish
 
 - [ ] Concept Bridge 1.0.0 or newer is public with a release zip, because this resource does not start without it.
 - [ ] On a test server with the bridge and the default chat removed: `ensure chat` (this folder) starts with no warnings.
@@ -30,7 +30,7 @@ fivem, fivem-script, fivem-resource, gta5, lua, nui, chat, ox-core, qbox, qbcore
 - [ ] With Concept UI running: the chat follows its theme and changes from `/editui`.
 - [ ] resmon: idle, and with the chat open while typing. Write the numbers into docs/FORUM_POST.md (and README.md if you add a Performance part).
 
-## Publishing (Kristof)
+## Publishing
 
 - [ ] Set the date in CHANGELOG.md (`## 1.0.0 (YYYY-MM-DD)`, the TODO comment under it goes away).
 - [ ] Merge the stacked pull requests in this order, each into the one below it, with a merge commit: #1 (feature/initial), #2, #3, #4, #5, #6, #7 (cleanup/simplify), then #9 (release/1.0.0-rc) into release/1.0.0, then the release/1.0.0 pull request. When a branch is deleted after its merge, GitHub moves the next pull request to `main` by itself; check that the base says `main` before you merge it.
