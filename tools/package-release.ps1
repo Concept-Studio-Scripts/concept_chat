@@ -22,7 +22,7 @@ $include = @(
 # Never in the zip, even if it sits in an included folder.
 $forbidden = @('theme.json', 'chat_settings.json', '.git', 'node_modules', 'test', 'tests', '.github', 'tools', 'dist')
 # Files in docs/ that are only for us.
-$devDocs = @('FORUM_POST.md', 'RELEASE.md', 'RELEASE_CHECKLIST.md', 'CHAT_COMPAT.md')
+$devDocs = @('FORUM_POST.md', 'RELEASE.md', 'RELEASE_CHECKLIST.md', 'CHAT_COMPAT.md', 'DEVELOPMENT.md')
 $langs = 'hu', 'de', 'es', 'fr', 'it', 'pl', 'pt'
 
 $files = foreach ($item in $include) {
@@ -31,6 +31,8 @@ $files = foreach ($item in $include) {
     if (Test-Path $path -PathType Container) { Get-ChildItem $path -Recurse -File } else { Get-Item $path }
 }
 $files = $files | Where-Object { -not ($_.Directory.Name -eq 'docs' -and $devDocs -contains $_.Name) }
+# docs/images holds the pictures for the GitHub page only
+$files = $files | Where-Object { $_.Directory.Name -ne 'images' }
 
 $dist = Join-Path $root 'dist'
 New-Item -ItemType Directory -Force $dist | Out-Null
