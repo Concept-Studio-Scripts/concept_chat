@@ -29,7 +29,8 @@ local function start(src, opts)
         TriggerClientEvent('chat:addMessage', src, { args = { 'concept_chat self-test: SKIP, another chat called "chat" is running' } })
         return
     end
-    local t = ('%x%x'):format(math.random(0, 0x7fffffff), GetGameTimer())
+    -- a run still going keeps its token, so its stopped report can still come in
+    local t = pending[src] and pending[src].token or ('%x%x'):format(math.random(0, 0x7fffffff), GetGameTimer())
     pending[src] = { token = t, combined = opts.combined == true, ui = opts.ui }
     TriggerClientEvent('concept_chat:selftest', src, t)
 end
@@ -112,7 +113,9 @@ local function serverChecks(src)
 
     -- a Tab mode only players with the ACE get
     if perm() then
-        exports[RES]:registerMode({ name = 'cc_selftest_srv', displayName = 'SELFTEST', seObject = perm() })
+        -- one mode per tester, so one tester's cleanup never removes another's
+        out.modeName = 'cc_selftest_srv_' .. src
+        exports[RES]:registerMode({ name = out.modeName, displayName = 'SELFTEST', seObject = perm() })
         out.modeTested = true
     end
 
@@ -140,13 +143,14 @@ RegisterNetEvent('concept_chat:selftestServer', function(token, phase)
     local p = pending[src]
     if not p or p.token ~= token then return end
     if phase == 'cleanup' then
-        exports[RES]:unregisterMode('cc_selftest_srv')
+        exports[RES]:unregisterMode('cc_selftest_srv_' .. src)
         return
     end
     if p.ran then return end
     p.ran = true
     local ok, out = pcall(serverChecks, src)
     if not ok then out = { results = { { id = 'server', label = 'server checks', status = 'fail', note = tostring(out) } } } end
+    out.token = token
     TriggerClientEvent('concept_chat:selftestServerResult', src, out)
 end)
 
@@ -196,20 +200,26 @@ RegisterNetEvent('concept_chat:selftestDone', function(token, data)
     local r = report(src, data, p)
     local md = ST.markdown(r)
     r.summary = ST.summary(r.results)
-    SaveResourceFile(RES, 'selftest_results.md', md, -1)
-    SaveResourceFile(RES, 'selftest_results.json', json.encode(r, { indent = true }), -1)
+    local saved = SaveResourceFile(RES, 'selftest_results.md', md, -1)
+    saved = SaveResourceFile(RES, 'selftest_results.json', json.encode(r, { indent = true }), -1) and saved
     for _, l in ipairs(ST.consoleLines('concept_chat self-test', r.results)) do print(l) end
-    print(('[concept_chat] saved resources/%s/selftest_results.md and .json'):format(RES))
     local lines = ST.chatLines('concept_chat', r.results)
-    lines[#lines + 1] = 'File: ' .. RES .. '/selftest_results.md'
+    if saved then
+        print(('[concept_chat] saved resources/%s/selftest_results.md and .json'):format(RES))
+        lines[#lines + 1] = 'File: ' .. RES .. '/selftest_results.md'
+    else
+        print(('^1[concept_chat] could not write selftest_results.md in resources/%s (folder read-only?)^7'):format(RES))
+        lines[#lines + 1] = 'The report file could not be written (see the server console).'
+    end
 
     if p.combined then
         -- one file with both parts, to send in one go
         local ui = p.ui and LoadResourceFile(p.ui, 'selftest_results.md')
         local all = (ui or '# concept_ui self-test\n\nSkipped: concept_ui is not running.\n') .. '\n---\n\n' .. md
-        SaveResourceFile(RES, 'selftest_all.md', all, -1)
-        print(('[concept_chat] both parts in resources/%s/selftest_all.md'):format(RES))
-        lines[#lines + 1] = 'Both parts: ' .. RES .. '/selftest_all.md'
+        if SaveResourceFile(RES, 'selftest_all.md', all, -1) then
+            print(('[concept_chat] both parts in resources/%s/selftest_all.md'):format(RES))
+            lines[#lines + 1] = 'Both parts: ' .. RES .. '/selftest_all.md'
+        end
     end
     TriggerClientEvent('concept_chat:selftestSummary', src, lines)
 end)
@@ -232,6 +242,10 @@ if cfg.enabled ~= false then
         -- concept_ui registers the same name; both lead to the same run
         RegisterCommand(cfg.combined or 'cstest', function(src)
             if src == 0 then return print('[concept_chat] the self-test runs in game: type the command in chat.') end
+            if not allowed(src) then
+                TriggerClientEvent('chat:addMessage', src, { args = { '^1' .. (CC.Text.noAccess or 'You may not use this.') } })
+                return
+            end
             if GetResourceState('concept_ui') == 'started' then
                 TriggerEvent('concept_ui:selftestCombined', src)
             else

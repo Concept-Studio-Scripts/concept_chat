@@ -142,3 +142,20 @@ test("text on a fill and on the panel follows the real colour", () => {
   assert.equal(C.onColour("245, 197, 24"), "17, 19, 27");
   assert.equal(C.onColour("0, 85, 196"), "255, 255, 255");
 });
+
+test("review fixes: templates, help choices, spaces, long option lists", () => {
+  const templates = { default: "<i>{0}</i>: {1}", box: '<div class="box">{0}</div>' };
+  // a hook wrapper with markup after the default row keeps that markup
+  assert.equal(C.resolveTemplate({ template: "@default <small>{time}</small>" }, templates), "<i>{0}</i>: {1} <small>{time}</small>");
+  assert.equal(C.resolveTemplate({ template: "@box" }, templates), '<div class="box">{0}</div>');
+  // accented one-word choices count
+  assert.deepEqual(C.helpOptions("été | hiver"), ["été", "hiver"]);
+  assert.deepEqual(C.helpOptions("Hello, this is a sentence, sure"), []);
+  // two spaces still mean the second argument
+  const list = [{ name: "/give", params: [{ name: "target" }, { name: "item", options: ["lockpick", "water"] }] }];
+  assert.equal(C.matchSuggestions("/give  3 ", list).param, 1);
+  // more than 50 explicit options: a match past the 50th is still found
+  const many = Array.from({ length: 80 }, (_, i) => "opt" + i);
+  const big = [{ name: "/pick", params: [{ name: "what", options: many }] }];
+  assert.ok(C.matchSuggestions("/pick opt7", big).options.some((o) => o.value === "opt79"));
+});

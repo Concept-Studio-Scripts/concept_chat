@@ -90,7 +90,7 @@ function CC.ChatName(parts, opts)
             local v = order[i] == 'id' and ('#' .. id) or parts[order[i]]
             if type(v) == 'string' and v ~= '' then name = v break end
         end
-        name = name or ('#' .. id)
+        if not name or name == '' then name = '#' .. id end
     end
     local format = type(opts.format) == 'string' and opts.format ~= '' and opts.format or '{name}'
     local out = format:gsub('{(%a+)}', function(key)

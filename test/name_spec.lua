@@ -17,6 +17,7 @@ eq(CC.ChatName(parts, { names = 'both' }), 'John Doe (Kristof)', 'both names')
 eq(CC.ChatName(parts, { names = 'id' }), '#12', 'id name')
 eq(CC.ChatName(parts, { names = 'anonymous', anonymous = 'Stranger' }), 'Stranger', 'anonymous word')
 eq(CC.ChatName(parts, { names = 'nope' }), 'John Doe', 'unknown mode is character')
+eq(CC.ChatName({ id = 4, player = '' }, { names = 'player', fallback = {} }), '#4', 'empty name falls back to the id')
 local noRp = { id = 3, player = 'Mike' }
 eq(CC.ChatName(noRp, { names = 'character' }), 'Mike', 'no character falls back to the player name')
 eq(CC.ChatName(noRp, { names = 'character', fallback = { 'id' } }), '#3', 'fallback order')

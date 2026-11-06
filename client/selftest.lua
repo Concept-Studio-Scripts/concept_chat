@@ -91,7 +91,9 @@ local function stepBasics()
         exports.chat:addMessage({ args = { 'exports.chat:addMessage works' } })
         Wait(200)
         local after = probe()
-        rec.check('exports-chat', 'exports.chat:addMessage (scripts written for the default chat)', before and after and after.rows == before.rows + 1)
+        -- (a full list drops its oldest row, so the count can stay the same: look at the text)
+        rec.check('exports-chat', 'exports.chat:addMessage (scripts written for the default chat)',
+            before and after and after.lastText:find('exports.chat:addMessage works', 1, true) ~= nil)
     else
         rec.add('exports-chat', 'exports.chat:*', 'skip', ('running as "%s"; exports.chat works only when the folder is called chat'):format(RES))
     end
@@ -243,10 +245,14 @@ local function stepServer()
     for _, n in ipairs(serverResult.names or {}) do line(('name %s: %s'):format(n[1], n[2])) end
     Wait(400)
     local p = probe()
-    rec.check('hook-delivered', 'the changed hook message reached only you', p and p.lastText:find(serverResult.marker or '?', 1, true) ~= nil)
+    local seen = false
+    for _, t in ipairs(p and p.recent or {}) do
+        if t:find(serverResult.marker or '?', 1, true) then seen = true end
+    end
+    rec.check('hook-delivered', 'the changed hook message reached only you', seen)
     if serverResult.modeTested then
         p = probe()
-        rec.check('mode-server', 'registerMode reaches a player with the ACE', p and has(p.modes, 'cc_selftest_srv'))
+        rec.check('mode-server', 'registerMode reaches a player with the ACE', p and has(p.modes, serverResult.modeName or 'cc_selftest_srv'))
     else
         rec.add('mode-server', 'registerMode', 'skip', 'Config.Selftest.permission is false, so the test mode would reach everyone')
     end
@@ -254,7 +260,7 @@ local function stepServer()
     Wait(400)
     if serverResult.modeTested then
         p = probe()
-        rec.check('mode-server-gone', 'unregisterMode takes it away', p and not has(p.modes, 'cc_selftest_srv'))
+        rec.check('mode-server-gone', 'unregisterMode takes it away', p and not has(p.modes, serverResult.modeName or 'cc_selftest_srv'))
     end
 end
 
@@ -342,7 +348,8 @@ RegisterNetEvent('concept_chat:selftest', function(t)
 end)
 
 RegisterNetEvent('concept_chat:selftestServerResult', function(data)
-    if running and type(data) == 'table' then serverResult = data end
+    -- only the answer for this run: a late one from an earlier run is dropped
+    if running and type(data) == 'table' and data.token == token then serverResult = data end
 end)
 
 RegisterNetEvent('concept_chat:selftestSummary', function(lines)

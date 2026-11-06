@@ -5,13 +5,11 @@
 
 local RES = GetCurrentResourceName()
 
--- Another chat resource (the default one, or any other) under the name `chat`. When this resource
--- is the one called `chat`, or the other one is a copy of concept_chat, there is nothing to step back from.
+-- Another chat resource under the name `chat` (the default one, any other, or a second copy of this one).
+-- Only the copy called `chat` runs; any other copy steps back, so no message is handled twice.
 local otherChat = false
 local function checkOtherChat()
-    otherChat = RES ~= 'chat'
-        and GetResourceState('chat') == 'started'
-        and GetResourceMetadata('chat', 'concept_chat', 0) ~= 'yes'
+    otherChat = RES ~= 'chat' and GetResourceState('chat') == 'started'
 end
 local function otherChatRunning() return otherChat end
 
@@ -56,8 +54,13 @@ end
 local function chatName(src)
     if src == 0 then return 'console' end
     local steam = GetPlayerIdentifierByType and GetPlayerIdentifierByType(src, 'steam')
-    local needRp = Config.Names == nil or Config.Names == 'character' or Config.Names == 'both'
-        or (Config.NameFormat or ''):find('{rp}', 1, true) ~= nil
+    -- the character name is needed unless the setting is one that never uses it (an unknown value means 'character',
+    -- as in CC.ChatName) and the fallback list does not ask for it either
+    local noRp = { player = true, id = true, anonymous = true }
+    local fallback = type(Config.Fallback) == 'table' and Config.Fallback or { 'rp', 'player' }
+    local needRp = not noRp[Config.Names]
+    for _, f in ipairs(fallback) do if f == 'rp' then needRp = true end end
+    if (Config.NameFormat or ''):find('{rp}', 1, true) then needRp = true end
     return CC.ChatName({
         id = src,
         player = GetPlayerName(src),
@@ -127,21 +130,24 @@ end)
 
 --- The message after the mode check, the hooks and the mode's callback. Returns outMessage, target, canceled,
 --- the mode and the author; outMessage is nil when the player may not use the mode.
-local function buildMessage(src, message, mode)
+--- preset / to: a message already built (the OOC tab) and who gets it, instead of a plain row to everyone.
+local function buildMessage(src, message, mode, preset, to)
     local author = chatName(src)
-    local outMessage = {
+    local outMessage = preset or {
         player = true, -- the page colours the name tag (Config.NameColor, /editchat)
         multiline = true,
         args = { message },
         mode = mode,
     }
-    if author ~= '' then outMessage.args = { author, message } end
+    if not preset and author ~= '' then outMessage.args = { author, message } end
 
     local m = mode and modes[mode]
+    -- a mode that is gone (or never was) would skip its permission and routing: drop the message
+    if mode and mode ~= '_global' and not m then return nil end
     if m and not allowed(src, m.seObject) then return nil end
 
     local canceled = false
-    local target = -1
+    local target = to or -1
     local hookRef = {
         updateMessage = function(t)
             if type(t) ~= 'table' then return end
@@ -174,8 +180,8 @@ end
 
 --- One message from a player (or the console) to everyone it is meant for. Same steps as the default chat:
 --- mode permission, hooks, the mode's callback, the `chatMessage` event, then out.
-local function routeMessage(src, message, mode, fromConsole)
-    local outMessage, target, canceled, m, author = buildMessage(src, message, mode)
+local function routeMessage(src, message, mode, fromConsole, preset, to, label)
+    local outMessage, target, canceled, m, author = buildMessage(src, message, mode, preset, to)
     if not outMessage or canceled then return end
 
     local args = outMessage.args or {}
@@ -188,7 +194,7 @@ local function routeMessage(src, message, mode, fromConsole)
         TriggerClientEvent('chat:addMessage', tonumber(target) or -1, outMessage)
     end
     if not fromConsole and Config.ConsoleLog ~= false then
-        print(('%s^7%s: %s^7'):format(author, m and (' (' .. m.displayName .. ')') or '', message))
+        print(('%s^7%s: %s^7'):format(author, m and (' (' .. m.displayName .. ')') or label or '', message))
     end
 end
 
@@ -389,13 +395,9 @@ sendOoc = function(src, text)
     local c = type(Config.Commands) == 'table' and Config.Commands.ooc or {}
     local msg = COMMANDS.ooc(chatName(src), text)
     msg.color = c.color or { 150, 156, 168 }
-    local to = near(src, c.distance or 0)
-    if type(to) == 'table' then
-        for _, p in ipairs(to) do TriggerClientEvent('chat:addMessage', p, msg) end
-    else
-        TriggerClientEvent('chat:addMessage', -1, msg)
-    end
-    print(('%s^7 (OOC tab): %s^7'):format(chatName(src), text))
+    msg.ooc = true -- the page files it under OOC whatever Config.Tabs.ooc says
+    -- same steps as any message (hooks, chatMessage, Config.ConsoleLog), with /ooc's reach (scope)
+    routeMessage(src, text, nil, false, msg, near(src, CC.CommandReach(c)), ' (OOC tab)')
 end
 
 -- txAdmin shows announcements in its own window; this also puts them in the chat when asked to

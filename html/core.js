@@ -142,7 +142,9 @@
   function resolveTemplate(msg, templates) {
     let tpl = msg.template || (msg.templateId && msg.templateId !== "default" ? templates[msg.templateId] : null);
     if (!tpl) return null;
-    if (tpl.startsWith("@")) tpl = templates[tpl.slice(1)] || templates.default;
+    // only a whole "@id" names a registered template; "@default <small>{time}</small>" keeps its extra markup
+    const ref = /^@([\w-]+)$/.exec(tpl);
+    if (ref) tpl = templates[ref[1]] || templates.default;
     return tpl.replace(/@default/g, templates.default);
   }
 
@@ -172,7 +174,7 @@
     else if (h.includes(",") && h.length <= 80) pieces = h.split(",");
     else return [];
     const words = pieces.map((x) => x.replace(/\([^)]*\)/g, "").replace(/^optional\b/i, "").trim());
-    const ok = words.filter((w) => /^[\w.:-]+$/.test(w));
+    const ok = words.filter((w) => /^[\p{L}\p{N}_.:-]+$/u.test(w));
     if (ok.length < 2) return [];
     if (!h.includes("|") && ok.length !== words.length) return [];
     return ok;
@@ -213,7 +215,7 @@
   }
 
   function buildOptions(p, L, kind) {
-    if (Array.isArray(p.options)) return toOptions(p.options, 50);
+    if (Array.isArray(p.options)) return toOptions(p.options, 5000); // the typed prefix filters them, the list shows maxOptions
     if (typeof p.name === "string" && p.name.includes("|")) return toOptions(p.name.split("|"), 50);
     if (kind === "weather") return L.weather === false ? [] : toOptions(WEATHER, 50);
     if (kind && Array.isArray(L[kind + "s"])) return toOptions(L[kind + "s"], 5000);
@@ -226,7 +228,7 @@
     const text = String(input || "");
     const none = { list: [], param: -1, options: [], word: "" };
     if (!text.startsWith("/")) return none;
-    const parts = text.split(" ");
+    const parts = text.split(/ +/); // "/give  3 " is still the second argument
     const word = parts[0].toLowerCase();
     const typedArgs = parts.length - 1;
     if (typedArgs > 0) {

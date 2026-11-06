@@ -13,9 +13,7 @@ local hiddenBy = {} -- reason -> true
 
 -- another chat under the name `chat` (see server/main.lua)
 local function otherChatRunning()
-    return RES ~= 'chat'
-        and GetResourceState('chat') == 'started'
-        and GetResourceMetadata('chat', 'concept_chat', 0) ~= 'yes'
+    return RES ~= 'chat' and GetResourceState('chat') == 'started'
 end
 
 local function post(data)
@@ -508,6 +506,7 @@ end)
 -- everything the page needs to show the chat; sent again when the page reloads
 local function sendState()
     send('config', {
+        locale = Config.Locale or 'en',
         position = position(),
         fadeMs = (Config.FadeSeconds or 9) * 1000,
         maxMessages = Config.MaxMessages or 100,

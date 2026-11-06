@@ -150,10 +150,12 @@
     const frag = document.createDocumentFragment();
     for (const row of keep) frag.appendChild(row);
     log.appendChild(frag);
-    let extra = log.children.length - cfg.maxMessages;
-    while (extra-- > 0) {
-      clearTimeout(log.firstChild._fade);
-      log.firstChild.remove();
+    // the editor's sample rows do not count against the limit
+    const real = [...log.children].filter((r) => !r.classList.contains("cc-sample"));
+    let extra = real.length - cfg.maxMessages;
+    for (let i = 0; extra-- > 0; i++) {
+      clearTimeout(real[i]._fade);
+      real[i].remove();
     }
     if (stick || !open) toBottom();
     else {
@@ -178,6 +180,7 @@
   const tabs = { enabled: false, routeByTab: true, ooc: ["OOC", "LOOC", "(("], modes: [], current: "all", list: TABS };
 
   function channelOf(msg, args) {
+    if (msg.ooc === true) return "ooc"; // sent from the OOC tab, tagged by the server
     if (msg.mode && tabs.modes.includes(msg.mode)) return "ooc";
     const first = String(args[0] || "").replace(/\^[0-9*_~r]/g, "").trim().toUpperCase();
     const text = String(args[1] || "").trim().toUpperCase();
@@ -575,6 +578,7 @@
       n: m.n,
       rows: rows.length,
       lastText: last ? last.textContent : "",
+      recent: [...rows].slice(-8).map((r) => r.textContent),
       lastHasElement: !!(last && last.querySelector("img, script, iframe")),
       lastTag: tag ? tag.textContent : "",
       suggestions: [...suggestions.keys()],
@@ -595,6 +599,7 @@
     if (!m || typeof m !== "object") return;
     switch (m.op) {
       case "config":
+        if (typeof m.locale === "string" && /^[a-z]{2}$/.test(m.locale)) document.documentElement.lang = m.locale;
         applyConfig(m);
         break;
       case "style":
@@ -673,8 +678,10 @@
       case "removeMode": {
         const i = modes.findIndex((x) => x.name === m.name);
         if (i > 0) {
+          // keep the picked mode by name: removing one before it must not move the pick to the next one
+          const picked = (modes[modeIndex] || modes[0]).name;
           modes.splice(i, 1);
-          if (modeIndex >= modes.length || modeIndex === i) modeIndex = 0;
+          modeIndex = Math.max(0, modes.findIndex((x) => x.name === picked));
           if (open) update();
         }
         break;
@@ -707,8 +714,9 @@
         for (const [name, t] of said) {
           addMessage({ args: [name, t] });
         }
+        // marked before they land, so they never push real messages out of the list
+        for (const row of incoming.slice(-said.length)) row.classList.add("cc-sample");
         flush();
-        for (const row of [...log.children].slice(-said.length)) row.classList.add("cc-sample");
         toBottom();
       }
       countTabs();

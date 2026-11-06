@@ -60,11 +60,15 @@
     hue.addEventListener("change", () => set({ [key]: C.hueHex(Number(hue.value)) }));
     const code = el("input", "cc-ed-hex");
     Object.assign(code, { type: "text", maxLength: 7, spellcheck: false, value, placeholder: canClear ? t("themeText", "Theme") : "#rrggbb" });
+    // a typed code updates in place: rebuilding here would eat the click on Save or Cancel that caused the change
     code.addEventListener("change", () => {
       const v = code.value.trim();
-      if (canClear && v === "") set({ [key]: "" });
-      else if (C.hex(v)) set({ [key]: C.hex(v) });
-      else code.value = value;
+      const next = canClear && v === "" ? "" : C.hex(v);
+      if (next === null || next === undefined || next === false) { code.value = value; return; }
+      code.value = next;
+      swatch.style.background = next || "var(--cc-text)";
+      if (next) hue.value = C.hexHue(next);
+      set({ [key]: next }, true);
     });
     row.append(swatch, hue, code);
     return row;
@@ -82,10 +86,17 @@
     return row;
   }
 
-  function set(change) {
+  // quiet: the row already shows the change, only the chat follows (no rebuild)
+  function set(change, quiet) {
     state.settings = C.cleanSettings({ ...state.settings, ...change });
     apply();
+    if (quiet) return;
+    // the rebuilt panel keeps the place it was scrolled to
+    const body = document.querySelector("#cc-editor .cc-ed-body");
+    const y = body ? body.scrollTop : 0;
     render();
+    const again = document.querySelector("#cc-editor .cc-ed-body");
+    if (again) again.scrollTop = y;
   }
 
   function apply() {

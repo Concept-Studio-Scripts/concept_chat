@@ -22,7 +22,7 @@ M.STRINGS.longword = ('Árvíztűrő'):rep(34) -- 306 letters, no space
 M.STRINGS.long = ('Lorem ipsum dolor sit amet, árvíztűrő tükörfúrógép. '):rep(12)
 M.ORDER = { 'hu', 'cyrillic', 'cjk', 'arabic', 'emoji', 'mixed', 'longword', 'long' }
 
---- Characters, not bytes. Broken UTF-8 counts byte by byte.
+--- Characters, not bytes, stepping by each lead byte (good enough for the self-test's own strings).
 function M.len(s)
     s = tostring(s or '')
     local n, i, len = 0, 1, #s
