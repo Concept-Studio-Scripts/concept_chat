@@ -4,8 +4,6 @@ A free chat for FiveM by Concept Studio that takes the place of the default `cha
 
 https://github.com/user-attachments/assets/dbb6b869-61c5-4e4a-b4bd-451a37d9d092
 
-English · [Magyar](docs/README.hu.md) · [Deutsch](docs/README.de.md) · [Español](docs/README.es.md) · [Français](docs/README.fr.md) · [Italiano](docs/README.it.md) · [Polski](docs/README.pl.md) · [Português](docs/README.pt.md)
-
 ## What is in it
 
 - A drop-in for the default chat: `chat:addMessage`, `chatMessage`, suggestions, templates, modes and `exports.chat` all work as before
