@@ -21,7 +21,7 @@ It looks best with [concept_ui](https://github.com/Concept-Studio-Scripts/concep
 
 ## Requirements
 
-- [concept_bridge](https://github.com/Concept-Studio-Scripts/concept_bridge) 1.0.0 or newer (free), started before the chat.
+- [concept_bridge](https://github.com/Concept-Studio-Scripts/concept_bridge) 1.0.0 or newer (free), started before the chat. It needs ox_lib, oxmysql, OneSync and server artifacts 6116 or newer.
 - Optional: concept_ui, concept_hud.
 
 ## Install
@@ -31,6 +31,9 @@ It looks best with [concept_ui](https://github.com/Concept-Studio-Scripts/concep
 3. In `server.cfg`:
 
    ```cfg
+   ensure oxmysql
+   ensure ox_lib
+   # your framework and inventory here
    ensure concept_bridge
    ensure chat
    add_ace group.admin concept_chat.demo allow
