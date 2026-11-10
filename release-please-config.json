@@ -1,0 +1,28 @@
+{
+  "$schema": "https://raw.githubusercontent.com/googleapis/release-please/main/schemas/config.json",
+  "always-update": true,
+  "packages": {
+    ".": {
+      "release-type": "simple",
+      "versioning": "always-bump-patch",
+      "version-file": "version.txt",
+      "package-name": "concept_chat",
+      "include-component-in-tag": false,
+      "include-v-in-tag": true,
+      "skip-changelog": true,
+      "draft": true,
+      "force-tag-creation": true,
+      "initial-version": "1.0.0",
+      "extra-files": [
+        {
+          "type": "generic",
+          "path": "fxmanifest.lua"
+        },
+        {
+          "type": "generic",
+          "path": "README.md"
+        }
+      ]
+    }
+  }
+}

@@ -1,6 +1,6 @@
 # [FREE] Concept Chat: a drop-in replacement for the default chat
 
-Concept Chat is a free, open-source chat for FiveM by Concept Studio. It takes the place of the default `chat` resource, and scripts written for the default chat keep working with no changes. MIT licensed, no build step.
+Concept Chat is a free, open-source chat for FiveM by Concept Studio. It takes the place of the default `chat` resource, and scripts written for the default chat keep working with no changes. GPL-3.0 licensed, no build step.
 
 Questions, ideas or help: our Discord, https://discord.com/invite/HPTZzHHwe6. You do not need it to download or run the script; the download is further down.
 

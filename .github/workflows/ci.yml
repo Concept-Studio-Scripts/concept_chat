@@ -1,0 +1,48 @@
+name: CI
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+    types: [opened, synchronize, reopened, ready_for_review]
+  workflow_dispatch:
+  workflow_call:
+    inputs:
+      ref:
+        required: false
+        type: string
+
+permissions:
+  contents: read
+
+concurrency:
+  # A new commit cancels the PR run it replaces; pushes, dispatches and release calls never share a group.
+  group: ${{ github.event_name == 'pull_request' && format('ci-pr-{0}', github.event.pull_request.number) || github.run_id }}
+  cancel-in-progress: true
+
+jobs:
+  checks:
+    name: CI
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          ref: ${{ inputs.ref || github.sha }}
+      - uses: actions/setup-node@v7
+        with:
+          node-version: 24
+      - name: Check versions and manual release notes
+        run: node tools/check-release.mjs
+      - name: Check release gates and manual note promotion
+        run: node --test test/release-workflow.test.mjs test/manual-changelog.test.mjs test/release-policy.test.mjs
+      - name: Install Lua
+        run: sudo apt-get update -qq && sudo apt-get install -y -qq lua5.4
+      - name: Lua syntax
+        run: for f in config.lua fxmanifest.lua locales/*.lua shared/*.lua client/*.lua server/*.lua tests/chat_compat/*.lua; do luac -p "$f"; done
+      - name: Lua tests
+        run: lua test/settings_spec.lua && lua test/name_spec.lua && lua test/chat_spec.lua && lua test/selftest_spec.lua && lua test/commands_spec.lua
+      - name: JavaScript tests
+        run: node --check html/chat.js && node --test test/core.test.mjs test/settings.test.mjs
+      - name: Verify resource package
+        shell: pwsh
+        run: ./tools/package-release.ps1 -OutFile ./dist/concept_chat-preview.zip

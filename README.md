@@ -2,6 +2,8 @@
 
 A free chat for FiveM by Concept Studio that takes the place of the default `chat` resource. Scripts written for the default chat keep working: the same events, exports, templates, suggestions and modes. On top of that it has five styles, IC and OOC tabs, command suggestions that list their values, and an in-game editor for the whole look.
 
+**Current release: 1.0.0** <!-- x-release-please-version -->
+
 https://github.com/user-attachments/assets/dbb6b869-61c5-4e4a-b4bd-451a37d9d092
 
 ## What is in it
@@ -85,4 +87,4 @@ Made by Concept Studio. More scripts: [store.conceptstudio.store](https://store.
 
 ## License
 
-Free and open source, MIT. This is an independent implementation: it shares no code with the default chat resource, only its public events and exports. Fonts are SIL OFL 1.1, see `THIRD_PARTY_LICENSES.md`.
+Free and open source under GPL-3.0 (see `LICENSE`). Copyright (C) 2026 Concept Studio. It is a separate implementation written to match the default chat's public events, exports and message hooks. Fonts are SIL OFL 1.1, see `THIRD_PARTY_LICENSES.md`.
