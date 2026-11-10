@@ -128,6 +128,30 @@ AddEventHandler('onResourceStop', function(res)
     end
 end)
 
+-- Fields a hook merges into the message; every other field is replaced.
+local hookFieldMergers = {
+    -- '{}' in a new template stands for the template the message has now
+    template = function(current, value)
+        if type(value) ~= 'string' then return value end
+        return (value:gsub('{}', current or '@default'))
+    end,
+    params = function(current, value)
+        if type(value) ~= 'table' then return value end
+        local merged = current or {}
+        for name, param in pairs(value) do merged[name] = param end
+        return merged
+    end,
+}
+
+local function applyHookChanges(message, changes)
+    if type(changes) ~= 'table' then return end
+    for field, value in pairs(changes) do
+        local merge = hookFieldMergers[field]
+        if merge then value = merge(message[field], value) end
+        message[field] = value
+    end
+end
+
 --- The message after the mode check, the hooks and the mode's callback. Returns outMessage, target, canceled,
 --- the mode and the author; outMessage is nil when the player may not use the mode.
 --- preset / to: a message already built (the OOC tab) and who gets it, instead of a plain row to everyone.
@@ -149,19 +173,7 @@ local function buildMessage(src, message, mode, preset, to)
     local canceled = false
     local target = to or -1
     local hookRef = {
-        updateMessage = function(t)
-            if type(t) ~= 'table' then return end
-            for k, v in pairs(t) do
-                if k == 'template' and type(v) == 'string' then
-                    outMessage.template = v:gsub('{}', outMessage.template or '@default')
-                elseif k == 'params' and type(v) == 'table' then
-                    outMessage.params = outMessage.params or {}
-                    for pk, pv in pairs(v) do outMessage.params[pk] = pv end
-                else
-                    outMessage[k] = v
-                end
-            end
-        end,
+        updateMessage = function(changes) applyHookChanges(outMessage, changes) end,
         cancel = function() canceled = true end,
         setSeObject = function(object) target = matchingPlayers(object) end,
         setRouting = function(t) target = t end,

@@ -1,0 +1,78 @@
+name: Release
+
+on:
+  workflow_call:
+    inputs:
+      ref:
+        required: true
+        type: string
+      tag:
+        required: true
+        type: string
+  workflow_dispatch:
+    inputs:
+      tag:
+        description: 'Existing release tag to retry; leave empty for an artifact-only build'
+        required: false
+        type: string
+
+permissions:
+  contents: write
+
+concurrency:
+  group: package-${{ inputs.tag || github.run_id }}
+  cancel-in-progress: false
+
+jobs:
+  checks:
+    permissions:
+      contents: read
+    uses: ./.github/workflows/ci.yml
+    with:
+      ref: ${{ inputs.ref || inputs.tag || github.sha }}
+
+  package:
+    name: Build and publish resource ZIP
+    needs: checks
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          ref: ${{ inputs.ref || inputs.tag || github.sha }}
+          fetch-depth: 0
+      - uses: actions/setup-node@v7
+        with:
+          node-version: 24
+      - name: Verify release versions and manual notes
+        env:
+          RELEASE_TAG: ${{ inputs.tag }}
+        run: |
+          node tools/check-release.mjs "$RELEASE_TAG"
+          if [ -n "$RELEASE_TAG" ]; then
+            test "$(git rev-parse HEAD)" = "$(git rev-parse "$RELEASE_TAG^{commit}")"
+          fi
+      - name: Package resource ZIP
+        shell: pwsh
+        env:
+          RELEASE_TAG: ${{ inputs.tag }}
+        run: |
+          $suffix = if ($env:RELEASE_TAG) { $env:RELEASE_TAG } else { 'preview' }
+          ./tools/package-release.ps1 -OutFile "./concept_chat-$suffix.zip"
+      - name: Save verified ZIP
+        if: inputs.tag == ''
+        uses: actions/upload-artifact@v7
+        with:
+          name: concept_chat-${{ inputs.tag || 'preview' }}
+          path: concept_chat-*.zip
+          if-no-files-found: error
+          retention-days: 1
+          compression-level: 0
+      - name: Attach ZIP and publish manual release notes
+        if: inputs.tag != ''
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          RELEASE_TAG: ${{ inputs.tag }}
+        run: |
+          gh release view "$RELEASE_TAG" --repo "$GITHUB_REPOSITORY" >/dev/null
+          gh release upload "$RELEASE_TAG" "concept_chat-${RELEASE_TAG}.zip#Full resource" --clobber --repo "$GITHUB_REPOSITORY"
+          gh release edit "$RELEASE_TAG" --title "concept_chat $RELEASE_TAG" --notes-file release-notes.md --draft=false --latest --repo "$GITHUB_REPOSITORY"

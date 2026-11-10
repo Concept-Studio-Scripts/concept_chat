@@ -2,6 +2,8 @@
 
 A free chat for FiveM by Concept Studio that takes the place of the default `chat` resource. Scripts written for the default chat keep working: the same events, exports, templates, suggestions and modes. On top of that it has five styles, IC and OOC tabs, command suggestions that list their values, and an in-game editor for the whole look.
 
+**Current release: 1.0.0** <!-- x-release-please-version -->
+
 https://github.com/user-attachments/assets/dbb6b869-61c5-4e4a-b4bd-451a37d9d092
 
 ## What is in it
@@ -19,7 +21,7 @@ It looks best with [concept_ui](https://github.com/Concept-Studio-Scripts/concep
 
 ## Requirements
 
-- [concept_bridge](https://github.com/Concept-Studio-Scripts/concept_bridge) 1.0.0 or newer (free), started before the chat.
+- [concept_bridge](https://github.com/Concept-Studio-Scripts/concept_bridge) 1.0.0 or newer (free), started before the chat. It needs ox_lib, oxmysql, OneSync and server artifacts 6116 or newer.
 - Optional: concept_ui, concept_hud.
 
 ## Install
@@ -29,6 +31,9 @@ It looks best with [concept_ui](https://github.com/Concept-Studio-Scripts/concep
 3. In `server.cfg`:
 
    ```cfg
+   ensure oxmysql
+   ensure ox_lib
+   # your framework and inventory here
    ensure concept_bridge
    ensure chat
    add_ace group.admin concept_chat.demo allow
@@ -85,4 +90,4 @@ Made by Concept Studio. More scripts: [store.conceptstudio.store](https://store.
 
 ## License
 
-Free and open source, MIT. This is an independent implementation: it shares no code with the default chat resource, only its public events and exports. Fonts are SIL OFL 1.1, see `THIRD_PARTY_LICENSES.md`.
+Free and open source under GPL-3.0 (see `LICENSE`). Copyright (C) 2026 Concept Studio. It is a separate implementation written to match the default chat's public events, exports and message hooks. Fonts are SIL OFL 1.1, see `THIRD_PARTY_LICENSES.md`.
