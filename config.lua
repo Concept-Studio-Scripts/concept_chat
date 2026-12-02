@@ -143,16 +143,6 @@ Config.Demo = {
     permission = 'concept_chat.demo',
 }
 
--- /cchattest runs every chat feature on its own, asks Y/N where only your eyes can tell, and writes
--- selftest_results.md and .json into this folder. /cstest runs concept_ui's test first when it runs.
--- Only shows lines to you; nothing is sent to other players. enabled = false removes both commands.
-Config.Selftest = {
-    enabled = true,
-    command = 'cchattest',
-    combined = 'cstest',
-    permission = 'concept_chat.demo',
-}
-
 -- other resources
 
 -- Load chat_theme stylesheets and templates that other resources declare (the default chat's theme format).

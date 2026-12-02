@@ -20,7 +20,7 @@ Full showcase video: TODO: YouTube link
 - Fade, always and hidden modes per player, a cooldown checked on the server, and text in args always escaped.
 - Optional `/me`, `/do`, `/ooc` and `/looc`, off by default.
 - Eight languages, right-to-left text, and input methods for Chinese, Japanese and Korean.
-- `/cchatdemo` shows everything once; `/cchattest` tests every feature and what other scripts use.
+- `/cchatdemo` shows everything once.
 
 ## Requirements
 

@@ -434,23 +434,6 @@ exports('registerMessageHook', registerMessageHook)
 exports('registerMode', registerMode)
 exports('unregisterMode', unregisterMode)
 
--- for server/selftest.lua only; nothing here is reachable from a client
-CC.Server = {
-    buildMessage = buildMessage,
-    chatName = chatName,
-    cachedName = cachedCharacterName,
-    forget = forget,
-    isCached = function(src) return rpCache[tonumber(src)] ~= nil end,
-    near = near,
-    registerMessageHook = registerMessageHook,
-    removeHook = function(fn)
-        for i = #hooks, 1, -1 do if hooks[i].fn == fn then table.remove(hooks, i) end end
-    end,
-    hookCount = function() return #hooks end,
-    commands = COMMANDS,
-    otherChatRunning = otherChatRunning,
-}
-
 -- demo: /cchatdemo (Config.Demo), and the names part of it
 
 local demo = Config.Demo or {}

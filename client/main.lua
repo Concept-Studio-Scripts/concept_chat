@@ -627,7 +627,7 @@ CreateThread(function()
     end
 end)
 
--- for client/selftest.lua only
+-- shared with client/editor.lua
 CC.Client = {
     send = send,
     addMessage = addMessage,
@@ -642,6 +642,4 @@ CC.Client = {
     getPlayerSettings = function() return playerSettings end,
     setPlayerSettings = setPlayerSettings,
     applySettings = applySettings,
-    -- the selftest shows a look for a moment; applySettings() puts the real one back
-    previewSettings = function(t) send('settings', { settings = CC.MergeSettings(effective(), t), position = position() }) end,
 }

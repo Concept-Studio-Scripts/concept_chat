@@ -25,7 +25,7 @@ fivem, fivem-script, fivem-resource, gta5, lua, nui, chat, ox-core, qbox, qbcore
 - [ ] Concept Bridge 1.0.0 or newer is public with a release zip, because this resource does not start without it.
 - [ ] On a test server with the bridge and the default chat removed: `ensure chat` (this folder) starts with no warnings.
 - [ ] Without concept_bridge: FiveM refuses to start it with `Could not find dependency concept_bridge`.
-- [ ] `/cchattest` in game: every line passes, once on ox_core or Qbox and once on ESX if you can (ESX names need firstName and lastName on the player).
+- [ ] Character names in game, once on ox_core or Qbox and once on ESX if you can (ESX names need firstName and lastName on the player).
 - [ ] `/cchatdemo` once through, a command with item and player values, and a script that uses `chat:addMessage` and `chatMessage`.
 - [ ] With Concept UI running: the chat follows its theme and changes from `/editui`.
 - [ ] resmon: idle, and with the chat open while typing. Write the numbers into docs/FORUM_POST.md (and README.md if you add a Performance part).

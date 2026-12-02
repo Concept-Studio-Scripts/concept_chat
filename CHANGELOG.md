@@ -8,7 +8,7 @@ First release. The chat that used to live in concept_ui, now its own resource. F
 
 - Tabs pick the channel: a plain message in the OOC tab goes out as OOC (the first chat mode in `Config.Tabs.modes`, else the /ooc look), in the IC tab as IC (`Config.Tabs.routeByTab`).
 
-- Needs concept_bridge: character names and the framework come from its Framework module, item suggestions from its Inventory module. `/cchattest` checks that it runs.
+- Needs concept_bridge: character names and the framework come from its Framework module, item suggestions from its Inventory module.
 
 - Fix: a `chat_theme` resource (qbx_chat_theme, esx_chat_theme, chat-theme-gtao) no longer replaces the built-in `default` message template, which hid the name tag in front of every message.
 
@@ -19,7 +19,6 @@ First release. The chat that used to live in concept_ui, now its own resource. F
 - Styles for the message list: `classic`, `glass`, `depth`, `neon`, `minimal` (`Config.Style`). Players pick one with `/chatstyle`, saved per player (`Config.StyleCommand`). Exports `SetChatStyle` and `GetChatStyle`.
 - All / IC / OOC tabs above the messages while the chat is open, with counts (`Config.Tabs`). Ctrl+Tab or Tab on an empty box switches, a click too with `mouse = true`.
 
-- `/cchattest` (and `/cstest` together with concept_ui): tests every chat feature and what other scripts use (exports, hooks that change or cancel a message, suggestions, `chat:clear`, the `chatMessage` event, the name cache), asks a few yes / no questions and writes `selftest_results.md` and `.json`. Nothing reaches other players. Settings in `Config.Selftest`.
 - Own colours, apart from concept_ui: theme, main colour, name tag, CMD tag and text colour (`Config.Theme`, `Config.Accent`, `Config.NameColor`, `Config.CommandColor`, `Config.TextColor`), also in `/editchat` with quick colours, a hue slider, a hex field and Reset colours. Saved like the other chat settings (config.lua, chat_settings.json, the player's own).
 - `/cchatdemo` (colours, templates, modes, suggestions, names), ACE in `Config.Demo`. concept_ui's `/cuidemo` plays it too.
 - A startup line in the server console, a small logger, warnings for setups that cannot work, and `Config.Debug`.

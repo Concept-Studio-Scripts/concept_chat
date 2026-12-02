@@ -53,7 +53,6 @@ It looks best with [concept_ui](https://github.com/Concept-Studio-Scripts/concep
 | `/clear` | everyone | Empties your own chat |
 | `/editchat` | everyone, `concept_chat.edit` | The editor. Save for me, or Save for everyone with the ACE |
 | `/cchatdemo` | `concept_chat.demo` | Shows what the chat can do |
-| `/cchattest` | `concept_chat.demo` | Tests everything in game and writes a report |
 | `editchat reset` | server console | Back to `config.lua` |
 
 ## For script developers
