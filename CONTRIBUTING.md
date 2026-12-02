@@ -14,7 +14,6 @@ node --test test/release-workflow.test.mjs test/manual-changelog.test.mjs test/r
 lua test/settings_spec.lua
 lua test/name_spec.lua
 lua test/chat_spec.lua
-lua test/selftest_spec.lua
 lua test/commands_spec.lua
 node --check html/chat.js
 node --test test/core.test.mjs test/settings.test.mjs

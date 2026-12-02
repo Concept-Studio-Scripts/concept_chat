@@ -567,33 +567,6 @@
     }
   }
 
-  // /cchattest reads what the page shows; "remember" puts a line in the history like Enter would
-  function selftest(m) {
-    if (m.what === "remember") remember(String(m.text || ""));
-    flush(); // (messages still waiting for the next frame count too)
-    const rows = log.querySelectorAll(".cc-row");
-    const last = rows[rows.length - 1];
-    const tag = last && last.querySelector(".cc-tag");
-    post("selftestProbe", {
-      n: m.n,
-      rows: rows.length,
-      lastText: last ? last.textContent : "",
-      recent: [...rows].slice(-8).map((r) => r.textContent),
-      lastHasElement: !!(last && last.querySelector("img, script, iframe")),
-      lastTag: tag ? tag.textContent : "",
-      suggestions: [...suggestions.keys()],
-      modes: modes.map((x) => x.name),
-      templates: Object.keys(templates),
-      history: history.slice(0, 3),
-      open,
-      hidden: root.classList.contains("hide"),
-      mode: root.dataset.mode || "",
-      theme: document.documentElement.dataset.theme || "",
-      style: root.dataset.style || "",
-      tab: root.dataset.tab || "",
-    });
-  }
-
   window.addEventListener("message", (e) => {
     const m = e.data;
     if (!m || typeof m !== "object") return;
@@ -691,9 +664,6 @@
         break;
       case "enabled":
         root.classList.toggle("on", !!m.enabled);
-        break;
-      case "selftest":
-        selftest(m);
         break;
     }
   });

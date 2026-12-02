@@ -40,7 +40,6 @@ Use this guide with your installed version's changelog.
 | `/clear` | everyone | Empties your own chat |
 | `/editchat` | everyone, `concept_chat.edit` | The editor. Save for me, or Save for everyone with the ACE |
 | `/cchatdemo` | `concept_chat.demo` | Shows what the chat can do |
-| `/cchattest` | `concept_chat.demo` | Tests everything in game and writes a report |
 | `editchat reset` | server console | Back to `config.lua` |
 
 ## Look and editor
@@ -159,7 +158,6 @@ Every setting in `config.lua`. The comments in the file say the same in more det
 | `Config.SuggestValues` | `players, items, vehicles, weather` | Value lists the chat suggests for arguments |
 | `Config.Suggestions` | `{}` | Help and values for commands without their own |
 | `Config.Demo` | `{ command = 'cchatdemo', permission = 'concept_chat.demo' }` | /cchatdemo command and its ACE; false removes it |
-| `Config.Selftest` | `{ enabled = true, command = 'cchattest', combined = 'cstest', permission = 'concept_chat.demo' }` | /cchattest and /cstest self-test, writes selftest_results.md/.json |
 | `Config.ChatThemes` | `true` | Load chat_theme files other resources declare |
 | `Config.TxAdminAnnouncements` | `false` | Also show txAdmin announcements in the chat |
 | `Config.Text` | `{}` | Override single words of the language file |

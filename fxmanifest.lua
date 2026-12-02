@@ -32,18 +32,15 @@ shared_scripts {
     'shared/log.lua',
     'locales/*.lua',
     'shared/text.lua',
-    'shared/selftest.lua',
 }
 
 client_scripts {
     'client/main.lua',
-    'client/selftest.lua',
     'client/editor.lua',
 }
 
 server_scripts {
     'server/main.lua',
-    'server/selftest.lua',
     'server/editor.lua',
 }
 
