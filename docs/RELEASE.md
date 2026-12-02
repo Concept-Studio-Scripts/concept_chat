@@ -6,7 +6,7 @@ Developer notes for publishing. Not in the release zip.
 
 Free drop-in replacement for the FiveM default chat: same events and exports, command suggestions with values, character names, themes. Needs Concept Bridge.
 
-Website: https://store.conceptstudio.store (or leave it empty)
+Website: https://conceptstudio.store (or leave it empty)
 
 ## GitHub topics
 
