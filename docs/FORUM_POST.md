@@ -74,4 +74,4 @@ Support: https://discord.com/invite/HPTZzHHwe6
 ## More from Concept Studio
 
 - Concept UI, notifications, menus and dialogs in the same look, also free: TODO: link to the Concept UI forum post. Download: https://github.com/Concept-Studio-Scripts/concept_ui/releases/latest
-- Concept HUD and more on the store: https://store.conceptstudio.store
+- Concept HUD and more on the store: https://conceptstudio.store

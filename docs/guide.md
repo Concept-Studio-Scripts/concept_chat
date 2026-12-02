@@ -249,4 +249,4 @@ Common problems and what to do about them.
 
 Free and open source under GPL-3.0 (see `LICENSE`). Copyright (C) 2026 Concept Studio. It is a separate implementation written to match the default chat's public events, exports and message hooks. Fonts are SIL OFL 1.1, see `THIRD_PARTY_LICENSES.md`.
 
-Made by Concept Studio. More scripts: [store.conceptstudio.store](https://store.conceptstudio.store). Questions and updates: [Discord](https://discord.com/invite/HPTZzHHwe6).
+Made by Concept Studio. More scripts: [conceptstudio.store](https://conceptstudio.store). Questions and updates: [Discord](https://discord.com/invite/HPTZzHHwe6).
