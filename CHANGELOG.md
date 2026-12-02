@@ -2,6 +2,8 @@
 
 ## Unreleased
 
+- Removed the in-game self-test (`/cchattest`, the chat part of `/cstest`, `Config.Selftest`). `/cchatdemo` stays.
+
 ## 1.0.0 (2026-11-04)
 
 First release. The chat that used to live in concept_ui, now its own resource. Free and open source (GPL-3.0).
