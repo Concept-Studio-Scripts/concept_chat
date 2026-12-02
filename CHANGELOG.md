@@ -2,6 +2,8 @@
 
 ## Unreleased
 
+## [1.0.1] - 2026-12-02
+
 - Removed the in-game self-test (`/cchattest`, the chat part of `/cstest`, `Config.Selftest`). `/cchatdemo` stays.
 
 ## 1.0.0 (2026-11-04)

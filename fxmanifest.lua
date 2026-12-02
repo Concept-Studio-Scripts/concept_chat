@@ -5,7 +5,7 @@ lua54 'yes'
 name 'concept_chat'
 author 'Concept Studio'
 description 'A chat for FiveM that takes the place of the default chat. Same events and exports (exports.chat needs the folder named chat). Needs concept_bridge. Free and open source.'
-version '1.0.0' -- x-release-please-version
+version '1.0.1' -- x-release-please-version
 repository 'https://github.com/Concept-Studio-Scripts/concept_chat'
 
 -- scripts with dependency 'chat' start with this one in its place
