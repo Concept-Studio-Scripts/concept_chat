@@ -363,10 +363,11 @@ end)
 local function near(src, distance)
     if not distance or distance <= 0 then return -1 end
     local from = GetEntityCoords(GetPlayerPed(src))
+    local bucket = GetPlayerRoutingBucket(src) -- players in copies of one interior stand at the same coordinates
     local list = {}
     for _, id in ipairs(GetPlayers()) do
         local p = tonumber(id)
-        if #(GetEntityCoords(GetPlayerPed(p)) - from) <= distance then list[#list + 1] = p end
+        if GetPlayerRoutingBucket(p) == bucket and #(GetEntityCoords(GetPlayerPed(p)) - from) <= distance then list[#list + 1] = p end
     end
     return list
 end

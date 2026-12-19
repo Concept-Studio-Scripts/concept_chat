@@ -47,7 +47,15 @@ GetResourceMetadata = GetResourceMetadata or function() return '1.0.0' end
 GetResourceState = GetResourceState or function() return 'missing' end
 
 function GetCurrentResourceName() return 'chat' end
-Config = { CooldownMs = 600, Names = 'player', NameFormat = '{name}', Commands = {} }
+Config = { CooldownMs = 600, Names = 'player', NameFormat = '{name}',
+    Commands = { me = { enabled = true, scope = 'local', distance = 20.0 } } }
+-- players 1 and 2 stand together, 3 stands at the same spot in another routing bucket
+local position = {}
+position.__sub = function(a, b) return setmetatable({ x = a.x - b.x }, position) end
+position.__len = function(v) return math.abs(v.x) end
+function GetPlayerPed(id) return id end
+function GetEntityCoords(ped) return setmetatable({ x = ({ 0, 5, 0 })[ped] }, position) end
+function GetPlayerRoutingBucket(id) return id == 3 and 7 or 0 end
 dofile('shared/util.lua')
 dofile('shared/log.lua')
 CC.Text = { anonymous = 'Anonymous', unknownCommand = 'Unknown command' }
@@ -80,6 +88,14 @@ sent = {}
 netHandlers['_chat:messageEntered'](nil, nil, 'one', nil)
 netHandlers['_chat:messageEntered'](nil, nil, 'two', nil)
 eq(#sent, 1, 'second message within the cooldown is dropped')
+
+-- /me reaches the players nearby, not the ones in another routing bucket
+now = now + 1000
+sent = {}
+commands.me(1, {}, 'me waves')
+eq(#sent, 2, '/me goes to the two players in this bucket')
+eq(sent[1].target, 1, '/me to the player')
+eq(sent[2].target, 2, '/me to the one nearby')
 
 -- chatMessage event: other scripts see it and can cancel it
 local seen

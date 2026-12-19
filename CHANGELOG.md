@@ -2,6 +2,8 @@
 
 ## Unreleased
 
+- Local `/me`, `/do`, `/ooc` and `/looc` stay in the player's routing bucket. Players in another copy of the same interior read them before.
+
 ## [1.0.1] - 2026-12-02
 
 - Removed the in-game self-test (`/cchattest`, the chat part of `/cstest`, `Config.Selftest`). `/cchatdemo` stays.
