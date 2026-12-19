@@ -182,8 +182,8 @@
   function channelOf(msg, args) {
     if (msg.ooc === true) return "ooc"; // sent from the OOC tab, tagged by the server
     if (msg.mode && tabs.modes.includes(msg.mode)) return "ooc";
-    const first = String(args[0] || "").replace(/\^[0-9*_~r]/g, "").trim().toUpperCase();
-    const text = String(args[1] || "").trim().toUpperCase();
+    const first = C.stripCodes(args[0]).trim().toUpperCase();
+    const text = C.stripCodes(args[1]).trim().toUpperCase();
     for (const word of tabs.ooc) {
       const w = String(word).toUpperCase();
       if (w && (first.startsWith(w) || text.startsWith(w))) return "ooc";

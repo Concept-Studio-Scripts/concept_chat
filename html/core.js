@@ -111,6 +111,11 @@
     return out;
   }
 
+  /** The text without its ^ codes, for comparing words. */
+  function stripCodes(text) {
+    return colorSegments(text).map((seg) => seg.text).join("");
+  }
+
   /** Colour codes to safe HTML (text escaped). */
   function colorHtml(text) {
     return colorSegments(text)
@@ -306,5 +311,5 @@
     return out;
   }
 
-  return { MAX_INPUT: 256, charLen, cutChars, POSITIONS, THEMES, position, theme, rgb, escapeHtml, colorSegments, colorHtml, formatTemplate, resolveTemplate, matchSuggestions, paramOptions, paramKind, helpOptions, tameMarks, WEATHER, onColour, hex, hueHex, hexHue, cleanSettings, COLOR_KEYS, SETTING_RANGES, STYLE_NAMES, MODE_NAMES, TAB_NAMES, INPUT_NAMES };
+  return { MAX_INPUT: 256, charLen, cutChars, POSITIONS, THEMES, position, theme, rgb, escapeHtml, colorSegments, stripCodes, colorHtml, formatTemplate, resolveTemplate, matchSuggestions, paramOptions, paramKind, helpOptions, tameMarks, WEATHER, onColour, hex, hueHex, hexHue, cleanSettings, COLOR_KEYS, SETTING_RANGES, STYLE_NAMES, MODE_NAMES, TAB_NAMES, INPUT_NAMES };
 });

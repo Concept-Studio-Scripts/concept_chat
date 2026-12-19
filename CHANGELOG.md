@@ -2,6 +2,8 @@
 
 ## Unreleased
 
+- A message whose text starts with a colour code before `((` or `OOC` lands in the OOC tab.
+
 ## [1.0.1] - 2026-12-02
 
 - Removed the in-game self-test (`/cchattest`, the chat part of `/cstest`, `Config.Selftest`). `/cchatdemo` stays.
