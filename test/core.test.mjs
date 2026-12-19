@@ -7,6 +7,15 @@ import { readFileSync } from "node:fs";
 const C = createRequire(import.meta.url)("../html/core.js");
 const read = (p) => readFileSync(new URL("../" + p, import.meta.url), "utf8");
 
+test("every setting in config.lua is in the config reference", () => {
+  const keys = new Set([...read("config.lua").matchAll(/^Config\.(\w+)/gm)].map((m) => m[1]));
+  assert.ok(keys.size > 20);
+  for (const doc of ["docs/CONFIG.md", "docs/guide.md"]) {
+    const text = read(doc);
+    for (const key of keys) assert.ok(text.includes(`| \`Config.${key}\` |`), `${doc}: Config.${key}`);
+  }
+});
+
 test("positions and themes fall back", () => {
   assert.equal(C.position("middle-left"), "middle-left");
   assert.equal(C.position("nope"), "top-left");

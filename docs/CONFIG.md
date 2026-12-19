@@ -52,6 +52,8 @@ Every setting in `config.lua`. The comments in the file say the same in more det
 | `Config.FadeSeconds` | `9` | Seconds before new messages fade |
 | `Config.MaxMessages` | `100` | Messages kept in the list |
 | `Config.CooldownMs` | `600` | Minimum ms between two messages per player (server) |
+| `Config.ClearCommand` | `'clear'` | Command that empties the player's own chat; false = none |
+| `Config.ConsoleLog` | `true` | Player messages also go to the server console |
 | `Config.Fallback` | `{ 'rp', 'player' }` | Names tried when the main one is missing |
 | `Config.NameFormat` | `'{name}'` | Name template: {name}, {id}, {rp}, {player}, {steam} |
 | `Config.Commands` | `me, do, ooc, looc (off)` | Built-in /me /do /ooc /looc with distance and colour |
