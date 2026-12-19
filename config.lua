@@ -42,7 +42,7 @@ Config.Input = 'classic'
 Config.Opacity = 100
 
 -- /editchat: a panel to set the colours, style, tabs, place, size, fade, rows and width, with the chat as the preview.
--- Players save it for themselves. Admins (this ACE, or everyone with Config.Debug on) can also save it for
+-- Players save it for themselves. Admins (this ACE) can also save it for
 -- everyone: it goes to chat_settings.json in this folder. `editchat reset` in the server console clears that.
 --   add_ace group.admin concept_chat.edit allow
 Config.EditCommand = 'editchat'   -- false = no editor
