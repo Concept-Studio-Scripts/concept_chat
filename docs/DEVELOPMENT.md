@@ -6,7 +6,7 @@ For people who change concept_chat itself.
 
 ## Tests
 
-`lua test/name_spec.lua`, `lua test/chat_spec.lua` and `node --test test/`. `tests/chat_compat` is an in-game test resource, not loaded by default; see [CHAT_COMPAT.md](CHAT_COMPAT.md).
+`lua test/settings_spec.lua`, `lua test/name_spec.lua`, `lua test/chat_spec.lua`, `lua test/commands_spec.lua` and `node --test "test/*.test.mjs"`. `tests/chat_compat` is an in-game test resource, not loaded by default; see [CHAT_COMPAT.md](CHAT_COMPAT.md).
 
 ## Release
 
