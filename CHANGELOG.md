@@ -2,6 +2,8 @@
 
 ## Unreleased
 
+- Message hooks can wrap a template that has a `%` in it (like `width: 100%`). The hook failed with an error before.
+
 ## [1.0.1] - 2026-12-02
 
 - Removed the in-game self-test (`/cchattest`, the chat part of `/cstest`, `Config.Selftest`). `/cchatdemo` stays.
