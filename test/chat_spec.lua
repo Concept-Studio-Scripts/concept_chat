@@ -109,6 +109,14 @@ eq(#out, 1, 'routed to the one staff player')
 eq(out[1].target, 2, 'staff player id')
 eq(say(1, 'to two')[1].target, 2, 'setRouting')
 
+-- a template with a '%' in it can be wrapped again
+exported.registerMessageHook(function(_, msg, ref)
+    if msg.args[2] ~= 'percent' then return end
+    ref.updateMessage({ template = '<div style="width: 100%">{}</div>' })
+    ref.updateMessage({ template = '<i>{}</i>' })
+end)
+eq(say(1, 'percent')[1].payload.template, '<i><div style="width: 100%"><b>@default</b></div></i>', 'percent sign in a wrapped template')
+
 -- a hook that errors does not stop the chat
 exported.registerMessageHook(function() error('boom') end)
 eq(#say(1, 'still works'), 1, 'broken hook is skipped')

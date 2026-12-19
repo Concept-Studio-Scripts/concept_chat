@@ -133,7 +133,8 @@ local hookFieldMergers = {
     -- '{}' in a new template stands for the template the message has now
     template = function(current, value)
         if type(value) ~= 'string' then return value end
-        return (value:gsub('{}', current or '@default'))
+        -- a function, because a '%' in the current template (width: 100%) is special in a replacement string
+        return (value:gsub('{}', function() return current or '@default' end))
     end,
     params = function(current, value)
         if type(value) ~= 'table' then return value end
