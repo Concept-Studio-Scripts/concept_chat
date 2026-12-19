@@ -20,6 +20,13 @@ test("rgb takes hex and arrays", () => {
   assert.equal(C.rgb("blue"), null);
 });
 
+test("colour codes are left out when words are compared", () => {
+  assert.equal(C.stripCodes("^3(( ^*brb^r ))"), "(( brb ))");
+  assert.equal(C.stripCodes("^=OOC"), "OOC");
+  assert.equal(C.stripCodes("50^ off"), "50^ off");
+  assert.equal(C.stripCodes(undefined), "");
+});
+
 test("colour codes become spans, text is escaped", () => {
   assert.equal(C.colorHtml("^1red^r plain"), '<span class="c1">red</span> plain');
   assert.equal(C.colorHtml("<img src=x onerror=alert(1)>"), "&lt;img src=x onerror=alert(1)&gt;");
